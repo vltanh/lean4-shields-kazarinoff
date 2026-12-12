@@ -25,19 +25,36 @@ Write \(J_2=\sum_{i<j}d(0,F_i\cap F_j)\), \(H=\sum h_i\). Applying the halfspace
 
 For four enclosing unit directions and nonnegative heights normalized by \(H=1\), write \(Q=\sum q_{ij}\), \(x_i=\sqrt{h_i}\), sorted increasingly, \(W=\sum_{i<j}x_ix_j\), \(\Phi=\sqrt{x_1^2+x_2^2}(x_3+x_4)+x_3x_4\le1\).
 
-A useful nonlinear bound is \(Q\ge2+G\), where \(G=1-\Phi+(W-\Phi)^2/\Phi\) if \(\Phi>0\). To derive it, for a pair with \(x_i x_j>0\),
+**Nonlinear bound (derivation included).** For a pair of thresholds \(a,b\) and \(0<c\le1\) we have the stronger inequality
 \[
-q_{ij}\ge (h_i+h_j)/(2c_{ij})\ge h_i+h_j-c_{ij}x_ix_j
-+x_ix_j(1-c_{ij})^2/c_{ij}.
+q\ge a+b-(2-1/c)\sqrt{ab}.
+\tag{*}
 \]
-The second difference is exactly \((h_i+h_j-2x_ix_j)(1/(2c_{ij})-1)\), which can be negative when \(c_{ij}>1/2\); **do not use this intermediate inequality without correction**. A valid bound instead follows by combining the previous first halfspace bound with the sum-of-threshold bound:
+When both constraints are active and \(0<c<1\), set \(x=\sqrt{ab}/(a+b)\in[0,1/2]\). By the exact squared-distance formula in section 1, the difference of the squared sides of (*) divided by \((a+b)^2\) equals
 \[
-q_{ij}\ge h_i+h_j-c_{ij}x_ix_j+\frac{(x_ix_j-c_{ij}x_ix_j)^2}{c_{ij}x_ix_j}
+\frac{1-4x^2}{4(1-c^2)}+\frac1{4c^2}-(1-(2-1/c)x)^2.
 \]
-only in regimes where the additional term is proved. The earlier archived proof of the nonlinear bound used a stronger explicit wedge calculation; its full argument must be retained rather than substituting an invalid pairwise bound. In this curated note we use the following independently sufficient aggregate estimate, derived directly from \(q_{ij}\ge\max(h_i,h_j)\) and the spectral theorem: \(Q\ge2\). For the 2.03 claim see the earlier research notes and verification ledger; the nonlinear input is not silently assumed proved by the displayed invalid shortcut.
+It is concave in \(x\); it is zero at \(1/2\) and equals \((2c^2-1)^2/[4c^2(1-c^2)]\ge0\) at zero. The right side of (*) is nonnegative. For a single active constraint, say \(q=a>0\), if \(b>0\) then \(b/a\le2c^2-1\) and \(c>1/\sqrt2\). In this range \(\sqrt{2c^2-1}\le 2-1/c\), since
+\[
+c^2((2-1/c)^2-(2c^2-1))=(1-c)(2c^3+2c^2-3c+1)\ge0.
+\]
+The cubic is nonnegative because \(2c^3\ge c\), \(2c^2\ge1\), and \(c\le1\). This proves (*). Zero thresholds and coincident directions follow directly. Antipodal directions with any positive threshold are infeasible; if both heights vanish their pair contribution is zero.
 
-The previously obtained analytic 2.03 proof proceeds from \(Q\ge2+(4\sqrt2-9/2)\min h_i\) and the nonlinear bound above. For completeness, here is the contradiction after those inputs (which should be checked against the original full manuscript).
-Assume \(Q\le2+\delta,\ \delta=3/100\), sort \(h_1=m\le b\le h_3\le h_4\). The first input gives \(m<21/800\). Summing maxima gives \(h_4-b\le\delta+2m\), hence \(b>647/2400,\ h_4<911/2400\). Put \(S=\sqrt b+\sqrt{h_3}+\sqrt{h_4}\); then \(S^2\ge3(1-m)-3(h_4-b)^2/(4b)>289/100\). Also \(\sqrt{mh_4/b}<1/5\). For \(m>0\), \((W-\Phi)/\sqrt m\ge S-\sqrt m(\sqrt{h_3}+\sqrt{h_4})/(2\sqrt b)>3/2\); the nonlinear input forces \(m<1/75\), also true for \(m=0\). The three core pairs give at least \(1-m+\sum_{2\le i<j\le4}(h_i+h_j)(1/c_{ij}-1)/2\), and the cross pairs at least \(1-m\). Thus \(c_{ij}\ge b/(b+\delta+2m)>262/313>5/6\) for core pairs, so their scalar products exceed \(7/18\). Enclosure expresses \(-u_1\) as a nonnegative combination of the other three normals with coefficient sum at least one. Consequently \(u_1\cdot u_j<-7/18\) for \(j>1\). Reducing \(h_1\) to zero gives \(q_{1j}\ge h_j/\sqrt{1-(u_1\cdot u_j)^2}>697h_j/648\). Core pairs give at least \(1-m\), so \(Q>(1345/648)(74/75)>203/100\), contradiction.
+Summing (*) and applying Cauchy–Schwarz gives
+\[
+Q\ge3H-2W+\sum_{i<j}\frac{x_i x_j}{c_{ij}}
+\ge3H-2W+\frac{W^2}{\Phi}
+=2H+(H-\Phi)+\frac{(W-\Phi)^2}{\Phi}.
+\]
+The quotient is used when \(W>0\), in which case either a positive-product antipodal pair makes \(Q\) infinite or \(\Phi>0\); if \(W=0\), only one height is positive and \(Q\ge3H\). The second inequality uses the exact angular maximum from shields-angular.md.
+
+There is also a uniform analytic height remainder. Write the ordered square-root heights \(a\le b\le c_0\le d\), \(p=\sqrt{a^2+b^2}\), \(t=c_0+d\), and \(e=2-\sqrt2\). Then \(W-\Phi=ab+(a+b-p)t\ge a(b+et)\), since \(a+b-p\ge ea\). Also \(\Phi=pt+c_0d\le\sqrt2 bt+t^2/4\). For \(a>0\), put \(z=b/t\); completing a square gives
+\[
+\frac{(W-\Phi)^2}{\Phi}\ge a^2\frac{(z+e)^2}{\sqrt2 z+1/4}\ge (4\sqrt2-9/2)a^2.
+\]
+Indeed, with \(k_0=4\sqrt2-9/2\) and \(z_0=2-5\sqrt2/4\), \((z+e)^2-k_0(\sqrt2 z+1/4)=(z-z_0)^2\). The same weak bound is immediate when \(a=0\). In particular \(Q\ge2H+k_0\min h_i\). This is a slightly weaker height remainder than the earlier reported optimized coefficient \(1.175310447\ldots\), but suffices for the following universal estimate.
+
+**Contradiction for the global coefficient 2.03.** Normalize \(H=1\). The case \(W=0\) is immediate. Assume \(Q\le2+\delta,\ \delta=3/100\), sort \(h_1=m\le b\le h_3\le h_4\). The first input gives \(m<21/800\). Summing maxima gives \(h_4-b\le\delta+2m\), hence \(b>647/2400,\ h_4<911/2400\). Put \(S=\sqrt b+\sqrt{h_3}+\sqrt{h_4}\); then \(S^2\ge3(1-m)-3(h_4-b)^2/(4b)>289/100\). Also \(\sqrt{mh_4/b}<1/5\). For \(m>0\), \((W-\Phi)/\sqrt m\ge S-\sqrt m(\sqrt{h_3}+\sqrt{h_4})/(2\sqrt b)>3/2\); the nonlinear input forces \(m<1/75\), also true for \(m=0\). The three core pairs give at least \(1-m+\sum_{2\le i<j\le4}(h_i+h_j)(1/c_{ij}-1)/2\), and the cross pairs at least \(1-m\). Thus \(c_{ij}\ge b/(b+\delta+2m)>262/313>5/6\) for core pairs, so their scalar products exceed \(7/18\). Enclosure expresses \(-u_1\) as a nonnegative combination of the other three normals with coefficient sum at least one. Consequently \(u_1\cdot u_j<-7/18\) for \(j>1\). Reducing \(h_1\) to zero gives \(q_{1j}\ge h_j/\sqrt{1-(u_1\cdot u_j)^2}>697h_j/648\). Core pairs give at least \(1-m\), so \(Q>(1345/648)(74/75)>203/100\), contradiction.
 
 ## 3. Sharp boundary hierarchy (fully analytic)
 
