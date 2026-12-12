@@ -1,10 +1,23 @@
-# Transfer of supporting-plane inequalities to closed faces
+# Analytic transfer from supporting planes to closed triangular faces
 
-Research draft, 2026-12-12. **Read the dependency ledger before treating any unconditional unrestricted theorem as established.**
+**Updated 2026-12-12.** The former computational dependency has been removed.
+The complete self-contained proof, including the supporting-plane theorem,
+is in [unrestricted_hand_proof.md](unrestricted_hand_proof.md).
 
-Let T be a nondegenerate tetrahedron with vertices V_i and closed opposite faces F_i. For P in T let R=sum_i ||V_i-P||, H_cl=sum_i dist(P,F_i), H_pl=sum_i dist(P,aff F_i), K=2sqrt(2). Always H_pl<=H_cl; a perpendicular foot on an extended face plane need not belong to the triangular face.
+For every `0<kappa<=2sqrt(2)`, a universal supporting-plane inequality
+`R>=kappa H_pl` implies the universal closed-face inequality `R>=kappa H_cl`
+by an entirely analytic argument. The reverse implication is immediate.
+Strictness also transfers when the plane theorem is strict on the closed
+tetrahedron. The new [facet stationary proof](facet_stationary_transfer.md)
+closes the formerly unresolved boundary stratum.
 
-The prior session obtained a transfer argument from the universal plane inequality to the closed-face inequality, using one finite boundary certificate in addition to analytic arguments. The raw 961-rectangle certificate and checker were not recovered after the workspace disconnection. Its proof obligation is stated explicitly below. Thus the transferable conclusion is conditional on both that certificate lemma (or a replacement hand proof) and Clark's supporting-plane input. The interior stationary reduction and degenerate/edge lemmas below are independent analytic results.
+The supporting-plane input at the sharp constant is now itself proved by
+hand using the deficit norm lemma and the minimum enclosing ball. Thus the
+combined draft proves `R>2sqrt(2) H_cl` for every point of every nondegenerate
+tetrahedron. It has not yet undergone independent human review or Lean
+kernel verification.
+
+## Transfer ingredients retained below
 
 ## 1. Classical weighted triangle lemma and its applications
 
@@ -12,7 +25,7 @@ For three points A_i enclosing zero, let r_i=||A_i|| and d_ij=dist(0,[A_i,A_j]).
 
     sum_i x_i² r_i >= 2 sum_{i<j} x_i x_j d_ij.
 
-For positive radii use the angle-bisector bound d_ij<=sqrt(r_i r_j) C_ij and the N=3 spectral theorem from analytic_core.md. For zero radii or degenerate triangles use continuity: perturb vertices to noncollinear ones, perturb a convex representation to strictly positive coefficients, and translate the represented point to zero. This is the classical weighted triangle ingredient, not a novelty claim.
+The preceding weighted triangle proof establishes this directly, including boundary and degenerate cases. This is a classical ingredient, not a novelty claim.
 
 In particular when ABE encloses zero,
 
@@ -74,53 +87,35 @@ contradiction. QED.
 
 For either partial pattern from Section 2, rows 3 and 4 are full, so n_3,n_4 are perpendicular to V_1-V_2. Column 2 has Q_12=Q_22=0. Equation (S) implies V_2·(V_1-V_2)=0. Zero projects onto line V_1V_2 at V_2. Row 1 places its closest point on edge V_3V_4; rows 3,4 place the two other feet in their relative interiors. This is the forbidden geometry of the lemma.
 
-Therefore all off-diagonal entries of Q are positive at every full interior stationary configuration. In particular **H_cl=H_pl there**. No interval arithmetic or numerical search enters Sections 1–3.
+Therefore all off-diagonal entries of Q are positive at every full interior stationary configuration. In particular **H_cl=H_pl there**. No interval arithmetic or numerical search enters Sections 1–3.## 4. Facet-interior maxima
 
-## 4. Facet-interior boundary: explicit outstanding certificate dependency
+The full proof is in [facet_stationary_transfer.md](facet_stationary_transfer.md).
+Stationarity under base-plane vertex variations and arbitrary apex variations
+forces all three side-face nearest points into their relative interiors.
+Its decisive mixed-entry identity is
 
-This is the exact missing analytic step in our transfer proof. The prior session reported a successful exact rational verification of the following lemma, but the raw certificate and independent checker were lost when its execution environment disconnected. The report alone is not a reproducible proof. Do not treat the lemma as established in this repository.
+    sum_i Q_ij Q_i4/h_i = a lambda_j > 0  (j=1,2,3).
 
-Let v_1,v_2,v_3 be planar unit vectors admitting a strictly positive relation sum beta_i v_i=0. Let 0<s_i<=1, u_i=(s_i v_i,sqrt(1-s_i²)), T_i=beta_j/beta_k+beta_k/beta_j (j,k the other two indices), delta_i=max(0,K-T_i/s_i). Target lemma:
+Together with the boundary-valid Gram obstruction, this excludes every
+partial nearest-point support pattern. No facet-boundary deficit certificate
+is required for this transfer theorem.
 
-    ||sum_i delta_i u_i|| <= 1.
+## 5. Compactness and strictness
 
-The desired strictness statement: strict if all three deficits are positive; if equality occurs with at most two positive deficits, the active vectors are horizontal.
+Translate the observation point to zero and normalize `R=1`. Enclosing
+four-tuples form a compact set, and distances to their closed triangular
+faces are continuous, including degeneracies. A counterexample at
+`kappa<=2sqrt(2)` gives a maximum above `1/kappa>=1/(2sqrt(2))`.
+The coplanar and edge bounds exclude those strata. The interior and facet
+stationary theorems then give `H_cl=H_pl` at the maximizer, contradicting
+the plane theorem. After the nonstrict bound is established, an equality
+in a nondegenerate tetrahedron is also a global maximum; the same arguments
+and the strict edge bound contradict the strict plane theorem.
 
-Given the lemma, the facet-interior proof is short. Put P=0 in the relative interior of base V_1 V_2 V_3, and V_4 above its plane. For i<=3 let X_i=h_i u_i be the actual nearest point on the corresponding opposite triangle. Each u_i has the prescribed nonnegative vertical component and nonzero horizontal component, since u_i·V_j>=h_i for the other base vertices. The planar directions v_i enclose zero strictly: any nonzero planar direction is a nonnegative combination of two base vertices, so has positive dot product with the normal corresponding to the omitted base index. Thus a strictly positive relation beta exists.
+## Historical verification ledger
 
-For base index j, with i,k the other indices, the vector (beta_k v_i+beta_i v_k)/beta_j is unit: swapping the two weights preserves its norm, and the original weighted sum has norm beta_j. Taking its dot product with V_j and summing gives
-
-    sum_{j=1}^3 ||V_j|| >= sum_i (T_i/s_i) h_i.
-
-The lemma's vector w=sum_i delta_i u_i has norm<=1, and
-||V_4||>=w·V_4>=sum_i delta_i h_i. The first inequality is strict if ||w||<1, or if the equality case makes w horizontal (the apex is strictly above the base). Summing proves R>K H_cl for every point in a facet interior.
-
-The prior certificate reduction for three positive deficits was:
-a_i=K-T_i, A=sum a_i, x_i=delta_i s_i, y_i=delta_i sqrt(1-s_i²). Then 0<x_i<=a_i,
-
-    y_i² = x_i²(a_i-x_i)(K+T_i+x_i)/(x_i+T_i)²
-          <= (2a_i/K) x_i(a_i-x_i),
-
-and Cauchy–Schwarz bounds the squared target norm by
-
-    F(x)=||sum x_i v_i||²+(A/sqrt(2)) sum_i x_i(a_i-x_i).
-
-Normalize beta=(r,b,1), 1<=b<=r<=1+sqrt(2), r<b+1. The Gram entries are
-c12=(1-r²-b²)/(2rb), c13=(b²-r²-1)/(2r), c23=(r²-b²-1)/(2b).
-The outstanding analytic task is to prove F<=1 on 0<=x_i<=a_i, with strictness for all x_i>0, and prove the one/two-active cases or replace the entire lemma. The sharp configuration reported was beta=(sqrt(2),1,1), x=(0,1/sqrt(2),1/sqrt(2)), up to permutation. The prior session reported 961 leaves of a rational partition (760 ordinary strict quadratic certificates, 165 sharp-neighborhood leaves, 4 coordinate-convex leaves, 32 outside domain), but these are not included as a certificate here.
-
-## 5. Global transfer, conditional on Section 4
-
-Normalize R=1; the set of four points enclosing zero is compact and H_cl continuous even in degenerate configurations (Hausdorff continuity of finite convex hulls). Suppose the universal plane inequality R>=kappa H_pl holds, 0<kappa<=K. A closed-face counterexample gives a maximum of H_cl exceeding 1/kappa>=1/K. The coplanar and strict boundary results exclude degenerate and boundary maxima. Thus a full interior stationary configuration realizes the maximum. By Section 3 H_cl=H_pl there, a contradiction. The reverse implication is immediate from H_pl<=H_cl.
-
-If the plane inequality is strict at K, the nonstrict closed-face conclusion together with the strict boundary theorem excludes equality by the same stationary argument.
-
-Both best universal constants coincide once the boundary lemma is proved: the upper bound K for each is witnessed by A=(-1,0,0), B=(1,0,0), C=(0,1,eps), D=(0,1,-eps), P=0. Then H_cl=H_pl=sqrt(2) and R=2+2sqrt(1+eps²). For strictly interior P use (0,eps²,0), 0<eps<1; all barycentrics positive and distances change by at most eps². The limiting configuration is classical and is credited to N. D. Kazarinoff (1957, Remark 1).
-
-## 6. Verification and historical attribution
-
-- Kazarinoff (1957), pp.99–104, proved the supporting-plane conjecture for tetrahedra containing their circumcenter and for trirectangular tetrahedra. The weighted coefficient lemma in that paper does not hold with every coefficient >=2sqrt(2) if the circumcenter is exterior. The sharp degenerate configuration is already in Remark 1.
-- Jonathan Clark, version 3, 2026-11-28, DOI 10.5281/zenodo.24635832, claims a universal supporting-plane proof via analytic criteria and an interval-arithmetic verification. Public source https://github.com/215philadphia/kazarinoff-verify. His reported complete reference run: 9,481,690 boxes, 4,740,885 terminal cells, no failures.
-- Prior session reported a strengthened replay with explicit unit-ball guards passed 79 of 80 starting regions, with the final region interrupted. Its final job had at last observation examined 1,400,000 boxes, no failures and a nonempty stack. Raw source and logs could not be recovered after the disconnect; no new replay is claimed here.
-- The remaining initial region was reported as x3 in [0.25,0.375], y3 in [0.4330127019,0.8660254038], x4 in [0,0.5], y4 in [0,0.8660254038], z4 in [0,0.4330127019]. This is historical restart information, not certification.
-- The priority goal is an unrestricted analytic supporting-plane proof plus analytic replacement of Section 4. The analytic stationary theorem in Sections 2–3 is a possible tool for that attack. No claim of an independently completed unrestricted proof or formal Lean verification is made.
+Earlier notes reported a partial replay of Clark's interval verification and
+a separate 961-cell facet certificate. Those artifacts were not recovered
+after a workspace disconnection and are not proof inputs here. The complete
+hand proof replaces both computational dependencies. The archived attack
+note is retained only as a record of earlier partial progress.
