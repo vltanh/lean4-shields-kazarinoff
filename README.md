@@ -1,5 +1,7 @@
 # Shields and Kazarinoff inequalities
 
+[![Lean CI](https://github.com/vltanh/lean4-shields-kazarinoff/actions/workflows/lean.yml/badge.svg)](https://github.com/vltanh/lean4-shields-kazarinoff/actions/workflows/lean.yml)
+
 Let $P$ belong to the closed convex hull of a Euclidean simplex with
 affinely independent vertices. Write $D_k$ for the sum of distances from $P$
 to the closed $k$-dimensional faces.
