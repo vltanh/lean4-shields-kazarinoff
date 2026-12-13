@@ -14,8 +14,11 @@ coefficient. In particular, it does not prove that the optimum is `5/2`.
 
 The argument uses only finite-dimensional compactness and the existing
 analytic normal-boundary and scalar-cut theorems. No numerical search or
-external certificate is a premise. This new compactness theorem is a hand
-proof; it has not been formalized or checked by Lean.
+external certificate is a premise. The complete uncompiled Lean source is
+now assembled in `OptimalEdgeFaceStrict.lean`. Its shorter pointwise
+boundary argument and source dependency map are in
+[strict_interval_lean_proof.md](strict_interval_lean_proof.md).
+No Lean compiler or kernel check has been run.
 
 ## 1. The normalized normal problem
 
@@ -214,6 +217,9 @@ principle differ from the actual-edge coefficient. The earlier closed
 facet/supporting-plane transfer keeps the actual-edge numerator and does
 not identify it with the halfspace relaxation.
 
-The existing Lean theorem `optimalCoefficient_interval` still states the
-weaker closed bracket. This new strict analytic bracket is not represented
-as a completed Lean theorem.
+The existing Lean theorem `optimalCoefficient_interval` retains the weaker
+closed bracket for compatibility. The new
+`OptimalEdgeFace.optimalCoefficient_strict_interval` has a complete
+uncompiled source proof of the strict bracket. Its pointwise normal theorem
+uses the shorter zero-weight argument in the source guide and therefore
+does not depend on formalizing the full normal-boundary `5/2` theorem.

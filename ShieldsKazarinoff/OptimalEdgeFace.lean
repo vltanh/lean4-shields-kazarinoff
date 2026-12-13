@@ -13,9 +13,9 @@ inequalities, proves that it is itself admissible, and supplies the bracket
 The weak universal inequality has the same admissible constants on the
 closed and strictly interior domains.
 
-A later analytic compactness proof gives `9/4 < κ` with an unspecified
-uniform gap; see `research/uniform_gap_above_nine_quarters.md`. That stronger
-strict lower statement is not formalized in this module.
+A later module, `OptimalEdgeFaceStrict`, drafts the compactness proof of
+`9/4 < κ` with an unspecified uniform gap.  This module retains the weak
+bracket as a dependency and for compatibility with its earlier interface.
 
 `FiveHalvesTarget` is an OPEN target, not an established theorem. No theorem
 below asserts its truth. The exact edge-supported optimum is available in

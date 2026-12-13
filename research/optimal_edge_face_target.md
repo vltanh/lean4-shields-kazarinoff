@@ -38,11 +38,13 @@ and an explicit regular descent, not a classification of all critical
 points. The global bracket below is unchanged.
 
 **Latest global result.** A [compactness proof](uniform_gap_above_nine_quarters.md)
-now gives the strict analytic bracket **`9/4 < kappa <= 5/2`**. It proves
+now gives the strict bracket **`9/4 < kappa <= 5/2`**, with a complete
+[uncompiled Lean source proof](strict_interval_lean_proof.md). It proves
 that a single coefficient larger than `9/4` works universally, without
 calculating that coefficient. The explicit numerical lower bound remains
-`9/4`, and the new strict bracket is a hand proof rather than a Lean
-declaration. The unrestricted `5/2` target is still open.
+`9/4`. The source includes the exhaustive strict normal theorem, compactness,
+and actual closed-edge transfer; no Lean compiler or kernel check has run.
+The unrestricted `5/2` target is still open.
 
 **New sharp region.** The [reciprocal-cut theorem](reciprocal_cut_reduction.md)
 proves `5/2` for arbitrary heights whenever
@@ -303,6 +305,7 @@ for a mixed numerator; see Section 13 of the same note.
 | [OptimalEdgeFaceSharpnessBoundary](../ShieldsKazarinoff/OptimalEdgeFaceSharpnessBoundary.lean) | Exact edge/vertex-domain optimum |
 | [OptimalEdgeFace](../ShieldsKazarinoff/OptimalEdgeFace.lean) | Genuine optimal coefficient, bracket, interior/closed equivalence, and explicitly open target definitions |
 | [ShieldsFacetNineQuarters](../ShieldsKazarinoff/ShieldsFacetNineQuarters.lean) | Unrestricted `9/4` theorem for the actual closed tetrahedron |
+| [OptimalEdgeFaceStrict](../ShieldsKazarinoff/OptimalEdgeFaceStrict.lean) | Complete uncompiled source proof of `9/4 < κ ≤ 5/2`, discharging every normal and compactness premise |
 | [NineQuartersCuts](../ShieldsKazarinoff/NineQuartersCuts.lean) | All four scalar cut classes and their exact ordered-height assembly |
 | [NineQuartersGeometry](../ShieldsKazarinoff/NineQuartersGeometry.lean) | Actual dual pair vectors, positive denominators, and permutation identities |
 | [Hlawka](../ShieldsKazarinoff/Hlawka.lean) | Classical algebraic norm inequality and balanced-normal form |
@@ -319,8 +322,9 @@ for a mixed numerator; see Section 13 of the same note.
 | [Geometric attack](optimal_geometry_attack.md) | Hand proof for an axial family, exact failed-shortcut example, and exhaustive projection-support reduction with unresolved cases |
 
 All Lean files remain uncompiled. No Lean, Lake, elaboration, build, tests,
-or CI were run. The lower endpoint `9/4` has a complete hand proof and
-source draft, without kernel verification. The `5/2` normal-boundary
+or CI were run. The strict interval `9/4 < κ ≤ 5/2` has a complete hand
+proof and source draft, without kernel verification. Its elementary
+zero-weight argument avoids the full normal-boundary theorem. The `5/2` normal-boundary
 geometric assembly remains a hand proof, with its polynomial component
 drafted separately. The new two-pair theorem and paired-weight
 symmetrization are analytic research proofs, not additional Lean

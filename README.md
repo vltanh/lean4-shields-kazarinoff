@@ -5,10 +5,11 @@ Research drafts for the distance inequalities in Klee's problem K18 and their ge
 ## Status (2026-12-13)
 
 **PR #3 work: the optimal edge–face coefficient.** The target is `5/2`,
-with current analytic draft bracket **`9/4 < κ ≤ 5/2`**. The explicit
-unrestricted coefficient is `9/4 = 2.25`, with a complete Lean source
-draft. A new compactness proof gives a uniform positive improvement above
-`9/4`, without specifying its size; that improvement remains a hand proof.
+with current analytic and uncompiled Lean draft bracket **`9/4 < κ ≤ 5/2`**.
+The explicit unrestricted coefficient is `9/4 = 2.25`. The complete
+[strict-interval source](ShieldsKazarinoff/OptimalEdgeFaceStrict.lean)
+also proves a uniform positive improvement above `9/4` by compactness,
+without specifying its size. No Lean compilation or kernel check has run.
 Explicit strictly interior examples rule out every
 coefficient above `5/2`, which is proved optimal on the edge/vertex observation
 domain. A separate hand proof establishes `5/2` for every boundary
@@ -16,7 +17,13 @@ configuration of the enclosing normals. The unrestricted `5/2` lower
 inequality remains open for full-dimensional positive normal bases. See the
 [exact target, new results, and remaining gap](research/optimal_edge_face_target.md).
 
-**Latest progress:** six [explicit angle criteria](research/five_halves_angle_certificates.md)
+**Latest progress:** the strict interval now has a complete source proof,
+including zero balancing weights, repeated and antipodal normals,
+compactness, and actual closed-edge transfer. The
+[proof guide](research/strict_interval_lean_proof.md) gives the full
+dependency chain and a shorter elementary boundary argument.
+
+Six [explicit angle criteria](research/five_halves_angle_certificates.md)
 now prove `5/2` for arbitrary heights by rational pair allocations. These
 include two incident products at most `-29/35`, two disjoint products at
 most `-7/9`, and additional star, path, and all-obtuse regions. Their
@@ -26,8 +33,10 @@ smallest-pivot certificate. The unrestricted target remains open.
 
 The [uniform-gap proof](research/uniform_gap_above_nine_quarters.md)
 uses a compact family of six bounded feasible edge vectors. The minimum
-cannot attain `9/4`, because every full-rank configuration satisfies a
-strict cut bound and every normal-boundary configuration satisfies `5/2`.
+cannot attain `9/4`: positive weights on distinct non-antipodal directions
+satisfy a strict rescaled cut bound, and all other cases reduce to an
+elementary strict zero-weight bound. This source proof does not require
+the stronger normal-boundary `5/2` theorem.
 This proves that `9/4` is not the optimal constant; it does not identify a
 larger numerical constant or prove `5/2`.
 
@@ -88,7 +97,7 @@ Neither result closes the generic full-dimensional case.
 | Problem | Current status |
 |---|---|
 | K18(ii), Shields: vertex–edge | Complete analytic and uncompiled Lean drafts of `D1 < D0`, including boundary points, arbitrary real vertex weights, and optimality of the coefficient `1`. |
-| K18(iii), Shields–Kazarinoff: edge–face | Complete analytic and uncompiled Lean drafts of `(9/4) D2 ≤ D1`, including boundary points. A further hand proof gives `9/4 < κ ≤ 5/2`, with an unspecified uniform lower improvement; the exact value remains open. |
+| K18(iii), Shields–Kazarinoff: edge–face | Complete analytic and uncompiled Lean drafts of `9/4 < κ ≤ 5/2`, including compactness and actual closed-edge/closed-facet transfer. The uniform lower improvement has unspecified size; the exact value remains open. |
 | K18(i), Kazarinoff: vertex–face | Complete analytic proof draft of the sharp inequality `D0 > 2sqrt(2) D2`, for every point of every nondegenerate tetrahedron, including boundary points and distances to actual closed triangular faces. No computational proof dependency. |
 
 **Start with the [complete unrestricted hand proof](research/unrestricted_hand_proof.md).** It contains all proof obligations in one document: the deficit norm theorem, explicit quadratic and polynomial estimates, the minimum-enclosing-ball construction, the classical circumcenter case, the closed-face transfer, strictness, and sharpness.
@@ -107,6 +116,7 @@ hierarchy with its converse equality classification, and centroid refinements.
 - [Shields vertex–edge theorem](ShieldsKazarinoff/ShieldsVertexEdge.lean) and [sharpness](ShieldsKazarinoff/ShieldsVertexSharpness.lean).
 - [Shields edge–face theorem](ShieldsKazarinoff/ShieldsFacetBounds.lean).
 - [Unrestricted 9/4 refinement](ShieldsKazarinoff/ShieldsFacetNineQuarters.lean), its [four cut inequalities](ShieldsKazarinoff/NineQuartersCuts.lean), [geometric certificates](ShieldsKazarinoff/NineQuartersGeometry.lean), and [Hlawka norm inequality](ShieldsKazarinoff/Hlawka.lean).
+- [Strict optimal-value interval](ShieldsKazarinoff/OptimalEdgeFaceStrict.lean), [strict cut rescaling](ShieldsKazarinoff/NineQuartersStrictCuts.lean), [zero-weight proof](ShieldsKazarinoff/NineQuartersZeroWeight.lean), [exhaustive pointwise theorem](ShieldsKazarinoff/NineQuartersPointwise.lean), and [compactness with actual geometric transfer](ShieldsKazarinoff/NineQuartersCompact.lean).
 - [Earlier strict 2.03 refinement](ShieldsKazarinoff/ShieldsFacetRefinement.lean) and its [elementary height lemma](ShieldsKazarinoff/ShieldsFacetHeight.lean).
 - [Geometric-median hierarchy](ShieldsKazarinoff/MedianHierarchy.lean), [regular equality](ShieldsKazarinoff/MedianRegular.lean), and [explicit sharpness](ShieldsKazarinoff/MedianSharpness.lean).
 - [Centroid variance refinement](ShieldsKazarinoff/CentroidEdges.lean).
@@ -200,7 +210,7 @@ explains the source statements and the equality argument at `m=N-1`.
 - [Geometric median hierarchy](research/geometric_median_hierarchy.md): sharp bounds for every face dimension at a geometric median, equality characterization, centroid and near-median refinements.
 - [Edge–facet refinements](research/edge_facet_refinements.md): analytic 2.03 coefficient, height-dependent remainder, sharp boundary hierarchy, and reciprocal halfspace formulation.
 - [Unrestricted 9/4 proof](research/edge_face_nine_quarters.md): Hlawka's inequality, explicit square-root estimates for four cut classes, and transfer to actual closed edges.
-- [Uniform gap above 9/4](research/uniform_gap_above_nine_quarters.md): compactness upgrades the pointwise strict bound to an unspecified uniform improvement. This is an analytic result, not a Lean theorem.
+- [Uniform gap above 9/4](research/uniform_gap_above_nine_quarters.md): compactness upgrades the pointwise strict bound to an unspecified uniform improvement. The [complete source proof guide](research/strict_interval_lean_proof.md) explains the shorter boundary argument used in the uncompiled Lean draft.
 - [Three-height scalar reduction](research/support_three_scalar_exclusion.md): exact contraction, the normalized radius exclusion, and a rational formulation of the remaining open inequality.
 - [Reciprocal-cut theorem](research/reciprocal_cut_reduction.md) and [boundary proofs](research/reciprocal_cut_boundary.md): complete analytic `5/2` theorem under `R >= 10`, including all fifteen cuts and arbitrary heights. The same note supplies two additional explicit geometric regions.
 - [Normal-boundary 5/2 proof](research/global_geometric_closure.md): coplanar enclosure and an enclosing triple with an arbitrary fourth normal. This normal-space boundary is different from the observation point lying on a tetrahedron face.

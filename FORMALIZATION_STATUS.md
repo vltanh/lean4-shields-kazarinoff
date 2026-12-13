@@ -8,7 +8,7 @@ establish that Lean accepts these scripts.
 
 ## Source inventory
 
-The delivered draft contains **105 Lean files and 22,694 source lines**.
+The delivered draft contains **110 Lean files and 23,833 source lines**.
 The delivered draft contains explicit proof scripts for all three original
 tetrahedral inequalities, their boundary cases, and the additional results
 listed below. Every formerly isolated proof obligation in those statements
@@ -99,6 +99,9 @@ Additional public results:
 | `edge_supported_bound_iff` | On the edge/vertex observation domain, a coefficient works exactly when it is at most `5/2` |
 | `OptimalEdgeFace.universalBound_iff_interiorBound` | The weak universal coefficient is unchanged by excluding boundary points |
 | `OptimalEdgeFace.optimalCoefficient_interval` | The actual optimal universal coefficient lies in `[9/4,5/2]` |
+| `OptimalEdgeFace.optimalCoefficient_strict_interval` | The stronger strict interval `9/4 < κ ≤ 5/2`, with compactness and all geometric premises discharged |
+| `OptimalEdgeFace.exists_uniform_coefficient_gt_nine_quarters`, `exists_positive_uniform_gap` | One coefficient strictly above `9/4` works for every tetrahedron and every point of its closed hull |
+| `shields_edge_face_strict_nine_quarters`, `shields_edge_face_exists_strict_uniform_gap` | Strict individual and uniformly strengthened actual closed-edge/closed-facet inequalities |
 | `OptimalEdgeFace.optimalCoefficient_admissible` | The supremum of all valid coefficients is itself valid; this does not assert geometric equality attainment |
 | `Hlawka.hlawka`, `Hlawka.balanced_unit_pair_norm_sum_le_one` | Classical algebraic norm inequality and its normalized balanced-four-vector instance |
 | `NineQuarters.ordered_weighted_bound` | Four scalar cut classes imply the lower bound for arbitrary ordered nonnegative heights |
@@ -141,6 +144,9 @@ These are draft declarations, not claims of kernel verification.
 | `ShieldsFacetHeight`, `ShieldsFacetRefinement` | Two elementary square-root chord bounds, normalized height spread, an obtuse-normal estimate, and the uniform `2.03` improvement |
 | `Hlawka`, `NineQuartersCuts` | Algebraic Hlawka identity, four explicit scalar cut inequalities, and nested height decomposition |
 | `NineQuartersGeometry`, `ShieldsFacetNineQuarters` | Genuine pair dual vectors, positive denominators, sorting, and the unrestricted actual closed-edge bound with coefficient `9/4` |
+| `NineQuartersStrictCuts` | Explicit denominator enlargement, strict scalar cuts, strict geometric triangle caps, and height sorting |
+| `NineQuartersZeroWeight`, `NineQuartersPointwise` | Zero-weight core triple and equality exclusion; repeated/antipodal reweighting; strict pointwise theorem with no rank restriction |
+| `NineQuartersCompact`, `OptimalEdgeFaceStrict` | Closed compact normalized data, continuous objective, uniform positive gap, actual closed-edge transfer, and the unconditional strict optimal-value interval |
 | `EnclosingTrianglePolynomial` | Printed positive polynomial expansions for the enclosing-triangle determinant certificate; the matrix and geometric assembly remain a hand proof |
 | `EdgeFaceTransferAlgebra` | Two exact scalar components of the endpoint-valid Gram obstruction; no compactness or geometric transfer assembly is claimed |
 | `MedianBalance`, `MedianFaces`, `MedianSampling`, `MedianHierarchy` | Genuine minimizers and unit-ball subgradients, reciprocal-radius face witnesses, exact finite sampling identities, and the hierarchy |
@@ -245,7 +251,7 @@ sharpness constructions, and higher-dimensional edge-observation
 vertex–facet theorem remain research notes. The tetrahedral edge-domain
 sharpness now has explicit uncompiled source. The optimal unrestricted
 edge–face coefficient is still unresolved: the new source proves the
-bracket `[2.25,2.5]` and the upper obstruction even for interior points.
+strict bracket `(2.25,2.5]` and the upper obstruction even for interior points.
 `FiveHalvesTarget` and `StrictFiveHalvesTarget` are definitions of open
 propositions, not asserted proofs. The full-dimensional positive-normal-basis
 case at `5/2` remains unresolved. The 2026-12-13 two-pair theorem and
@@ -259,12 +265,16 @@ coefficients agree. Its penalized compactness and stationary geometry are
 complete analytic arguments; only the endpoint Gram algebra has been
 drafted in `EdgeFaceTransferAlgebra.lean`. The supporting-plane `5/2`
 inequality remains open, so this transfer does not close the sharp target.
-The new hand proof in `research/uniform_gap_above_nine_quarters.md` gives
-the stronger analytic bracket `9/4 < kappa <= 5/2`. It uses compactness of
-bounded feasible pair vectors and the existing normal-boundary theorem,
-and supplies no explicit size for the uniform improvement. This strict
-bracket is **not** claimed formalized: `optimalCoefficient_interval`
-retains the weak source bracket stated above.
+The strict bracket `9/4 < kappa <= 5/2` now has a complete uncompiled
+source proof in `OptimalEdgeFaceStrict.lean`. Its compactness argument
+stores bounded actual feasible pair vectors. The pointwise theorem uses a
+short zero-weight argument and explicit reweighting, so the full
+normal-boundary `5/2` theorem is not a dependency. The public theorem
+discharges the internal `PointwiseStrict` premise with
+`NineQuarters.pairSum_gt_nine_quarters`; no unproved final inequality is
+assumed. The gap has no specified numerical size. The older
+`optimalCoefficient_interval` retains its weak bracket for compatibility.
+See `research/strict_interval_lean_proof.md` for the complete proof map.
 
 The three-positive-height note proves a common-radius normalization and
 an exclusion of normalized radii at least `5/3`. Only its scalar contraction,

@@ -1,6 +1,7 @@
 import ShieldsKazarinoff.Shields
 import ShieldsKazarinoff.ShieldsGeneral
 import ShieldsKazarinoff.OptimalEdgeFace
+import ShieldsKazarinoff.OptimalEdgeFaceStrict
 import ShieldsKazarinoff.EnclosingTrianglePolynomial
 import ShieldsKazarinoff.EdgeFaceTransferAlgebra
 import ShieldsKazarinoff.NearAntipodalFiveHalves
