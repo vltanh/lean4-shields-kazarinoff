@@ -7,7 +7,11 @@ project:
     This formalization proves strict inequalities between sums of Euclidean
     distances from a point of a simplex to its closed faces. In a tetrahedron,
     the vertex sum exceeds 2√2 times the facet sum, the edge sum is smaller
-    than the vertex sum, and the edge sum exceeds 203/100 times the facet sum.
+    than the vertex sum, and the optimal universal lower coefficient for
+    the edge-to-facet ratio lies in (9/4, 5/2]. A uniform positive gap above
+    9/4 works throughout the closed tetrahedron. Every coefficient above
+    5/2 fails at a strictly interior point, and 5/2 is optimal when the
+    observation point lies on an edge or vertex.
     In dimension n ≥ 3, the edge sum is less than (n−1)/2 times the vertex
     sum, and the codimension-two face sum exceeds (n+1)/2 times the facet sum.
     The tetrahedral vertex-to-facet coefficient and the simplex vertex-to-edge
@@ -45,6 +49,20 @@ sources:
     note: >-
       Sections 3 and 4 give the tetrahedral vertex-to-edge and edge-to-facet
       arguments, including the uniform strict coefficient 203/100.
+  - title: "A uniform analytic gap above nine quarters"
+    type: "other"
+    location: "https://github.com/vltanh/lean4-shields-kazarinoff/blob/275f7ef15f8231d5079ad488abe528f55dadaf83/research/strict_interval_lean_proof.md"
+    relationship: "formalizes"
+    note: >-
+      Sections 6 and 7 give the normalized compactness argument and its
+      transfer to actual closed edges, yielding the uniform gap.
+  - title: "The sharp upper obstruction for the edge-to-facet coefficient"
+    type: "other"
+    location: "https://github.com/vltanh/lean4-shields-kazarinoff/blob/275f7ef15f8231d5079ad488abe528f55dadaf83/research/optimal_edge_face_sharpness.md"
+    relationship: "formalizes"
+    note: >-
+      The collapsing tetrahedral family supplies the strictly interior
+      obstruction and the upper bound on the edge-supported optimum.
   - title: "Higher-dimensional Shields and converse median equality"
     type: "other"
     location: "https://github.com/vltanh/lean4-shields-kazarinoff/blob/ca8826132cb70d55ce02b03f83b426da29e5d6c9/docs/research/higher_dimensional_formalization.md"
@@ -121,14 +139,18 @@ related_formalizations:
 status:
   scope: >-
     The Challenge covers the strict closed-face tetrahedral inequalities,
-    interior vertex-to-facet sharpness, the simplex Shields inequalities
-    in dimensions at least three, interior vertex-to-edge sharpness, and
+    interior vertex-to-facet sharpness, the uniform edge-to-facet improvement
+    over 9/4 and strictly interior obstruction above 5/2, the edge-supported
+    optimum, the simplex Shields inequalities in dimensions at least three,
+    interior vertex-to-edge sharpness, and
     the indexed geometric-median bound with its positive-radius equality
     criterion. The Solution is unconditional. The library also proves
     signed-weight edge bounds, barycentric support refinements, and centroid
-    estimates. Optimality of the unrestricted ridge-to-facet coefficient,
-    the prescribed-weight angular extremum, and the unrestricted
-    higher-dimensional Kazarinoff factor are outside the formalized scope.
+    estimates, and edge-to-facet bounds under explicit angle conditions.
+    The exact unrestricted edge-to-facet coefficient, the optimal general
+    ridge-to-facet coefficient, the prescribed-weight angular extremum,
+    and the unrestricted higher-dimensional Kazarinoff factor remain open
+    in the library.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -153,7 +175,11 @@ fidelity:
     Klee K18 compares distances to the simplex faces. The Challenge
     specifies each face as the closed convex hull of its indexed vertices
     and uses metric infimum distance. Its strict tetrahedral edge-to-facet
-    factor 203/100 implies K18's factor 2. The simplex Shields bounds give
+    factor 203/100 implies K18's factor 2. The uniform improvement over
+    9/4 and the strictly interior obstruction express the strict interval
+    without a project-specific supremum definition. The edge-supported
+    statement uses at most two positive opposite-facet distances to
+    describe edges and vertices. The simplex Shields bounds give
     explicit estimates for K18's general-dimensional question. The
     strictly interior sharpness statements use nondegenerate simplices.
     The geometric-median statements apply to finite indexed point families,
@@ -181,6 +207,21 @@ alignment:
       module: "Palomar.Challenge"
       status: "proved"
       note: "Every coefficient greater than 2√2 fails at a strictly interior point."
+    - source: "A uniform analytic gap above nine quarters, §§6–7"
+      lean: "ShieldsKazarinoffChallenge.tetrahedron_edge_facet_uniform_gap"
+      module: "Palomar.Challenge"
+      status: "proved"
+      note: "A single positive gap gives a strict inequality for all closed tetrahedra and all observation points."
+    - source: "The sharp upper obstruction for the edge-to-facet coefficient, interior construction"
+      lean: "ShieldsKazarinoffChallenge.tetrahedron_edge_facet_interior_obstruction"
+      module: "Palomar.Challenge"
+      status: "proved"
+      note: "Every coefficient above 5/2 fails at a strictly interior point."
+    - source: "The sharp upper obstruction for the edge-to-facet coefficient, edge-supported construction"
+      lean: "ShieldsKazarinoffChallenge.tetrahedron_edge_facet_edge_supported_optimum"
+      module: "Palomar.Challenge"
+      status: "proved"
+      note: "At most two positive opposite-facet distances describe exactly the edge and vertex domain."
     - source: "Higher-dimensional Shields and converse median equality, §1"
       lean: "ShieldsKazarinoffChallenge.simplex_shields"
       module: "Palomar.Challenge"

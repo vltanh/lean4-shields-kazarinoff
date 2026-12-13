@@ -2,7 +2,10 @@
 
 The [Shields proof map](shields_formalization.md) gives the proof of the
 uniform factor `203/100` from the angular estimate and square-root bounds.
-The boundary estimates below include constructions for sharpness.
+The boundary estimates below include constructions for sharpness. The
+[cut estimate](edge_face_nine_quarters.md) gives the explicit universal
+coefficient `9/4`. The [compactness argument](strict_interval_lean_proof.md)
+gives a uniform positive gap above it.
 
 ## 1. Stronger halfspace lower bound
 
@@ -75,11 +78,11 @@ Strict for r>=2: equality would require for every i in I and every K subset of I
 
 Sharpness: take mutually orthogonal spaces U,V and line Rw of dimensions m-1,k-1,1. Let a_i (i in I) and b_j (j outside I) be centered regular-simplex directions in U,V, respectively (use the single zero point if the corresponding size is one). Take V_i=L a_i, V_j=w+epsilon b_j, ||w||=1, P=0. These are affinely independent; P is in the relative interior of the I-face. As L->infinity and epsilon->0, every face omitting a nonempty subset of I but with at least one outside vertex left has distance tending to 1: its distance is at most sqrt(1+epsilon²), and any convex combination of bounded norm has total weight on the remaining proper subset of I tending to zero, since their convex hull has positive distance from zero before scaling by L. Thus its w-component tends to 1. Faces omitting only outside vertices contain P and have distance zero. Since r<=k, a face meeting I in its omitted set has at least one outside vertex left. H->m, and the ratio tends to (3). The case m=1 has no remaining I vertices when its sole index is omitted, and the same limit holds immediately.
 
-For tetrahedra on edges m=2,k=2,r=2: D_1>(5/2)D_2, sharply, while the global sharp coefficient 5/2 is still open in this draft.
+For tetrahedra on edges m=2,k=2,r=2: D_1>(5/2)D_2, sharply, and the unrestricted value of the optimal coefficient is open.
 
 ## 5. Reciprocal and open problems
 
 The exact reciprocal polar-segment identity is q_ij=1/dist(0,[u_i/h_i,u_j/h_j]) for positive h_i, with infinity if the segment contains zero. If d is the positive segment distance and x is its projection point, x/d² is feasible; conversely any feasible z has z·x>=1. Thus the pair-halfspace bound is equivalent to a reciprocal distance inequality, with the classical triangle transformation credited to Oppenheim (1961), not claimed new.
 
-The main open sharp target is Q>=(N+1)/2 H for every enclosing N-tuple; in dimension three the established universal geometric bracket for the infimum is [2.03,2.5]. A hand proof of the unrestricted Kazarinoff vertex-to-facet inequality remains separate. The sharp n-simplex edge vertex-to-facet constant (1/2)[(n-1)^(2/3)+2^(2/3)]^(3/2) is due to Clark for supporting planes; the prior manuscript supplies closed-facet endpoint checks. See the source audit and archive for further partial results. No claim of definitive novelty or formal verification.
+The main open sharp target is Q>=(N+1)/2 H for every enclosing N-tuple; in dimension three the optimal universal edge-to-facet coefficient belongs to `(9/4, 5/2]`. The sharp n-simplex edge vertex-to-facet constant (1/2)[(n-1)^(2/3)+2^(2/3)]^(3/2) is due to Clark for supporting planes; the prior manuscript supplies closed-facet endpoint checks. See the source audit and archive for further partial results. No claim of definitive novelty or formal verification.
 

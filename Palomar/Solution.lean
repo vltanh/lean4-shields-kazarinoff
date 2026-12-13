@@ -6,6 +6,7 @@ public import ShieldsKazarinoff
 
 public section
 
+open scoped Classical
 open scoped BigOperators RealInnerProductSpace
 
 namespace ShieldsKazarinoffChallenge
@@ -28,6 +29,47 @@ theorem tetrahedron_vertex_facet_sharpness (c : ℝ) (hc : 2 * Real.sqrt 2 < c) 
         (∑ i, dist P (V i)) <
           c * ∑ i, Metric.infDist P (convexHull ℝ (V '' {j | j ≠ i})) := by
   exact ShieldsKazarinoff.sharpness_interior c hc
+
+/-- A uniform positive improvement on the coefficient 9/4 for closed tetrahedral faces. -/
+theorem tetrahedron_edge_facet_uniform_gap :
+    ∃ ε : ℝ, 0 < ε ∧ ε < 1 / 4 ∧
+      ∀ (V : Fin 4 → EuclideanSpace ℝ (Fin 3)), AffineIndependent ℝ V →
+        ∀ P ∈ convexHull ℝ (Set.range V),
+          (9 / 4 + ε) * (∑ i, Metric.infDist P (convexHull ℝ (V '' {j | j ≠ i}))) <
+            ∑ S ∈ (Finset.univ : Finset (Fin 4)).powersetCard 2,
+              Metric.infDist P (convexHull ℝ (V '' (S : Set (Fin 4)))) := by
+  obtain ⟨ε, hε, hεmax, h⟩ := ShieldsKazarinoff.shields_edge_face_exists_strict_uniform_gap
+  refine ⟨ε, hε, hεmax, fun V hV P hP => ?_⟩
+  have hbound := h V hV P hP
+  rw [ShieldsKazarinoff.FiniteGeometry.edgeDistanceSum_eq_faceDistanceSum] at hbound
+  exact hbound
+
+/-- Every edge-to-facet coefficient above 5/2 fails at a strictly interior point. -/
+theorem tetrahedron_edge_facet_interior_obstruction (c : ℝ) (hc : (5 / 2 : ℝ) < c) :
+    ∃ (V : Fin 4 → EuclideanSpace ℝ (Fin 3)), AffineIndependent ℝ V ∧
+      ∃ P ∈ interior (convexHull ℝ (Set.range V)),
+        (∑ S ∈ (Finset.univ : Finset (Fin 4)).powersetCard 2,
+          Metric.infDist P (convexHull ℝ (V '' (S : Set (Fin 4))))) <
+            c * ∑ i, Metric.infDist P (convexHull ℝ (V '' {j | j ≠ i})) := by
+  obtain ⟨V, hV, P, hP, h⟩ := ShieldsKazarinoff.edge_face_interior_upper_obstruction c hc
+  rw [ShieldsKazarinoff.FiniteGeometry.edgeDistanceSum_eq_faceDistanceSum] at h
+  exact ⟨V, hV, P, hP, h⟩
+
+/-- The optimum on edges and vertices, described by at most two positive facet distances. -/
+theorem tetrahedron_edge_facet_edge_supported_optimum (c : ℝ) :
+    (∀ (V : Fin 4 → EuclideanSpace ℝ (Fin 3)), AffineIndependent ℝ V →
+      ∀ P ∈ convexHull ℝ (Set.range V),
+        let d := fun i => Metric.infDist P (convexHull ℝ (V '' {j | j ≠ i}))
+        ((Finset.univ : Finset (Fin 4)).filter (fun i => 0 < d i)).card ≤ 2 →
+          c * (∑ i, d i) ≤ ∑ S ∈ (Finset.univ : Finset (Fin 4)).powersetCard 2,
+            Metric.infDist P (convexHull ℝ (V '' (S : Set (Fin 4))))) ↔ c ≤ 5 / 2 := by
+  have herase (i : Fin 4) : (↑(Finset.univ.erase i) : Set (Fin 4)) = {j | j ≠ i} := by
+    ext j
+    simp
+  open ShieldsKazarinoff ShieldsKazarinoff.FiniteGeometry in
+  simpa only [EdgeSupportedBound, positiveFacetIndices, closedFaceSum, closedFace,
+    faceVertices, edgeDistanceSum_eq_faceDistanceSum, faceDistanceSum, faceDistance,
+    indexedFace, herase, Nondegenerate, carrier] using edge_supported_bound_iff c
 
 /-- The Shields inequalities for a Euclidean simplex of dimension at least three. -/
 theorem simplex_shields (n : ℕ) (hn : 3 ≤ n)

@@ -35,10 +35,14 @@ import all ShieldsKazarinoff.DeficitPolynomial
 import all ShieldsKazarinoff.DeficitScalar
 import all ShieldsKazarinoff.DeficitSymmetry
 import all ShieldsKazarinoff.DeficitTwoUpper
+import all ShieldsKazarinoff.EdgeFaceTransferAlgebra
+import all ShieldsKazarinoff.EnclosingTrianglePolynomial
 import all ShieldsKazarinoff.FiniteGeometry
 import all ShieldsKazarinoff.FinitePairs
 import all ShieldsKazarinoff.FinitePairsGeneral
+import all ShieldsKazarinoff.FiveHalvesAngleCertificates
 import all ShieldsKazarinoff.HalfspaceBounds
+import all ShieldsKazarinoff.Hlawka
 import all ShieldsKazarinoff.Main
 import all ShieldsKazarinoff.MedianBalance
 import all ShieldsKazarinoff.MedianEquality
@@ -51,6 +55,17 @@ import all ShieldsKazarinoff.MedianHierarchy
 import all ShieldsKazarinoff.MedianRegular
 import all ShieldsKazarinoff.MedianSampling
 import all ShieldsKazarinoff.MedianSharpness
+import all ShieldsKazarinoff.NearAntipodalFiveHalves
+import all ShieldsKazarinoff.NineQuartersCompact
+import all ShieldsKazarinoff.NineQuartersCuts
+import all ShieldsKazarinoff.NineQuartersGeometry
+import all ShieldsKazarinoff.NineQuartersPointwise
+import all ShieldsKazarinoff.NineQuartersStrictCuts
+import all ShieldsKazarinoff.NineQuartersZeroWeight
+import all ShieldsKazarinoff.OptimalEdgeFace
+import all ShieldsKazarinoff.OptimalEdgeFaceSharpness
+import all ShieldsKazarinoff.OptimalEdgeFaceSharpnessBoundary
+import all ShieldsKazarinoff.OptimalEdgeFaceStrict
 import all ShieldsKazarinoff.Planes
 import all ShieldsKazarinoff.PlanesAlgebra
 import all ShieldsKazarinoff.PlanesBall
@@ -64,6 +79,7 @@ import all ShieldsKazarinoff.PlanesRepair
 import all ShieldsKazarinoff.PlanesSelection
 import all ShieldsKazarinoff.PlanesSphere
 import all ShieldsKazarinoff.PlanesTwoSupport
+import all ShieldsKazarinoff.ReciprocalCutAlgebra
 import all ShieldsKazarinoff.SegmentBounds
 import all ShieldsKazarinoff.Sharpness
 import all ShieldsKazarinoff.Shields
@@ -73,6 +89,7 @@ import all ShieldsKazarinoff.ShieldsFacetGeneralBoundary
 import all ShieldsKazarinoff.ShieldsFacetGeometry
 import all ShieldsKazarinoff.ShieldsFacetHeight
 import all ShieldsKazarinoff.ShieldsFacetIndexing
+import all ShieldsKazarinoff.ShieldsFacetNineQuarters
 import all ShieldsKazarinoff.ShieldsFacetRefinement
 import all ShieldsKazarinoff.ShieldsGeneral
 import all ShieldsKazarinoff.ShieldsVertexEdge
@@ -82,6 +99,7 @@ import all ShieldsKazarinoff.ShieldsVertexSharpness
 import all ShieldsKazarinoff.SimplexGeneralCoordinates
 import all ShieldsKazarinoff.SimplexGeneralGeometry
 import all ShieldsKazarinoff.SimplexGeneralProjection
+import all ShieldsKazarinoff.SupportThreeScalarAlgebra
 import all ShieldsKazarinoff.Transfer
 import all ShieldsKazarinoff.TransferAlgebra
 import all ShieldsKazarinoff.TransferBoundary

@@ -11,3 +11,11 @@ The work included review of the literature, compilation and repair of the Lean
 source, comparison of the Challenge statements with the manuscripts, and
 preparation of the registry files. The literature and mathematical statement
 checks included independent review passes. Compute costs were not tracked.
+
+## Verification record, 13 December 2026
+
+The edge-to-facet development was integrated with the Lean module system.
+Verification covered the closed-hull uniform gap, the strictly interior
+obstruction, and the edge-supported optimum. The checks used Lean, Lake,
+Mathlib, the library axiom audit, and Comparator with the Lean and NanoDa
+kernels. Compute costs were not tracked.

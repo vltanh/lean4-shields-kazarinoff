@@ -74,6 +74,32 @@ Additional public results:
 | `Median.geometricMedian_equality_affineIndependent`, `Median.geometricMedian_equality_affineDimension` | Equality with positive total radius forces affine independence and affine dimension `N-1` |
 | `Median.geometricMedian_equality_dimension_bound`, `Median.geometricMedian_faceDistanceSum_lt_of_dimension` | Equality requires ambient dimension at least `N-1`, below that dimension every positive-radius case is strict |
 
+## Optimal tetrahedral edge-to-facet coefficient
+
+Let $\kappa$ be the supremum of the real coefficients $c$ such that
+$cD_2(P) \le D_1(P)$ for every nondegenerate tetrahedron and every point
+in its closed hull. The coefficient $\kappa$ is admissible and satisfies
+$9/4 < \kappa \le 5/2$. The exact unrestricted value is open.
+
+| Declaration | Conclusion |
+|---|---|
+| [`shields_edge_face_nine_quarters`](../ShieldsKazarinoff/ShieldsFacetNineQuarters.lean) | The explicit coefficient `9/4` works on the closed hull. |
+| [`shields_edge_face_exists_strict_uniform_gap`](../ShieldsKazarinoff/OptimalEdgeFaceStrict.lean) | A common positive gap above `9/4` gives a strict inequality on the closed hull. |
+| [`OptimalEdgeFace.optimalCoefficient_strict_interval`](../ShieldsKazarinoff/OptimalEdgeFaceStrict.lean) | The optimal universal coefficient lies in `(9/4, 5/2]`. |
+| [`edge_face_interior_upper_obstruction`](../ShieldsKazarinoff/OptimalEdgeFaceSharpness.lean) | Explicit strictly interior configurations rule out each coefficient above `5/2`. |
+| [`edge_supported_bound_iff`](../ShieldsKazarinoff/OptimalEdgeFaceSharpnessBoundary.lean) | Restricted to edges and vertices, a coefficient works exactly when it is at most `5/2`. |
+| [`shields_edge_face_five_halves_angle_region`](../ShieldsKazarinoff/FiveHalvesAngleCertificates.lean) | Rational allocations certify `5/2` under explicit conditions on the facet normals. |
+| [`shields_edge_face_five_halves_near_antipodal`](../ShieldsKazarinoff/NearAntipodalFiveHalves.lean) | A pair of facet normals with inner product at most `-23/25` suffices for `5/2`. |
+
+Balancing weights and Cauchy–Schwarz give lower bounds on the distances to
+pairs of facets. The cut estimate controls their sum. Strictness on the
+compact space of normalized feasible data gives a uniform improvement.
+The edge-supported result uses the barycentric-support estimate, and the
+sharpness examples use a collapsing family. [Cut estimate](research/edge_face_nine_quarters.md) ·
+[Compactness proof](research/strict_interval_lean_proof.md) ·
+[Interior and boundary examples](research/optimal_edge_face_sharpness.md) ·
+[Angle certificates](research/five_halves_angle_certificates.md)
+
 ## Proof organization
 
 | Modules | Mathematical content |

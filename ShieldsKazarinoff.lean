@@ -2,3 +2,11 @@ module
 
 public import ShieldsKazarinoff.Shields
 public import ShieldsKazarinoff.ShieldsGeneral
+public import ShieldsKazarinoff.OptimalEdgeFace
+public import ShieldsKazarinoff.OptimalEdgeFaceStrict
+public import ShieldsKazarinoff.EnclosingTrianglePolynomial
+public import ShieldsKazarinoff.EdgeFaceTransferAlgebra
+public import ShieldsKazarinoff.NearAntipodalFiveHalves
+public import ShieldsKazarinoff.FiveHalvesAngleCertificates
+public import ShieldsKazarinoff.SupportThreeScalarAlgebra
+public import ShieldsKazarinoff.ReciprocalCutAlgebra

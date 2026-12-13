@@ -4,6 +4,9 @@
   "theorem_names": [
     "ShieldsKazarinoffChallenge.tetrahedron_inequalities",
     "ShieldsKazarinoffChallenge.tetrahedron_vertex_facet_sharpness",
+    "ShieldsKazarinoffChallenge.tetrahedron_edge_facet_uniform_gap",
+    "ShieldsKazarinoffChallenge.tetrahedron_edge_facet_interior_obstruction",
+    "ShieldsKazarinoffChallenge.tetrahedron_edge_facet_edge_supported_optimum",
     "ShieldsKazarinoffChallenge.simplex_shields",
     "ShieldsKazarinoffChallenge.simplex_vertex_edge_sharpness",
     "ShieldsKazarinoffChallenge.median_face_bound",

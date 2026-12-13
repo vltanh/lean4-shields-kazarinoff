@@ -2,7 +2,7 @@
 
 [![Lean Action CI](https://github.com/vltanh/lean4-shields-kazarinoff/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/vltanh/lean4-shields-kazarinoff/actions/workflows/lean.yml?query=branch%3Amain)
 
-How do the sums of distances from a point in a simplex to its vertices, edges, and facets compare? For a tetrahedron, Klee's problem K18 asks for strict inequalities between these sums. The Lean proofs give the sharp Kazarinoff vertex-to-facet factor **$2\sqrt{2}$**, the sharp Shields vertex-to-edge coefficient, and a uniform edge-to-facet factor **$203/100$**. The observation point may lie on the boundary, and distances are to closed faces. [Manuscript (PDF)](docs/paper/main.pdf) · [Manuscript source](docs/paper/) · [Klee, K18](https://sites.math.washington.edu/~reu/papers/2010/mark/Unsolved_Problems_In_Intuitive_Geometry.pdf#page=54)
+How do the sums of distances from a point in a simplex to its vertices, edges, and facets compare? For a tetrahedron, Klee's problem K18 asks for strict inequalities between these sums. The Lean proofs give the sharp Kazarinoff vertex-to-facet factor **$2\sqrt{2}$**, the sharp Shields vertex-to-edge coefficient, and the interval **$9/4 < \kappa \le 5/2$** for the optimal universal edge-to-facet coefficient. The observation point may lie on the boundary, and distances are to closed faces. [Manuscript (PDF)](docs/paper/main.pdf) · [Manuscript source](docs/paper/) · [Klee, K18](https://sites.math.washington.edu/~reu/papers/2010/mark/Unsolved_Problems_In_Intuitive_Geometry.pdf#page=54)
 
 ![Tetrahedron and cross section showing the perpendicular foot H outside the closed face ABC and the closest point Q on edge AB. The segment PQ is longer than PH.](docs/figures/closed-face-distance.svg)
 
@@ -26,12 +26,17 @@ The Challenge uses convex hulls and metric infimum distance. The Solution proves
 | --- | --- |
 | `tetrahedron_inequalities` | In a closed tetrahedron, $D_0>2\sqrt{2}\,D_2$, $D_0>D_1$, and $D_1>(203/100)D_2$. |
 | `tetrahedron_vertex_facet_sharpness` | The coefficient $2\sqrt{2}$ is optimal even with $P$ strictly interior. |
+| `tetrahedron_edge_facet_uniform_gap` | A single coefficient $9/4+\varepsilon$ with $0<\varepsilon<1/4$ gives $D_1>(9/4+\varepsilon)D_2$ throughout every closed tetrahedron. |
+| `tetrahedron_edge_facet_interior_obstruction` | Every coefficient above $5/2$ fails at a strictly interior point. |
+| `tetrahedron_edge_facet_edge_supported_optimum` | On edges and vertices, the best edge-to-facet coefficient is $5/2$. |
 | `simplex_shields` | In dimension $n\ge3$, $D_1<\frac{n-1}{2}D_0$ and $D_{n-2}>\frac{n+1}{2}D_{n-1}$. |
 | `simplex_vertex_edge_sharpness` | The vertex-to-edge coefficient $\frac{n-1}{2}$ is optimal even with $P$ strictly interior. |
 | `median_face_bound` | At a geometric median, for $2\le m<N$, $D_{m-1}\le\frac{\binom Nm}{N}\sqrt{\frac{N-m}{m(N-1)}}D_0$. |
 | `median_face_equality` | For positive $D_0$, equality at a median level is equivalent to the centered Gram matrix of a regular simplex. |
 
 The library also gives signed-weight edge estimates, a ridge-to-facet refinement using the positive barycentric support, and centroid bounds with an exact radius-variance remainder for edges. [Weighted edges](ShieldsKazarinoff/ShieldsVertexGeneral.lean) · [Boundary refinement](ShieldsKazarinoff/ShieldsFacetGeneralBoundary.lean) · [Centroid estimates](ShieldsKazarinoff/CentroidEdges.lean)
+
+The exact unrestricted edge-to-facet coefficient is open. Compactness gives a uniform positive gap above $9/4$ without evaluating its size. [Edge-to-facet proof map](docs/results.md#optimal-tetrahedral-edge-to-facet-coefficient)
 
 ## Proof outline
 
