@@ -341,3 +341,212 @@ their scalar products with the remaining normals are negative. Thus the
 loss in the restricted certificate persists in genuine nondegenerate
 tetrahedral geometry. Closing the remaining gap requires additional
 pair-distance information or a different global argument.
+
+## 8. General conformal exponents give exact local obstructions
+
+Work at a stationary configuration from Sections 2--3: the normals form
+a full-rank positive basis, and the positive heights are stationary under
+their sum constraint. Every pair is strictly active, and at most one
+height is zero. For arbitrary real exponents consider
+
+\[
+u_i(t)=\frac{u_i+t v}{\|u_i+t v\|},\qquad
+h_i(t)=h_i\|u_i+t v\|^{p_i}.
+\]
+
+These are admissible small variations in the same open normal stratum;
+they preserve every zero height. Let `T` be the sum of the second
+variations of `Q-kappa H` over an orthonormal basis of directions `v` in
+three dimensions. At a local minimum, `T>=0` for every choice of the
+exponents. No stationarity of the zero-height row is required here.
+
+### Derivative identities
+
+For one pair write `a=h_i`, `b=h_j`, `s=u_i dot u_j`, `D=1-s^2`,
+`q=q_ij`, `lambda=lambda_ij`, `mu=lambda_ji`, and
+
+\[
+x=D\lambda\mu,\qquad
+y=s+x=\frac{ab}{q^2},\qquad
+\delta=\frac{1-s}{2}-x=\frac{1+s}{2}-y.
+\]
+
+The dual norm identity gives `0<=delta<=(1+s)/2`. Indeed,
+`lambda^2+mu^2+2s lambda mu=1` implies
+`x<=(1-s)/2`, while `ab>=0` gives the other endpoint. The pair
+derivatives needed below are
+
+\[
+q_s=-q\lambda\mu,\qquad
+q_{ss}=q\left(\frac{1-4s\lambda\mu}{D}-(\lambda\mu)^2\right),
+\]
+
+\[
+q_{aa}=\frac{b^2}{Dq^3},\quad
+q_{ab}=-\frac{ab}{Dq^3},\quad
+q_{bb}=\frac{a^2}{Dq^3},\quad
+q_{as}=\lambda^2\mu-\frac{\mu-s\lambda}{D},
+\]
+
+with `q_bs` obtained by swapping `a,lambda` with `b,mu`, and
+`a q_as+b q_bs=q_s` by homogeneity.
+
+Summing over the three orthonormal directions gives
+
+\[
+\sum_v (s')^2=2(1-s)D,\quad
+\sum_v s''=2(1-s)^2,\quad
+\sum_v h_i's'=p_i h_iD,
+\]
+
+\[
+\sum_v(h_i')^2=p_i^2h_i^2,\quad
+\sum_v h_i'h_j'=p_ip_jh_ih_js,\quad
+\sum_v h_i''=p_i(p_i+1)h_i.
+\]
+
+The terms linear in the height second derivatives cancel in
+`Q-kappa H`: their coefficient at index `i` is
+`p_i(p_i+1)h_i(sum_j lambda_ij-kappa)`, which vanishes either by
+height stationarity or because `h_i=0`.
+
+### A common exponent cannot help when `p<=2`
+
+When all exponents equal `p`, the remaining contribution from one pair
+is
+
+\[
+T_{ij}(p)=
+2(1-s)((1-s)+p(1+s))q_s
+-2p^2ab(1-s)q_{ab}+2(1-s)Dq_{ss}
+\]
+
+\[
+=\frac{2q}{1+s}
+\left[p^2(s+x)^2-px(1+s)+D-(1+3s)x-x^2\right].
+\tag{10}
+\]
+
+The bracket has the exact factorization
+
+\[
+\frac{[p(1+s)-(1-s)]^2}{4}
++(p+1)\delta\big[(2-p)(1+s)+(p-1)\delta\big].
+\tag{11}
+\]
+
+For `1<=p<=2` both terms are nonnegative. For `-1<=p<=1`, the
+last bracket is at least `(3-p)(1+s)/2`, using
+`delta<=(1+s)/2`. For `p<-1`, use (10): its quadratic coefficient,
+the coefficient of `-p`, and its constant term are nonnegative; the
+last assertion is already the case `p=0` of (11). Thus
+
+\[
+\boxed{T_{ij}(p)\ge0\quad\text{for every common exponent }p\le2.}
+\tag{12}
+\]
+
+For equal heights, `delta=0`, so the pair trace is nonnegative for
+every real exponent. Unequal heights allow negative pair contributions
+when `p>2`: for `a=1/4`, `b=1`, `s=-1/2`, one has
+`q=sqrt(7)/2`, `x=9/14`, and `T_ij(3)=-12sqrt(7)/49<0`.
+This example is a single active pair, not a stationary quadruple.
+
+### Optimizing the common exponent
+
+Set
+
+\[
+\mathcal A=\sum_{i<j}\frac{2h_i^2h_j^2}{q_{ij}^3(1+s_{ij})}>0,
+\qquad
+\mathcal B=2\sum_{i<j}q_{ij}x_{ij},\qquad
+\mathcal C=T(0).
+\]
+
+Then `T(p)=A p^2-B p+C`, with the calligraphic letters understood.
+Writing `T_2=T(2)`, equation (9) gives
+
+\[
+T_2=\sum_{i<j}\frac{q_{ij}}{1+s_{ij}}
+\left[6\delta_{ij}^2+\frac{(3s_{ij}+1)^2}{2}\right]\ge0,
+\]
+
+and completing the square around `p=2` yields
+
+\[
+T(p)=T_2+(p-2)(4\mathcal A-\mathcal B)
+                  +\mathcal A(p-2)^2.
+\]
+
+By (12), a negative common-exponent trace is possible only if
+`B>4A`. In that case its minimum occurs at `p=B/(2A)>2`.
+Consequently every local minimum satisfies the exact necessary condition
+
+\[
+\boxed{(\mathcal B-4\mathcal A)_+^2\le4\mathcal A T_2,}
+\tag{13}
+\]
+
+where `z_+=max(z,0)`. Equivalently, optimization over all real `p`
+gives `B^2<=4AC`; (12) makes this automatic when `B<=4A`.
+Normal stationarity simplifies one coefficient further. Define
+`M=sum_i alpha_i u_i u_i^T`; then `tr M=1`, and (3) gives
+
+\[
+\mathcal B=2\tau\sum_{i<j}\alpha_i\alpha_j(1-s_{ij}^2)
+           =\tau(1-\operatorname{tr}(M^2)).
+\tag{14}
+\]
+
+The second equality follows by expanding
+`tr(M^2)=sum_{i,j}alpha_i alpha_j s_ij^2` and `sum alpha_i=1`.
+
+### Independent exponents and a matrix condition
+
+For all pairs put
+
+\[
+c_{ij}=\frac{h_i^2h_j^2}{(1-s_{ij}^2)q_{ij}^3},\quad
+L_{ii}=\sum_{j\ne i}c_{ij},\quad
+L_{ij}=-s_{ij}c_{ij}\ (i\ne j),
+\]
+
+\[
+b_i=\sum_{j\ne i}(1-s_{ij}^2)h_iq_{h_i s_{ij}}.
+\]
+
+The same chain rule now gives the full trace quadratic
+
+\[
+\boxed{T(p_1,\ldots,p_4)=p^{\mathsf T}Lp+2b^{\mathsf T}p+\mathcal C.}
+\tag{15}
+\]
+
+In particular,
+
+\[
+p^{\mathsf T}Lp=
+\sum_{i<j}c_{ij}\|p_i u_i-p_j u_j\|^2.
+\]
+
+A zero-height coordinate has zero row and column in `L` and zero entry
+in `b`; discard such coordinates. On the remaining coordinates `L` is
+positive definite: there are at least three positive heights here,
+every corresponding `c_ij` is positive, and no two normals are parallel.
+Minimizing (15) therefore gives the stronger necessary condition
+
+\[
+\boxed{\mathcal C\ge b^{\mathsf T}L^{-1}b,}
+\tag{16}
+\]
+
+equivalently the block matrix with rows `(L,b)` and
+`(b^T,C)` is positive semidefinite. The common-exponent test is its
+restriction to `p=p 1`, since `A=1^T L1` and `B=-2b^T1`.
+
+Equations (13) and (16) are exact local obstructions, not a proof of
+the optimal bound. No argument here shows that a full-rank stationary
+configuration with `kappa<5/2` violates either condition. The one-sided
+height condition at a zero coordinate also remains necessary and is
+not replaced by these variations. Thus the critical classification
+identified in Section 6 remains unresolved.
