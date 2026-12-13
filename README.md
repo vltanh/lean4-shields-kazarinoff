@@ -14,6 +14,30 @@ Research drafts for the distance inequalities in Klee's problem K18 and their ge
 
 The proof no longer depends on Clark's interval verifier or the earlier 961-cell facet certificate. Software helped with discovery and checking printed algebraic identities; no program or computation is a premise of the proof. This remains a research proof draft, without independent human peer review or Lean kernel verification.
 
+## Lean 4 source draft
+
+The unrestricted sharp closed-face theorem now has a complete Lean 4 source
+draft: 47 Lean files with explicit scripts for every proof branch and no
+`sorry` or `admit` placeholders.
+
+- [Public statements and final composition](ShieldsKazarinoff/Main.lean).
+- [Formalization scope, module map, and verification status](FORMALIZATION_STATUS.md).
+- [Complete source directory](ShieldsKazarinoff).
+- [Project entry point](ShieldsKazarinoff.lean), [dependency pin](lakefile.toml), and [Lean toolchain](lean-toolchain).
+
+The target uses `EuclideanSpace ℝ (Fin 3)`, affine independence of the four
+vertices, convex hulls for the actual closed triangular faces, and
+`Metric.infDist`. It includes the strict inequality at every boundary point,
+the sharp interior degeneration, characterization of all admissible constants,
+and the universal supporting-plane/closed-face transfer equivalence for
+`0 < c ≤ 2sqrt(2)`.
+
+**This is an uncompiled draft. No Lean compiler, Lake build, tests, or CI were
+run.** Reading the scripts and auditing their structure does not establish
+kernel acceptance. The separate higher-dimensional results below remain
+research notes; the Lean development in this delivery targets the unrestricted
+tetrahedral vertex–face theorem and its transfer and sharpness results.
+
 ## What changed in the unrestricted proof
 
 - The planar deficit inequality now has a hand proof covering every coefficient and boundary case. A degree-ten polynomial is handled by explicit concavity and rational endpoint bounds.
@@ -36,7 +60,7 @@ The proof no longer depends on Clark's interval verifier or the earlier 961-cell
 ## Research priorities
 
 1. Obtain independent mathematical review of the unrestricted hand proof.
-2. Formalize its analytic lemmas and geometric transfer in Lean 4.
+2. Review the Lean source draft and, in a separately authorized checking pass, resolve elaboration and kernel-checking issues.
 3. Establish the optimal global edge–face coefficient (candidate 5/2 in dimension three) and its higher-dimensional analogues.
 4. Investigate higher-dimensional extensions of the explicit dual-vector construction.
 
