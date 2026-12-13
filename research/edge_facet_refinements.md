@@ -2,6 +2,14 @@
 
 Analytic research draft, 2026-12-12. These are independent of the unrestricted supporting-plane Kazarinoff claim.
 
+**Lean draft update:** the unrestricted `2.03` theorem now has a simpler
+proof in [the Shields formalization overview](shields_formalization.md),
+section 4, and in `ShieldsFacetHeight.lean` / `ShieldsFacetRefinement.lean`.
+That proof uses the basic angular spectral bound and two square-root chords;
+it does not need the exact weighted angular maximum or the height-remainder
+optimization below. The additional remainder and boundary results in this
+note remain research arguments. All Lean sources are uncompiled.
+
 ## 1. Stronger halfspace lower bound
 
 Let four enclosing unit vectors u_i have thresholds h_i>=0, H=sum h_i>0. Let q_ij be the distance to the intersection u_i·z>=h_i, u_j·z>=h_j (infinity for empty intersection). Put c=sqrt((1+u_i·u_j)/2), a=h_i,b=h_j.
@@ -80,3 +88,4 @@ For tetrahedra on edges m=2,k=2,r=2: D_1>(5/2)D_2, sharply, while the global sha
 The exact reciprocal polar-segment identity is q_ij=1/dist(0,[u_i/h_i,u_j/h_j]) for positive h_i, with infinity if the segment contains zero. If d is the positive segment distance and x is its projection point, x/d² is feasible; conversely any feasible z has z·x>=1. Thus the pair-halfspace bound is equivalent to a reciprocal distance inequality, with the classical triangle transformation credited to Oppenheim (1961), not claimed new.
 
 The main open sharp target is Q>=(N+1)/2 H for every enclosing N-tuple; in dimension three the established universal geometric bracket for the infimum is [2.03,2.5]. A hand proof of the unrestricted Kazarinoff vertex–facet inequality remains separate. The sharp n-simplex edge vertex–facet constant (1/2)[(n-1)^(2/3)+2^(2/3)]^(3/2) is due to Clark for supporting planes; the prior manuscript supplies closed-facet endpoint checks. See the source audit and archive for further partial results. No claim of definitive novelty or formal verification.
+

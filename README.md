@@ -6,8 +6,8 @@ Research drafts for the distance inequalities in Klee's problem K18 and their ge
 
 | Problem | Current status |
 |---|---|
-| K18(ii), Shields: vertex–edge | Independent analytic proof draft; sharp generalization to every dimension |
-| K18(iii), Shields–Kazarinoff: edge–face | Independent analytic proof draft, strengthened to D1 > 2.03 D2 |
+| K18(ii), Shields: vertex–edge | Complete analytic and uncompiled Lean drafts of `D1 < D0`, including boundary points, arbitrary real vertex weights, and optimality of the coefficient `1`. |
+| K18(iii), Shields–Kazarinoff: edge–face | Complete analytic and uncompiled Lean drafts of `2 D2 < D1`, strengthened to `2.03 D2 < D1`, including boundary points. Optimality of `2.03` is not claimed. |
 | K18(i), Kazarinoff: vertex–face | Complete analytic proof draft of the sharp inequality `D0 > 2sqrt(2) D2`, for every point of every nondegenerate tetrahedron, including boundary points and distances to actual closed triangular faces. No computational proof dependency. |
 
 **Start with the [complete unrestricted hand proof](research/unrestricted_hand_proof.md).** It contains all proof obligations in one document: the deficit norm theorem, explicit quadratic and polynomial estimates, the minimum-enclosing-ball construction, the classical circumcenter case, the closed-face transfer, strictness, and sharpness.
@@ -16,27 +16,37 @@ The proof no longer depends on Clark's interval verifier or the earlier 961-cell
 
 ## Lean 4 source draft
 
-The unrestricted sharp closed-face theorem now has a complete Lean 4 source
-draft: 47 Lean files with explicit scripts for every proof branch and no
-`sorry` or `admit` placeholders.
+The source draft now covers **all three original tetrahedral inequalities**,
+with explicit scripts and no `sorry` or `admit` placeholders. It also contains
+the all-face geometric-median hierarchy and centroid refinements.
 
-- [Public statements and final composition](ShieldsKazarinoff/Main.lean).
+- [All three inequalities together](ShieldsKazarinoff/Shields.lean).
+- [Sharp vertex–face statements](ShieldsKazarinoff/Main.lean).
+- [Shields vertex–edge theorem](ShieldsKazarinoff/ShieldsVertexEdge.lean) and [sharpness](ShieldsKazarinoff/ShieldsVertexSharpness.lean).
+- [Shields edge–face theorem](ShieldsKazarinoff/ShieldsFacetBounds.lean).
+- [Uniform 2.03 refinement](ShieldsKazarinoff/ShieldsFacetRefinement.lean) and its [elementary height lemma](ShieldsKazarinoff/ShieldsFacetHeight.lean).
+- [Geometric-median hierarchy](ShieldsKazarinoff/MedianHierarchy.lean), [regular equality](ShieldsKazarinoff/MedianRegular.lean), and [explicit sharpness](ShieldsKazarinoff/MedianSharpness.lean).
+- [Centroid variance refinement](ShieldsKazarinoff/CentroidEdges.lean).
 - [Formalization scope, module map, and verification status](FORMALIZATION_STATUS.md).
 - [Complete source directory](ShieldsKazarinoff).
 - [Project entry point](ShieldsKazarinoff.lean), [dependency pin](lakefile.toml), and [Lean toolchain](lean-toolchain).
 
-The target uses `EuclideanSpace ℝ (Fin 3)`, affine independence of the four
-vertices, convex hulls for the actual closed triangular faces, and
-`Metric.infDist`. It includes the strict inequality at every boundary point,
-the sharp interior degeneration, characterization of all admissible constants,
-and the universal supporting-plane/closed-face transfer equivalence for
+The tetrahedral targets use `EuclideanSpace ℝ (Fin 3)`, affine independence of
+the four vertices, convex hulls for the actual closed edges and triangular
+faces, and `Metric.infDist`. All three strict inequalities include every
+boundary point. Both the vertex–edge and vertex–face constants have explicit
+interior sharpness families and characterizations of admissible constants.
+The supporting-plane/closed-face transfer equivalence holds for
 `0 < c ≤ 2sqrt(2)`.
 
 **This is an uncompiled draft. No Lean compiler, Lake build, tests, or CI were
 run.** Reading the scripts and auditing their structure does not establish
-kernel acceptance. The separate higher-dimensional results below remain
-research notes; the Lean development in this delivery targets the unrestricted
-tetrahedral vertex–face theorem and its transfer and sharpness results.
+kernel acceptance. The unrestricted higher-dimensional angular, vertex–edge,
+and edge–facet results remain research notes. The median and centroid Lean
+theorems do apply to arbitrary finite indexed families in finite-dimensional
+real inner-product spaces. Regular simplices attain the median coefficient;
+the converse classification of all equality configurations remains a research
+argument, outside this Lean draft.
 
 ## What changed in the unrestricted proof
 
@@ -47,6 +57,7 @@ tetrahedral vertex–face theorem and its transfer and sharpness results.
 
 ## Proof notes
 
+- [Shields formalization overview](research/shields_formalization.md): the common angular theorem, both Shields inequalities, explicit sharpness, and the precise generalization scope.
 - [Complete unrestricted hand proof](research/unrestricted_hand_proof.md): self-contained proof of the sharp closed-face theorem, with all cases and equality arguments.
 - [Supporting-plane construction](research/supporting_plane_hand_proof.md): minimum enclosing ball, explicit dual vectors, and strictness; uses the deficit lemma proved in the complete manuscript.
 - [Facet stationary transfer](research/facet_stationary_transfer.md): analytic elimination of every partial side-face support at a facet maximum, plus an arbitrary-dimensional mixed-support identity.
