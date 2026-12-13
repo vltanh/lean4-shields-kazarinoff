@@ -1,0 +1,11 @@
+name = "shields_kazarinoff"
+version = "0.1.0"
+defaultTargets = ["ShieldsKazarinoff"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "52aa05ef6593d24ba15f7b297b0d20ca83bafcc4"
+
+[[lean_lib]]
+name = "ShieldsKazarinoff"
