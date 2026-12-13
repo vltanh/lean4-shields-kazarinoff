@@ -1,18 +1,19 @@
-import ShieldsKazarinoff.ShieldsFacetGeneral
+module
+
+public import ShieldsKazarinoff.ShieldsFacetGeneral
 
 /-!
 # A boundary refinement in every dimension
 
-Let N be the number of simplex vertices, and m the number of its positive
-closed-facet distances from P. Then the closed codimension-two distance
-sum is strictly greater than (N-(m+1)/2) times the facet distance sum.
-At a point in the relative interior of an m-vertex face this is the
-boundary coefficient (2N-m-1)/2. The vertex case m=1 uses uniqueness of
-nearest points; m≥2 uses pairwise distinct projection normals.
-
-This file drafts the inequality, not optimality of its coefficient.
-No compiler or build was run.
+For an `N`-vertex simplex, let `m` count the positive closed-facet
+distances. The closed ridge sum is strictly greater than `N-(m+1)/2`
+times the facet sum. A point in the relative interior of an `m`-vertex
+face has precisely those `m` positive barycentric coordinates. The
+vertex case uses uniqueness of nearest points. The case `m ≥ 2` uses
+distinct projection normals.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -24,7 +25,7 @@ namespace FiniteGeometry
 variable {N : ℕ} {E : Type*} [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- Facets which do not contain the query point of the closed simplex. -/
+/-- Indices of facets at positive distance from the reference point. -/
 def positiveFacetIndices (V : Fin N → E) (P : E) : Finset (Fin N) :=
   univ.filter (fun i => 0 < faceDistance V P (univ.erase i))
 
@@ -71,7 +72,8 @@ lemma positiveFacetIndices_eq_coord_support (V : Fin N → E) (hV : AffineIndepe
 
 lemma height_zero_of_not_active (V : Fin N → E) {i : Fin N}
     (hi : i ∉ positiveFacetIndices V 0) : height V i = 0 := by
-  have hnot : ¬0 < height V i := by simpa only [mem_positiveFacetIndices] using hi
+  have hnot : ¬0 < height V i :=
+    fun h => hi ((mem_positiveFacetIndices V 0 i).mpr h)
   exact le_antisymm (le_of_not_gt hnot) (height_nonneg V i)
 
 lemma sum_height_active (V : Fin N → E) :
@@ -116,8 +118,8 @@ lemma energy_eq_active (V : Fin N → E) (hV : AffineIndependent ℝ V)
   · intro j hj i
     simp only [height_zero_of_not_active V hj, Real.sqrt_zero, mul_zero, zero_mul]
 
-/-- With two positive heights, a strict active-pair average bound yields
-the boundary improvement without the global angular theorem. -/
+/-- A strict pair average bounds the angular energy when at least two
+facet distances are positive. -/
 lemma active_energy_lt (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (hN : 3 ≤ N) (hP : Encloses V 0)
     (hactive : 2 ≤ (positiveFacetIndices V 0).card) :
@@ -138,7 +140,11 @@ lemma active_energy_lt (V : Fin N → E) (hV : AffineIndependent ℝ V)
         (height V i + height V j) / 2 := by
       nlinarith [sq_nonneg (Real.sqrt (height V i) - Real.sqrt (height V j)),
         Real.sq_sqrt (height_nonneg V i), Real.sq_sqrt (height_nonneg V j)]
-    exact (by simpa only [mul_one] using mul_lt_mul_of_pos_left hc hp).trans_le ham
+    have hlt : Real.sqrt (height V i) * Real.sqrt (height V j) *
+        Angular.cosine (normal V hV hd hN i) (normal V hV hd hN j) <
+          Real.sqrt (height V i) * Real.sqrt (height V j) := by
+      simpa only [mul_one] using mul_lt_mul_of_pos_left hc hp
+    exact hlt.trans_le ham
   have hScard : 1 < S.card := by dsimp [S]; omega
   obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.mp hScard
   have hs := pairSumOn_lt S (fun i hi j hj hij => (hpair i hi j hj hij).le)
@@ -174,7 +180,8 @@ lemma exists_ridgeDistance_gt_height (V : Fin N → E) (hV : AffineIndependent �
   have heq : foot V hN i = Y := closest_point_unique (convex_convexHull ℝ _)
     (foot_mem V hN i) (ridge_subset_face V i j hY) (height_eq_norm_foot V hN i) hYmin
   have hYj : Y ∈ closedFacet V j := by
-    rw [ridge_symm] at hY
+    change Y ∈ ridge V i j at hY
+    rw [ridge_symm V i j] at hY
     exact ridge_subset_face V j i hY
   have hc := coord_zero_on_facet V hV hd j hYj
   rw [← heq, ← hv, coord_barycentric V hV hd w hs] at hc
@@ -240,8 +247,8 @@ theorem shields_codimension_two_boundary_strict {N : ℕ} {E : Type*}
   rw [positiveFacetIndices_translate, facetDistanceSum_translate, faceDistanceSum_translate] at h
   exact h
 
-/-- The two available dimension-independent coefficients can be combined
-without deciding in advance which boundary stratum contains P. -/
+/-- The larger of the universal and boundary coefficients bounds the
+closed ridge sum. -/
 theorem shields_codimension_two_stratified {N : ℕ} {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (V : Fin N → E) (hV : AffineIndependent ℝ V)

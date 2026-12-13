@@ -1,13 +1,15 @@
-import ShieldsKazarinoff.Common
+module
+
+public import ShieldsKazarinoff.Common
 
 /-!
 # Affine dual certificates for supporting planes
 
-Uncompiled draft.  A `PlaneModel` records oriented unit equations of the actual
-affine spans in `Common.lean`.  Its fields are only geometric incidences; it does
-not assume any distance inequality.  The interpolation and Cauchy arguments are
-proved here for arbitrary choices of dual vectors.
+A `PlaneModel` records oriented unit equations of the face planes.
+Barycentric interpolation and Cauchy–Schwarz give the dual bounds.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -17,13 +19,13 @@ namespace ShieldsKazarinoff
 
 /-- Distance to a unit-normal hyperplane, including points on either side. -/
 lemma infDist_unit_hyperplane (n P : E3) (c : ℝ) (hn : ‖n‖ = 1) :
-    Metric.infDist P {X : E3 | ⟪n, X⟫_ℝ = c} = |c - ⟪n, P⟫_ℝ| := by
-  let t := c - ⟪n, P⟫_ℝ
+    Metric.infDist P {X : E3 | ⟪n, X⟫ = c} = |c - ⟪n, P⟫| := by
+  let t := c - ⟪n, P⟫
   let Q := P + t • n
-  have hnn : ⟪n, n⟫_ℝ = 1 := by
+  have hnn : ⟪n, n⟫ = 1 := by
     rw [real_inner_self_eq_norm_sq, hn]
     norm_num
-  have hQ : Q ∈ {X : E3 | ⟪n, X⟫_ℝ = c} := by
+  have hQ : Q ∈ {X : E3 | ⟪n, X⟫ = c} := by
     dsimp [Q, t]
     rw [inner_add_right, real_inner_smul_right, hnn]
     ring
@@ -36,7 +38,7 @@ lemma infDist_unit_hyperplane (n P : E3) (c : ℝ) (hn : ‖n‖ = 1) :
   · apply (Metric.le_infDist ⟨Q, hQ⟩).2
     intro X hX
     have h := abs_real_inner_le_norm n (P - X)
-    change ⟪n, X⟫_ℝ = c at hX
+    change ⟪n, X⟫ = c at hX
     rw [inner_sub_right, hX, hn, one_mul] at h
     simpa [dist_eq_norm, abs_sub_comm] using h
 
@@ -44,15 +46,15 @@ structure PlaneModel (V : Config) where
   normal : Fin 4 → E3
   level : Fin 4 → ℝ
   unit : ∀ i, ‖normal i‖ = 1
-  opposite_strict : ∀ i, ⟪normal i, V i⟫_ℝ < level i
-  facet_eq : ∀ i j, j ≠ i → ⟪normal i, V j⟫_ℝ = level i
+  opposite_strict : ∀ i, ⟪normal i, V i⟫ < level i
+  facet_eq : ∀ i j, j ≠ i → ⟪normal i, V j⟫ = level i
   plane_eq : ∀ i, (supportingPlane V i : Set E3) =
-    {X : E3 | ⟪normal i, X⟫_ℝ = level i}
+    {X : E3 | ⟪normal i, X⟫ = level i}
 
 namespace PlaneModel
 
 def slack {V : Config} (m : PlaneModel V) (i : Fin 4) (P : E3) : ℝ :=
-  m.level i - ⟪m.normal i, P⟫_ℝ
+  m.level i - ⟪m.normal i, P⟫
 
 def functional {V : Config} (m : PlaneModel V) (P : E3) : ℝ :=
   ∑ i, m.slack i P
@@ -122,10 +124,10 @@ lemma functional_pos {V : Config} (m : PlaneModel V) {P : E3}
 end PlaneModel
 
 def dualValue (V u : Config) (P : E3) : ℝ :=
-  ∑ i, ⟪P - V i, u i⟫_ℝ
+  ∑ i, ⟪P - V i, u i⟫
 
 lemma dualValue_linear (V u : Config) (P : E3) :
-    dualValue V u P = ⟪P, ∑ i, u i⟫_ℝ - ∑ i, ⟪V i, u i⟫_ℝ := by
+    dualValue V u P = ⟪P, ∑ i, u i⟫ - ∑ i, ⟪V i, u i⟫ := by
   simp [dualValue, inner_sub_left, inner_sum, Finset.sum_sub_distrib]
 
 lemma dualValue_barycentric (V u : Config) (w : Fin 4 → ℝ)
@@ -139,17 +141,17 @@ lemma dualValue_le_vertexSum (V u : Config) (hu : ∀ i, ‖u i‖ ≤ 1) (P : E
   apply Finset.sum_le_sum
   intro i _
   calc
-    ⟪P - V i, u i⟫_ℝ ≤ ‖P - V i‖ * ‖u i‖ := real_inner_le_norm _ _
+    ⟪P - V i, u i⟫ ≤ ‖P - V i‖ * ‖u i‖ := real_inner_le_norm _ _
     _ ≤ ‖P - V i‖ * 1 := mul_le_mul_of_nonneg_left (hu i) (norm_nonneg _)
     _ = dist P (V i) := by rw [mul_one, dist_eq_norm]
 
 lemma dualValue_lt_vertexSum (V u : Config) (hu : ∀ i, ‖u i‖ ≤ 1) (P : E3)
-    (hstrict : ∃ i, ⟪P - V i, u i⟫_ℝ < dist P (V i)) :
+    (hstrict : ∃ i, ⟪P - V i, u i⟫ < dist P (V i)) :
     dualValue V u P < vertexSum V P := by
   apply Finset.sum_lt_sum
   · intro i _
     calc
-      ⟪P - V i, u i⟫_ℝ ≤ ‖P - V i‖ * ‖u i‖ := real_inner_le_norm _ _
+      ⟪P - V i, u i⟫ ≤ ‖P - V i‖ * ‖u i‖ := real_inner_le_norm _ _
       _ ≤ ‖P - V i‖ * 1 := mul_le_mul_of_nonneg_left (hu i) (norm_nonneg _)
       _ = dist P (V i) := by rw [mul_one, dist_eq_norm]
   · obtain ⟨i, hi⟩ := hstrict
@@ -183,7 +185,7 @@ theorem strict_plane_bound_of_vertex_dual {V : Config} (m : PlaneModel V) (u : C
     (hu : ∀ i, ‖u i‖ ≤ 1)
     (hvertices : ∀ j, kappa * m.functional (V j) ≤ dualValue V u (V j))
     {P : E3} (hP : P ∈ carrier V)
-    (hstrict : ∃ i, ⟪P - V i, u i⟫_ℝ < dist P (V i)) :
+    (hstrict : ∃ i, ⟪P - V i, u i⟫ < dist P (V i)) :
     kappa * planeFaceSum V P < vertexSum V P :=
   (vertex_dual_certificate m u hvertices hP).trans_lt
     (dualValue_lt_vertexSum V u hu P hstrict)

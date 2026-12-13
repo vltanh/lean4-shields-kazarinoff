@@ -1,20 +1,20 @@
-import ShieldsKazarinoff.Main
-import ShieldsKazarinoff.ShieldsVertexSharpness
-import ShieldsKazarinoff.ShieldsFacetBounds
-import ShieldsKazarinoff.ShieldsFacetRefinement
-import ShieldsKazarinoff.MedianSharpness
-import ShieldsKazarinoff.CentroidEdges
+module
+
+public import ShieldsKazarinoff.Main
+public import ShieldsKazarinoff.ShieldsVertexSharpness
+public import ShieldsKazarinoff.ShieldsFacetBounds
+public import ShieldsKazarinoff.ShieldsFacetRefinement
+public import ShieldsKazarinoff.MedianSharpness
+public import ShieldsKazarinoff.CentroidEdges
 
 /-!
-# All three original tetrahedral distance inequalities
+# Tetrahedral distance inequalities
 
-For a nondegenerate tetrahedron and any point of its closed convex hull,
-`D0` sums the four vertex distances, `D1` sums the six closed-edge distances,
-and `D2` sums the four closed-triangular-face distances.
-
-This entry point combines the two Shields inequalities with the sharp
-Kazarinoff theorem. Every declaration is an uncompiled source draft.
+`D0` sums vertex distances, `D1` sums distances to closed edges, and
+`D2` sums distances to closed triangular faces.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset

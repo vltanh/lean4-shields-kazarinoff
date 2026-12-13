@@ -1,11 +1,15 @@
-import ShieldsKazarinoff.AngularGeneralVariation
+module
 
-/-! # The enclosing angular inequality in every finite dimension
+public import ShieldsKazarinoff.AngularGeneralVariation
 
-Uncompiled source draft. No compiler, build, tests or CI were run.
-The proof uses compactness, an explicit positive Hessian trace, and
-induction through an enclosing face obtained by deleting one index.
+/-!
+# The enclosing angular inequality in every finite dimension
+
+Compactness and positivity of the Hessian trace reduce the proof to
+configurations with an enclosing subfamily obtained by deleting an index.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Finset
@@ -15,8 +19,8 @@ namespace ShieldsKazarinoff.Angular
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Positive weights: the weak inequality follows by cardinality induction
-and maximization over actual enclosing unit configurations. -/
+/-- For positive weights, the angular bound follows by maximizing the energy
+and applying induction to an enclosing subfamily. -/
 theorem general_energy_le_pos [FiniteDimensional ℝ E] :
     ∀ {N : ℕ}, 2 ≤ N → ∀ (u : Fin N → E), (∀ i, ‖u i‖ = 1) →
       Enclosing u → ∀ (x : Fin N → ℝ), (∀ i, 0 < x i) →
@@ -24,7 +28,7 @@ theorem general_energy_le_pos [FiniteDimensional ℝ E] :
   classical
   intro N
   induction N using Nat.strong_induction_on with
-  | h N ih =>
+  | ind N ih =>
     intro hN u hu he x hx
     by_cases h2 : N = 2
     · subst N
@@ -61,7 +65,7 @@ theorem general_energy_le [FiniteDimensional ℝ E] {N : ℕ}
     exact ((energy_weights_continuous u).comp (by fun_prop)).sub (by fun_prop)
   have ht : Tendsto f (𝓝[>] (0 : ℝ))
       (𝓝 (energy u x - ((N : ℝ) - 2) / 2 * ∑ i, x i ^ 2)) := by
-    simpa [f] using hf.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    simpa only [f, add_zero] using (hf.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
   have hle : ∀ᶠ t in 𝓝[>] (0 : ℝ), f t ≤ 0 := by
     filter_upwards [self_mem_nhdsWithin] with t ht
     exact sub_nonpos.mpr (general_energy_le_pos hN u hu he (fun i => x i + t)
@@ -99,7 +103,7 @@ theorem general_energy_lt_pos [FiniteDimensional ℝ E] {N : ℕ}
   exact (ne_of_lt hstrict) heq
 
 /-- On a pairwise distinct unit family, the complete-graph bound is
-strict for every nonnegative nonzero vector. No enclosure is needed. -/
+strict for every nonnegative nonzero vector. -/
 lemma uniform_energy_lt {N : ℕ} (hN : 3 ≤ N) (u : Fin N → E)
     (hu : ∀ i, ‖u i‖ = 1) (x : Fin N → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hd : Pairwise (fun i j => u i ≠ u j)) (hxpos : ∃ i, 0 < x i) :
@@ -134,7 +138,7 @@ theorem general_energy_lt [FiniteDimensional ℝ E] {N : ℕ}
   classical
   by_cases hpos : ∀ i, 0 < x i
   · exact general_energy_lt_pos hN u hu he x hpos hd
-  push_neg at hpos
+  push Not at hpos
   obtain ⟨k, hk⟩ := hpos
   have hxk : x k = 0 := le_antisymm hk (hx k)
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : N ≠ 0)
@@ -153,17 +157,18 @@ theorem general_energy_lt [FiniteDimensional ℝ E] {N : ℕ}
     exact Finset.sum_pos' (fun _ _ => sq_nonneg _) ⟨i, Finset.mem_univ _, sq_pos_of_pos hi⟩
   have hypos : ∃ i, 0 < y i := by
     by_contra hh
-    push_neg at hh
+    push Not at hh
     have hz : ∀ i, y i = 0 := fun i => le_antisymm (hh i) (hy i)
     simp only [hz, zero_pow (by decide : 2 ≠ 0), Finset.sum_const_zero] at hspos
     exact (lt_irrefl 0) hspos
   have hdv : Pairwise (fun i j => v i ≠ v j) := by
     intro i j hij hh
-    apply hd (fun heq => hij (Fin.ext (congrArg Fin.val (e.injective heq)))) hh
+    apply hd (fun heq => hij (Fin.castSucc_injective n (e.injective heq))) hh
   have hh := uniform_energy_lt (by omega : 3 ≤ n) v (fun i => hu _) y hy hdv hypos
   have henergy : energy u x = energy v y := by
     rw [← energy_reindex u x e, energy_prefix_split]
     simp only [Function.comp_apply, helast, hxk, zero_mul, add_zero]
+    rfl
   rw [henergy, hsum]
   convert hh using 1 <;> push_cast <;> ring
 

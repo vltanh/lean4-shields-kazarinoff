@@ -1,15 +1,18 @@
-import ShieldsKazarinoff.PlanesAlgebra
-import ShieldsKazarinoff.PlanesBall
-import ShieldsKazarinoff.PlanesCoordinates
-import ShieldsKazarinoff.PlanesCone
+module
+
+public import ShieldsKazarinoff.PlanesAlgebra
+public import ShieldsKazarinoff.PlanesBall
+public import ShieldsKazarinoff.PlanesCoordinates
+public import ShieldsKazarinoff.PlanesCone
 
 /-!
-# Four-point minimum-ball support
+# Tetrahedral minimum-ball support
 
-Uncompiled draft.  The planar cone/projection lemma and the per-vertex sphere
-coordinate construction both have explicit proof scripts.  This module contains
-no admitted goals.
+The circumcenter argument uses a planar cone estimate and normalized
+projection coordinates at each vertex.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -22,25 +25,28 @@ triangle.  A conic Carathéodory reduction in the two-dimensional plane gives
 two generators; equality in the subsequent Cauchy bound would duplicate a
 circle vertex. -/
 theorem planar_circle_ray_bound (axis v : E3) (W : Fin 3 → E3) (R t : ℝ)
-    (haxis : ‖axis‖ = 1) (hv : v ≠ 0) (hvaxis : ⟪v, axis⟫_ℝ = 0)
+    (haxis : ‖axis‖ = 1) (hv : v ≠ 0) (hvaxis : ⟪v, axis⟫ = 0)
     (hR : 0 ≤ R) (hW : ∀ j, ‖W j‖ = R)
-    (hWaxis : ∀ j, ⟪W j, axis⟫_ℝ = 0) (hinj : Function.Injective W)
+    (hWaxis : ∀ j, ⟪W j, axis⟫ = 0) (hinj : Function.Injective W)
     (ht : 0 < t) (hray : -t • v ∈ convexHull ℝ (Set.range W)) :
-    ⟪v, ∑ j, W j⟫_ℝ < ‖v‖ * R := by
+    ⟪v, ∑ j, W j⟫ < ‖v‖ * R := by
   obtain ⟨β, hβ, ⟨k, hk⟩, hcomb⟩ := planar_sparse_weights axis W haxis hWaxis hray
   have hne : ∀ i j : Fin 3, i ≠ j → W i ≠ W j := by
     intro i j hij heq
     exact hij (hinj heq)
   fin_cases k
-  · have h := two_generator_circle_projection v (W 1) (W 2) (W 0)
+  · change β 0 = 0 at hk
+    have h := two_generator_circle_projection v (W 1) (W 2) (W 0)
       hv hR (hW 1) (hW 2) (hW 0) (hne 1 0 (by decide)) (hne 2 0 (by decide))
       ht (hβ 1) (hβ 2) (by simpa [Fin.sum_univ_three, hk] using hcomb)
     simpa [Fin.sum_univ_three, add_comm, add_left_comm, add_assoc] using h
-  · have h := two_generator_circle_projection v (W 0) (W 2) (W 1)
+  · change β 1 = 0 at hk
+    have h := two_generator_circle_projection v (W 0) (W 2) (W 1)
       hv hR (hW 0) (hW 2) (hW 1) (hne 0 1 (by decide)) (hne 2 1 (by decide))
       ht (hβ 0) (hβ 2) (by simpa [Fin.sum_univ_three, hk] using hcomb)
     simpa [Fin.sum_univ_three, add_comm, add_left_comm, add_assoc] using h
-  · have h := two_generator_circle_projection v (W 0) (W 1) (W 2)
+  · change β 2 = 0 at hk
+    have h := two_generator_circle_projection v (W 0) (W 1) (W 2)
       hv hR (hW 0) (hW 1) (hW 2) (hne 0 2 (by decide)) (hne 1 2 (by decide))
       ht (hβ 0) (hβ 1) (by simpa [Fin.sum_univ_three, hk] using hcomb)
     simpa [Fin.sum_univ_three, add_assoc] using h
@@ -56,17 +62,17 @@ structure CircumcenterVertexCoordinates (V : Config) (m : PlaneModel V)
   axis : E3
   axis_norm : ‖axis‖ = 1
   horizontal : E3
-  horizontal_orthogonal : ⟪horizontal, axis⟫_ℝ = 0
+  horizontal_orthogonal : ⟪horizontal, axis⟫ = 0
   horizontal_norm_sq : ‖horizontal‖ ^ 2 = 1 - a ^ 2
   circle : Fin 3 → E3
-  circle_orthogonal : ∀ j, ⟪circle j, axis⟫_ℝ = 0
+  circle_orthogonal : ∀ j, ⟪circle j, axis⟫ = 0
   circle_norm_sq : ∀ j, ‖circle j‖ ^ 2 = 1 - h ^ 2
   circle_injective : Function.Injective circle
   ray_in_triangle : -(h / a) • horizontal ∈ convexHull ℝ (Set.range circle)
   altitude_eq : m.slack i (V i) = R * (a + h)
   edge_sum_eq :
     (∑ j, dist (V i) (V j) ^ 2) = R ^ 2 *
-      (6 + 6 * a * h - 2 * ⟪horizontal, ∑ j, circle j⟫_ℝ)
+      (6 + 6 * a * h - 2 * ⟪horizontal, ∑ j, circle j⟫)
 
 /-- Normalize the ball about its center, use the outward normal of the
 opposite face as the vertical axis, and project the three opposite vertices
@@ -89,7 +95,7 @@ theorem four_support_vertex_coordinates (V : Config) (hV : Nondegenerate V)
     intro j
     have hd : ‖V j - s.center‖ = R := by
       simpa [dist_eq_norm, norm_sub_rev] using hcircle j
-    simp [Y, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hR), hd, hRne]
+    simp [Y, norm_smul, Real.norm_eq_abs, abs_of_pos hR, hd, hRne]
   have hRY : ∀ j, R • Y j = V j - s.center := by
     intro j
     simp [Y, smul_smul, hRne]
@@ -125,21 +131,21 @@ theorem four_support_vertex_coordinates (V : Config) (hV : Nondegenerate V)
   have hh : 0 < h := div_pos (mul_pos (hw i) hH) hR
   let n := m.normal i
   have hn : ‖n‖ = 1 := m.unit i
-  have hnn : ⟪n, n⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hn]; norm_num
-  have hYi : ⟪Y i, n⟫_ℝ = -a := by
+  have hnn : ⟪n, n⟫ = 1 := by rw [real_inner_self_eq_norm_sq, hn]; norm_num
+  have hYi : ⟪Y i, n⟫ = -a := by
     simp only [Y, real_inner_smul_left, inner_sub_left]
     rw [real_inner_comm n (V i), real_inner_comm n s.center]
-    change R⁻¹ * (⟪m.normal i, V i⟫_ℝ - ⟪m.normal i, s.center⟫_ℝ) = -a
+    change R⁻¹ * (⟪m.normal i, V i⟫ - ⟪m.normal i, s.center⟫) = -a
     dsimp [PlaneModel.slack, H] at hslack
     dsimp [a, b, H, PlaneModel.slack]
     field_simp [hRne]
     nlinarith [hslack]
-  have hYbase : ∀ j : Fin 3, ⟪Y (i.succAbove j), n⟫_ℝ = h := by
+  have hYbase : ∀ j : Fin 3, ⟪Y (i.succAbove j), n⟫ = h := by
     intro j
     simp only [Y, real_inner_smul_left, inner_sub_left]
     rw [real_inner_comm n (V (i.succAbove j)), real_inner_comm n s.center]
-    change R⁻¹ * (⟪m.normal i, V (i.succAbove j)⟫_ℝ -
-      ⟪m.normal i, s.center⟫_ℝ) = h
+    change R⁻¹ * (⟪m.normal i, V (i.succAbove j)⟫ -
+      ⟪m.normal i, s.center⟫) = h
     rw [m.facet_eq i (i.succAbove j) (Fin.succAbove_ne i j)]
     change R⁻¹ * m.slack i s.center = h
     rw [hslack]
@@ -155,11 +161,11 @@ theorem four_support_vertex_coordinates (V : Config) (hV : Nondegenerate V)
     linarith
   let v := Y i + a • n
   let W : Fin 3 → E3 := fun j => Y (i.succAbove j) - h • n
-  have hvn : ⟪v, n⟫_ℝ = 0 := by
-    simp [v, inner_add_left, real_inner_smul_left, hYi, hnn]
-  have hWn : ∀ j, ⟪W j, n⟫_ℝ = 0 := by
+  have hvn : ⟪v, n⟫ = 0 := by
+    simp [v, inner_add_left, real_inner_smul_left, hYi, hnn, hn]
+  have hWn : ∀ j, ⟪W j, n⟫ = 0 := by
     intro j
-    simp [W, inner_sub_left, real_inner_smul_left, hYbase, hnn]
+    simp [W, inner_sub_left, real_inner_smul_left, hYbase, hnn, hn]
   have hvnorm : ‖v‖ ^ 2 = 1 - a ^ 2 := by
     dsimp [v]
     rw [norm_add_sq_real]
@@ -229,18 +235,18 @@ theorem four_support_vertex_coordinates (V : Config) (hV : Nondegenerate V)
       abel
     rw [dist_eq_norm, heq, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
   have hface_inner : ∀ j : Fin 3,
-      ⟪v, W j⟫_ℝ = ⟪Y i, Y (i.succAbove j)⟫_ℝ + a * h := by
+      ⟪v, W j⟫ = ⟪Y i, Y (i.succAbove j)⟫ + a * h := by
     intro j
     simp only [v, W, inner_add_left, inner_sub_right, real_inner_smul_left,
       real_inner_smul_right, hYi, hnn]
     rw [real_inner_comm (Y (i.succAbove j)) n, hYbase]
     ring
   have hEdge : (∑ j, dist (V i) (V j) ^ 2) =
-      R ^ 2 * (6 + 6 * a * h - 2 * ⟪v, ∑ j, W j⟫_ℝ) := by
+      R ^ 2 * (6 + 6 * a * h - 2 * ⟪v, ∑ j, W j⟫) := by
     rw [Fin.sum_univ_succAbove _ i]
     simp only [dist_self, zero_pow (by decide : 2 ≠ 0), zero_add]
     have hterm : ∀ j : Fin 3, dist (V i) (V (i.succAbove j)) ^ 2 =
-        R ^ 2 * (2 + 2 * a * h - 2 * ⟪v, W j⟫_ℝ) := by
+        R ^ 2 * (2 + 2 * a * h - 2 * ⟪v, W j⟫) := by
       intro j
       rw [hscaled_dist, norm_sub_sq_real, hYnorm, hYnorm, hface_inner]
       ring
@@ -255,7 +261,7 @@ theorem circumcenter_vertex_edge_bound {V : Config} {m : PlaneModel V}
     {R : ℝ} (hR : 0 < R) {i : Fin 4} (c : CircumcenterVertexCoordinates V m R i) :
     2 * kappa * R * m.slack i (V i) < ∑ j, dist (V i) (V j) ^ 2 := by
   have hscalar : 2 * kappa * (c.a + c.h) <
-      6 + 6 * c.a * c.h - 2 * ⟪c.horizontal, ∑ j, c.circle j⟫_ℝ := by
+      6 + 6 * c.a * c.h - 2 * ⟪c.horizontal, ∑ j, c.circle j⟫ := by
     by_cases hv : c.horizontal = 0
     · have ha1 : c.a = 1 := by
         have hn := c.horizontal_norm_sq
@@ -290,7 +296,7 @@ theorem circumcenter_vertex_edge_bound {V : Config} {m : PlaneModel V}
   calc
     2 * kappa * R * (R * (c.a + c.h)) = R ^ 2 * (2 * kappa * (c.a + c.h)) := by ring
     _ < R ^ 2 *
-        (6 + 6 * c.a * c.h - 2 * ⟪c.horizontal, ∑ j, c.circle j⟫_ℝ) :=
+        (6 + 6 * c.a * c.h - 2 * ⟪c.horizontal, ∑ j, c.circle j⟫) :=
       mul_lt_mul_of_pos_left hscalar (sq_pos_of_pos hR)
 
 def sphereDual (V : Config) (C : E3) (R : ℝ) : Config :=
@@ -315,9 +321,10 @@ lemma sphereDual_vertex_formula (V : Config) (C : E3) {R : ℝ} (hR : 0 < R)
   have hdist := norm_sub_sq_real (C - V i) (C - V j)
   have hsub : (C - V i) - (C - V j) = -(V i - V j) := by abel
   rw [hsub, norm_neg, hi, hj] at hdist
-  have hdot : ⟪V i - V j, C - V j⟫_ℝ = ‖V i - V j‖ ^ 2 / 2 := by
+  have hdot : ⟪V i - V j, C - V j⟫ = ‖V i - V j‖ ^ 2 / 2 := by
     have heq : V i - V j = (C - V j) - (C - V i) := by abel
-    rw [heq, inner_sub_left, real_inner_self_eq_norm_sq, hj]
+    conv_lhs => rw [heq]
+    rw [inner_sub_left, real_inner_self_eq_norm_sq, hj]
     nlinarith
   rw [sphereDual, real_inner_smul_right, hdot, dist_eq_norm]
   field_simp [ne_of_gt hR]

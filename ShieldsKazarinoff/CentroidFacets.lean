@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.ShieldsFacetIndexing
+module
+
+public import ShieldsKazarinoff.ShieldsFacetIndexing
 
 /-!
-# Centroid and barycentric certificates for closed facets
+# Centroid and barycentric bounds for closed facets
 
-The witness lies in the actual closed convex hull of the opposite vertices.
-The arguments apply to indexed families, without affine independence.
-Uncompiled source draft.
+The witnesses are convex combinations of the opposite vertices.
+The bounds apply to arbitrary finite indexed families.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -18,9 +21,8 @@ open FiniteGeometry
 variable {ι E : Type*} [Fintype ι] [DecidableEq ι]
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- The reference point is the centroid, expressed without division by a
-possibly empty cardinality. The theorems below assume at least two points. -/
-def IsCentroid (V : ι → E) (P : E) : Prop := (∑ i, V i - P) = 0
+/-- The displacement vectors from the reference point sum to zero. -/
+def IsCentroid (V : ι → E) (P : E) : Prop := (∑ i, (V i - P)) = 0
 
 lemma centroid_facet_point (V : ι → E) (hV : (∑ i, V i) = 0)
     (hN : 2 ≤ Fintype.card ι) (i : ι) :
@@ -33,7 +35,7 @@ lemma centroid_facet_point (V : ι → E) (hV : (∑ i, V i) = 0)
   have hcard : ((Finset.univ.erase i).card : ℝ) = n := by
     simp only [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ]
     rw [Nat.cast_sub (by omega)]
-    rfl
+    simp [n]
   have hsum : (∑ j ∈ Finset.univ.erase i, V j) = -V i := by
     have h := Finset.sum_erase_add Finset.univ V (Finset.mem_univ i)
     rw [hV] at h
@@ -55,7 +57,7 @@ theorem centroid_facet_bound (V : ι → E) (P : E)
   change faceDistance (translate V P) 0 (Finset.univ.erase i) ≤ _ at hd
   rw [faceDistance_translate, dist_zero_left, norm_neg, norm_smul,
     Real.norm_of_nonneg (inv_pos.mpr hn).le] at hd
-  simpa only [translate, dist_eq_norm, norm_sub_rev, div_eq_mul_inv, mul_comm] using hd
+  simpa only [FiniteGeometry.translate, dist_eq_norm, norm_sub_rev, div_eq_mul_inv, mul_comm] using hd
 
 theorem centroid_facetDistanceSum_le (V : ι → E) (P : E)
     (hP : IsCentroid V P) (hN : 2 ≤ Fintype.card ι) :
@@ -95,22 +97,27 @@ lemma barycentric_facet_point (V : ι → E) (w : ι → ℝ)
   rw [heq] at hm
   exact hm
 
-/-- A computable local certificate around the centroid, expressed in the
-actual barycentric coordinates of the reference point. -/
+/-- The opposite closed-facet distance in terms of the barycentric weight
+and distance of the omitted vertex. -/
 theorem barycentric_facet_bound (V : ι → E) (P : E) (w : ι → ℝ)
     (hw : ∀ j, 0 ≤ w j) (hs : (∑ j, w j) = 1)
     (hP : (∑ j, w j • V j) = P) (i : ι) (hi : w i < 1) :
     faceDistance V P (Finset.univ.erase i) ≤
       dist P (V i) * w i / (1 - w i) := by
   have hzero : (∑ j, w j • translate V P j) = 0 := by
-    simp only [translate, smul_sub, Finset.sum_sub_distrib,
+    simp only [FiniteGeometry.translate, smul_sub, Finset.sum_sub_distrib,
       ← Finset.sum_smul, hP, hs, one_smul, sub_self]
   have hm := barycentric_facet_point (translate V P) w hw hs hzero i hi
   have hd := Metric.infDist_le_dist_of_mem (x := (0 : E)) hm
   change faceDistance (translate V P) 0 (Finset.univ.erase i) ≤ _ at hd
   rw [faceDistance_translate, dist_zero_left, norm_smul,
     Real.norm_eq_abs, abs_neg, abs_of_nonneg (div_nonneg (hw i) (sub_pos.mpr hi).le)] at hd
-  simpa only [translate, dist_eq_norm, norm_sub_rev, div_mul_eq_mul_div, mul_comm] using hd
+  have hnorm : ‖FiniteGeometry.translate V P i‖ = dist P (V i) := by
+    rw [FiniteGeometry.translate, dist_eq_norm, norm_sub_rev]
+  rw [hnorm] at hd
+  calc
+    _ ≤ (w i / (1 - w i)) * dist P (V i) := hd
+    _ = _ := by ring
 
 /-- If all barycentric coordinates are at most `1 / (1 + K)`, the closed
 facet sum is at most the vertex sum divided by `K`. -/

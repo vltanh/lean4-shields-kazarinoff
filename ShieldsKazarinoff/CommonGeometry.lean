@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.Common
+module
+
+public import ShieldsKazarinoff.Common
 
 /-!
-# Continuity and normalization of actual closed-face distances
+# Continuity and normalization of closed-face distances
 
-All lemmas in this module have explicit proof scripts. They are uncompiled.
-The Lipschitz argument works through convex coefficients, so it remains valid
-when vertices collide or a tetrahedron becomes coplanar.
+Transporting convex coefficients gives a Lipschitz bound that applies
+when vertices coincide or the configuration is coplanar.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -79,7 +82,7 @@ lemma indexedHull_infDist_le_add (I : Set (Fin 4)) (hI : I.Nonempty)
     _ ≤ dist P Q + dist Q Q' := dist_triangle P Q Q'
     _ ≤ Metric.infDist P (convexHull ℝ (W '' I)) + dist V W := by
       rw [hdist]
-      exact add_le_add_left hmove _
+      exact add_le_add_right hmove _
 
 lemma lipschitz_indexedHull_infDist (I : Set (Fin 4)) (hI : I.Nonempty)
     (P : E3) :
@@ -160,15 +163,18 @@ lemma rescaleMap_dist (a : ℝ) (ha : 0 ≤ a) (P X Y : E3) :
 
 lemma carrier_rescale (a : ℝ) (P : E3) (V : Config) :
     carrier (rescaleConfig a P V) = rescaleMap a P '' carrier V := by
-  rw [carrier, (rescaleMap a P).image_convexHull]
+  unfold carrier
+  rw [(rescaleMap a P).image_convexHull]
   congr 1
   exact Set.range_comp _ _
 
 lemma closedFace_rescale (a : ℝ) (P : E3) (V : Config) (i : Fin 4) :
     closedFace (rescaleConfig a P V) i = rescaleMap a P '' closedFace V i := by
-  rw [closedFace, (rescaleMap a P).image_convexHull]
+  unfold closedFace
+  rw [(rescaleMap a P).image_convexHull]
   congr 1
-  simp only [faceVertices, rescaleConfig, Set.image_image, Function.comp_def]
+  simp only [faceVertices, Set.image_image]
+  rfl
 
 lemma infDist_rescale (a : ℝ) (ha : 0 ≤ a) (P Q : E3)
     (S : Set E3) (hS : IsCompact S) (hne : S.Nonempty) :
@@ -209,8 +215,9 @@ lemma nondegenerate_rescale (a : ℝ) (ha : a ≠ 0) (P : E3)
   rw [nondegenerate_iff] at hV ⊢
   intro w hw hsum
   have hsum' : a • (∑ i, w i • V i) = 0 := by
-    simpa [rescaleConfig, rescaleMap_apply, smul_sub, smul_smul,
-      mul_comm, ← Finset.smul_sum, ← Finset.sum_smul, hw] using hsum
+    simp only [rescaleConfig, rescaleMap_apply, smul_comm (w _) a, ← Finset.smul_sum,
+      smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, hw, zero_smul, smul_zero, sub_zero] at hsum
+    exact hsum
   exact hV w hw ((smul_eq_zero.mp hsum').resolve_left ha)
 
 lemma vertexSum_pos (V : Config) (hV : Nondegenerate V) (P : E3) :
@@ -226,7 +233,7 @@ lemma vertexSum_pos (V : Config) (hV : Nondegenerate V) (P : E3) :
     linarith
   have hsum : dist P (V 0) + dist P (V 1) ≤ vertexSum V P := by
     dsimp [vertexSum]
-    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+    rw [Fin.sum_univ_four]
     have h2 := dist_nonneg (x := P) (y := V 2)
     have h3 := dist_nonneg (x := P) (y := V 3)
     linarith

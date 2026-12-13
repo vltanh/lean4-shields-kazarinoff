@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.CommonGeometry
+module
+
+public import ShieldsKazarinoff.CommonGeometry
 
 /-!
-# Closed faces of finite indexed configurations
+# Closed faces of indexed configurations
 
-All subsets are counted by vertex indices, including when different index
-sets have the same convex hull. The definitions use actual closed convex
-hulls. This is uncompiled source; no compiler or build has been run.
+The sums range over vertex index sets. Distinct index sets can span
+the same convex hull.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -108,7 +111,7 @@ lemma indexedFace_barycentric (V : ι → E) (S : Finset ι) {P : E}
     rintro X ⟨j, hj, rfl⟩
     refine ⟨fun i => if i = j then 1 else 0, ?_, by simp, ?_, by simp⟩
     · intro i
-      split_ifs <;> norm_num
+      by_cases h : i = j <;> simp [h]
     · intro i hi
       have hij : i ≠ j := by rintro rfl; exact hi hj
       simp [hij]
@@ -150,7 +153,7 @@ lemma indexedFace_translate (V : ι → E) (P : E) (S : Finset ι) :
   let f : E →ᵃ[ℝ] E := AffineMap.id ℝ E - AffineMap.const ℝ E P
   change convexHull ℝ ((f ∘ V) '' (S : Set ι)) = f '' convexHull ℝ (V '' (S : Set ι))
   rw [f.image_convexHull]
-  simp only [Set.image_image]
+  simp only [Set.image_image, Function.comp_def]
 
 lemma faceDistance_translate (V : ι → E) (P : E) (S : Finset ι) :
     faceDistance (translate V P) 0 S = faceDistance V P S := by
@@ -166,7 +169,7 @@ lemma faceDistance_translate (V : ι → E) (P : E) (S : Finset ι) :
 
 lemma radiusSum_translate (V : ι → E) (P : E) :
     radiusSum (translate V P) 0 = radiusSum V P := by
-  simp only [radiusSum, translate, dist_zero_left, dist_eq_norm, norm_sub_rev]
+  simp only [radiusSum, translate, dist_zero_left, dist_eq_norm, sub_zero, norm_sub_rev]
 
 lemma faceDistanceSum_translate (V : ι → E) (P : E) (m : ℕ) :
     faceDistanceSum (translate V P) 0 m = faceDistanceSum V P m := by
@@ -190,6 +193,7 @@ lemma e3_closedFacet (V : Config) (i : Fin 4) : closedFacet V i = closedFace V i
 
 lemma e3_facetDistanceSum (V : Config) (P : E3) :
     facetDistanceSum V P = closedFaceSum V P := by
-  simp only [facetDistanceSum, faceDistance, ← closedFacet, e3_closedFacet, closedFaceSum]
+  change (∑ i, Metric.infDist P (closedFacet V i)) = ∑ i, Metric.infDist P (closedFace V i)
+  simp only [e3_closedFacet]
 
 end ShieldsKazarinoff.FiniteGeometry

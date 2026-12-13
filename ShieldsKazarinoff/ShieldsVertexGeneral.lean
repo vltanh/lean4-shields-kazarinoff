@@ -1,19 +1,19 @@
-import ShieldsKazarinoff.AngularGeneral
-import ShieldsKazarinoff.FinitePairsGeneral
-import ShieldsKazarinoff.SegmentBounds
+module
+
+public import ShieldsKazarinoff.AngularGeneral
+public import ShieldsKazarinoff.FinitePairsGeneral
+public import ShieldsKazarinoff.SegmentBounds
 
 /-!
 # Shields' vertex–edge inequality in arbitrary dimension
 
-For `N ≥ 4` points whose closed convex hull contains `P`, the weighted
-edge sum is at most `(N - 2) / 2` times the weighted radius sum. The
-unweighted inequality is strict when the points are distinct. The result
-does not require affine independence or a full-dimensional hull.
-
-Points equal to `P` are treated by deleting their zero row of edge
-distances; no enclosure assertion is made about the remaining directions.
-All distances are to actual closed segments. Uncompiled source draft.
+For `N ≥ 4` points enclosing the observation point, the weighted edge sum is
+at most `(N - 2) / 2` times the weighted radius sum. The unweighted
+inequality is strict for distinct indexed points. Edges incident to the
+observation point contribute zero.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -139,7 +139,7 @@ theorem edges_lt_at_zero (hN : 4 ≤ N) (V : Fin N → E)
         Angular.general_energy_lt hN u hu he x (fun i => (hx i).le)
           hd ⟨⟨0, by omega⟩, hx _⟩
       _ = _ := by rw [hs]
-  · obtain ⟨i, j, hij, huij⟩ : ∃ i j, i ≠ j ∧ u i = u j := by
+  · obtain ⟨i, j, hij, huij⟩ : ∃ i j, ∃ (_ : i ≠ j), u i = u j := by
       simpa only [Pairwise, not_forall, not_imp, not_not] using hd
     have hstrict := segmentDistance0_lt_angular_of_direction_eq
       (V i) (V j) (hn i) (hn j) (hV.ne hij) huij
@@ -168,8 +168,8 @@ theorem shields_weighted_vertex_edge_general (hN : 4 ≤ N)
       ((N : ℝ) - 2) / 2 * ∑ i, a i ^ 2 * dist P (V i) := by
   have h := VertexGeneral.weighted_edges_le_at_zero hN (translate V P)
     (encloses_translate V P hP) a
-  simpa only [VertexGeneral.segment_distance_translate, translate,
-    dist_eq_norm, norm_sub_rev] using h
+  simp only [VertexGeneral.segment_distance_translate] at h
+  simpa only [FiniteGeometry.translate, dist_eq_norm, norm_sub_rev] using h
 
 /-- The strict unweighted theorem assumes only distinctness and enclosure. -/
 theorem shields_vertex_edge_general (hN : 4 ≤ N) (V : Fin N → E)
@@ -177,7 +177,7 @@ theorem shields_vertex_edge_general (hN : 4 ≤ N) (V : Fin N → E)
     faceDistanceSum V P 2 < ((N : ℝ) - 2) / 2 * radiusSum V P := by
   have hinj : Function.Injective (translate V P) := by
     intro i j hij
-    exact hV (sub_right_inj.mp hij)
+    exact hV (sub_left_inj.mp hij)
   have h := VertexGeneral.edges_lt_at_zero hN (translate V P) hinj
     (encloses_translate V P hP)
   rwa [edgeDistanceSum_translate, edgeDistanceSum_eq_faceDistanceSum,

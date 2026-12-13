@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.DeficitGram
+module
+
+public import ShieldsKazarinoff.DeficitGram
 
 /-!
-# Three unit vectors with a nonnegative balancing relation
+# Unit triples with a balancing relation
 
-Uncompiled draft.  The factorization below replaces a planar cone argument in
-the three-support case.  Zero weights are included: the two remaining unit
-vectors are antipodal and the norm of the unweighted sum is exactly one.
+A Heron factorization bounds the sum of the directions in the
+three-support case. With one zero weight the other directions are antipodal.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators RealInnerProductSpace
@@ -58,7 +61,7 @@ theorem positive_balanced_unit_triple_sum_norm_le_one {a b c : ℝ}
   have h02 := balanced_pair_inner ha hc hu hw hv hbal02
   have h12 := balanced_pair_inner hb hc hv hw hu hbal12
   have hsum : ‖u + v + w‖ ^ 2 =
-      3 + 2 * (⟪u, v⟫_ℝ + ⟪u, w⟫_ℝ + ⟪v, w⟫_ℝ) := by
+      3 + 2 * (⟪u, v⟫ + ⟪u, w⟫ + ⟪v, w⟫) := by
     rw [norm_add_sq_real, norm_add_sq_real, inner_add_left, hu, hv, hw]
     ring
   have hfactor : a * b * c * (‖u + v + w‖ ^ 2 - 1) =
@@ -73,7 +76,7 @@ theorem positive_balanced_unit_triple_sum_norm_le_one {a b c : ℝ}
     rw [hfactor]
     nlinarith
   have hsquare : ‖u + v + w‖ ^ 2 - 1 ≤ 0 :=
-    (mul_nonpos_iff_of_pos_left (mul_pos (mul_pos ha hb) hc)).mp hmul
+    nonpos_of_mul_nonpos_right hmul (mul_pos (mul_pos ha hb) hc)
   nlinarith [norm_nonneg (u + v + w)]
 
 theorem balanced_unit_triple_sum_norm_le_one {a b c : ℝ}

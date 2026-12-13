@@ -1,13 +1,15 @@
-import ShieldsKazarinoff.TransferSupportCore
+module
+
+public import ShieldsKazarinoff.TransferSupportCore
 
 /-!
 # The complementary-full-row Gram obstruction
 
-The first variation is used only in the direction joining the two vertices
-of an extra zero. Full complementary rows make its right-hand side vanish.
-The resulting line orthogonality is precisely the hypothesis of the explicit
-boundary Gram reduction. This file is an uncompiled draft.
+At an extra zero, first variation along the edge gives line
+orthogonality when the complementary rows have full support.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -52,11 +54,11 @@ theorem full_complementary_row_impossible (V : Config) (hV : Nondegenerate V)
     (c : ℝ) (hc : 0 < c) (hr : ∀ k, V k ≠ 0)
     (hrows : TwoPositiveRows p) (i j : Fin 4) (hij : i ≠ j)
     (hzero : (p i).coeff j = 0) (hwij : 0 < w i + w j)
-    (hvar : (c / ‖V j‖) * ⟪V j, V i - V j⟫_ℝ =
-      ∑ k, (p k).coeff j * ⟪(p k).normal, V i - V j⟫_ℝ)
+    (hvar : (c / ‖V j‖) * ⟪V j, V i - V j⟫ =
+      ∑ k, (p k).coeff j * ⟪(p k).normal, V i - V j⟫)
     (hfull : ∀ k, k ≠ i → k ≠ j → ∀ l, l ≠ k → 0 < (p k).coeff l) : False := by
   classical
-  have hsum : (∑ k, (p k).coeff j * ⟪(p k).normal, V i - V j⟫_ℝ) = 0 := by
+  have hsum : (∑ k, (p k).coeff j * ⟪(p k).normal, V i - V j⟫) = 0 := by
     apply Finset.sum_eq_zero
     intro k _
     by_cases hki : k = i
@@ -71,7 +73,7 @@ theorem full_complementary_row_impossible (V : Config) (hV : Nondegenerate V)
       (p k).normal_inner_eq (hfull k hki hkj i hki'),
       (p k).normal_inner_eq (hfull k hki hkj j hkj'),
       sub_self, mul_zero]
-  have hline : ⟪V j, V i - V j⟫_ℝ = 0 := by
+  have hline : ⟪V j, V i - V j⟫ = 0 := by
     rw [hsum] at hvar
     exact (mul_eq_zero.mp hvar).resolve_left
       (ne_of_gt (div_pos hc (norm_pos_iff.mpr (hr j))))
@@ -90,8 +92,8 @@ theorem full_complementary_row_impossible (V : Config) (hV : Nondegenerate V)
     change 0 < w (e 0) + w (e 1)
     rw [he0, he1]
     exact hwij
-  have hline' : ⟪W 1, W 0 - W 1⟫_ℝ = 0 := by
-    change ⟪V (e 1), V (e 0) - V (e 1)⟫_ℝ = 0
+  have hline' : ⟪W 1, W 0 - W 1⟫ = 0 := by
+    change ⟪V (e 1), V (e 0) - V (e 1)⟫ = 0
     rw [he0, he1]
     exact hline
   have hp00 : (p' 0).coeff 0 = 0 := (p' 0).diagonal

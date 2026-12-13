@@ -1,9 +1,14 @@
-import ShieldsKazarinoff.MedianBalance
+module
+
+public import ShieldsKazarinoff.MedianBalance
 
 /-! # Harmonic convex combinations for actual closed faces
 
-The estimate includes subsets containing a zero vertex. Uncompiled draft.
+The estimate uses inverse radii as weights. If a vertex coincides with the
+reference point, the face distance is zero.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -15,6 +20,7 @@ open FiniteGeometry
 variable {ι E : Type*} [Fintype ι] [DecidableEq ι]
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma inverse_sum_le_mean (S : Finset ι) (hS : S.Nonempty) (r : ι → ℝ)
     (hr : ∀ i ∈ S, 0 < r i) :
     (∑ i ∈ S, (r i)⁻¹)⁻¹ ≤ (∑ i ∈ S, r i) / (S.card : ℝ) ^ 2 := by
@@ -83,7 +89,7 @@ theorem harmonic_face_bound (V : ι → E) (P : E) (d : BalancedDirections V P)
     (S : Finset ι) (hS : S.Nonempty) :
     faceDistance V P S ≤
       ((∑ i ∈ S, ‖V i - P‖) / (S.card : ℝ) ^ 2) * ‖∑ i ∈ S, d.direction i‖ := by
-  have h := harmonic_face_bound_zero (translate V P) d.atZero S hS
-  simpa only [faceDistance_translate, translate, BalancedDirections.atZero] using h
+  have h := harmonic_face_bound_zero (FiniteGeometry.translate V P) d.atZero S hS
+  simpa only [faceDistance_translate, FiniteGeometry.translate, BalancedDirections.atZero] using h
 
 end ShieldsKazarinoff.Median

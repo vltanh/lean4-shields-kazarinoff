@@ -1,10 +1,14 @@
-import ShieldsKazarinoff.DeficitPolynomial
-import ShieldsKazarinoff.DeficitPair
-import ShieldsKazarinoff.DeficitOptimization
-import ShieldsKazarinoff.DeficitSymmetry
-import ShieldsKazarinoff.DeficitInterior
+module
+
+public import ShieldsKazarinoff.DeficitPolynomial
+public import ShieldsKazarinoff.DeficitPair
+public import ShieldsKazarinoff.DeficitOptimization
+public import ShieldsKazarinoff.DeficitSymmetry
+public import ShieldsKazarinoff.DeficitInterior
 
 /-! # Lower faces: complete normalized rectangle estimates -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -55,7 +59,8 @@ lemma d_pos (p : Parameters) : 0 < p.d := by
   linarith
 
 lemma d_le (p : Parameters) : p.d ≤ d₀ p.t := by
-  have hp : 0 ≤ p.t + 1 / p.t := by positivity
+  have hp : 0 ≤ p.t + 1 / p.t :=
+    add_nonneg p.t_pos.le (one_div_nonneg.mpr p.t_pos.le)
   have hmul := mul_nonneg hp (sub_nonneg.mpr p.q_ge_one)
   dsimp [d, d₀]
   nlinarith only [hmul]
@@ -68,7 +73,10 @@ lemma t_lt (p : Parameters) : p.t < Real.sqrt 2 + 1 :=
 lemma q_lt (p : Parameters) : p.q < (11 : ℝ) / 10 := by
   have hz := p.cap_zero_pos
   dsimp [a₀, kappa] at hz
-  nlinarith [p.relation, p.q_ge_one, sqrt_two_lt_ten_sevenths]
+  by_contra! hq
+  have hsq := mul_nonneg (sub_nonneg.mpr hq) (show 0 ≤ p.q + 11 / 10 by
+    linarith [p.q_ge_one])
+  nlinarith only [hz, p.relation, hsq, sqrt_two_lt_99_70]
 
 lemma lam_pos (p : Parameters) : 0 < p.lam := by
   exact div_pos (by linarith [p.cap_zero_pos, p.a_pos, p.b_pos]) sqrt_two_pos
@@ -137,14 +145,22 @@ lemma small_quadratic_identity (X Y : ℝ) :
       ((1 - L) * (X ^ 2 + Y ^ 2) - X * Y + L * a₀ * (X + Y)) =
       ((2 * L - 1) * (X + Y) - 2 * L * a₀) ^ 2 / (4 * (2 * L - 1)) +
         (2 * L - 3) * (X - Y) ^ 2 / 4 := by
-  have hn : 2 * L - 1 ≠ 0 := by linarith [L_gt_three_halves]
-  field_simp [hn]
-  <;> ring
+  let D := 2 * L - 1
+  have hD : D ≠ 0 := by
+    dsimp [D]
+    linarith [L_gt_three_halves]
+  change L ^ 2 * a₀ ^ 2 / D -
+    ((1 - L) * (X ^ 2 + Y ^ 2) - X * Y + L * a₀ * (X + Y)) =
+    (D * (X + Y) - 2 * L * a₀) ^ 2 / (4 * D) +
+      (2 * L - 3) * (X - Y) ^ 2 / 4
+  field_simp [hD]
+  dsimp [D]
+  ring
 
 lemma small_constant_identity :
     L ^ 2 * a₀ ^ 2 / (2 * L - 1) = (3096 - 2160 * Real.sqrt 2) / 49 := by
   have hn : 2 * L - 1 ≠ 0 := by linarith [L_gt_three_halves]
-  field_simp [hn]
+  apply (div_eq_iff hn).2
   dsimp [L, a₀, kappa]
   ring_nf
   simp only [sqrt_two_sq, DeficitPair.sqrt_two_cube, DeficitPair.sqrt_two_four]
@@ -157,7 +173,7 @@ theorem small_t_bound (p : Parameters) (ht : p.t ≤ 1) (X Y : ℝ)
     dsimp [Parameters.c]
     nlinarith [sq_nonneg p.w]
   have hvariance := p.variance_nonneg X Y hX hY
-  have hλ := mul_le_mul_of_nonneg_right p.lam_le_L hvariance
+  have hlam := mul_le_mul_of_nonneg_right p.lam_le_L hvariance
   have hcross' := mul_le_mul_of_nonneg_right hcross (mul_nonneg hX.1 hY.1)
   have ha := mul_le_mul_of_nonneg_right p.a_le hX.1
   have hb := mul_le_mul_of_nonneg_right p.b_le hY.1
@@ -166,7 +182,7 @@ theorem small_t_bound (p : Parameters) (ht : p.t ≤ 1) (X Y : ℝ)
   have hcomp : p.value X Y ≤
       (1 - L) * (X ^ 2 + Y ^ 2) - X * Y + L * a₀ * (X + Y) := by
     dsimp [Parameters.value]
-    nlinarith only [hλ, hcross', hlin]
+    nlinarith only [hlam, hcross', hlin]
   have hid := small_quadratic_identity X Y
   have hsq₁ : 0 ≤ ((2 * L - 1) * (X + Y) - 2 * L * a₀) ^ 2 /
       (4 * (2 * L - 1)) := by
@@ -219,10 +235,11 @@ lemma concave_quadratic_le (z c ell A B X Y : ℝ)
 lemma lambda₀_lower (t : ℝ) (ht : t ∈ Icc (1 : ℝ) (21 / 16)) :
     (3 : ℝ) / 2 < lambda₀ t := by
   have hr := DeficitSymmetry.ratio_monotone (21 / 16) t (by norm_num) ht.1 ht.2
-  have hm := mul_le_mul_of_nonneg_left hr sqrt_two_pos.le
+  have hr' : t + 1 / t ≤ (697 : ℝ) / 336 := by
+    convert hr using 1 <;> norm_num
+  have hm := mul_le_mul_of_nonneg_left hr' sqrt_two_pos.le
   dsimp [lambda₀]
-  norm_num at hm
-  nlinarith [sqrt_two_lt_99_70]
+  nlinarith only [hm, sqrt_two_lt_99_70]
 
 lemma c₀_bounds (t : ℝ) (ht : t ∈ Icc (1 : ℝ) (21 / 16)) :
     -(1 : ℝ) / 2 ≤ c₀ t ∧ c₀ t ≤ 0 := by
@@ -247,7 +264,7 @@ theorem middle_t_bound (p : Parameters) (ht : p.t ∈ Icc (1 : ℝ) (21 / 16))
   have hsum : p.a + p.b ≤ a₀ + B := by dsimp [B]; linarith [p.sum_caps_le]
   have halloc := cap_linear_allocation p.a p.b a₀ B X Y p.a_le p.b_le hsum hX.1 hY.1
   have hvar := p.variance_nonneg X Y hX hY
-  have hλ := mul_le_mul_of_nonneg_right p.lam_le hvar
+  have hlam := mul_le_mul_of_nonneg_right p.lam_le hvar
   have hc := mul_le_mul_of_nonneg_right p.c_le (mul_nonneg hX.1 hY.1)
   have hell : 0 ≤ lambda₀ p.t := by linarith [lambda₀_lower p.t ht]
   have hz : 0 < lambda₀ p.t - 1 := by linarith [lambda₀_lower p.t ht]
@@ -261,7 +278,7 @@ theorem middle_t_bound (p : Parameters) (ht : p.t ∈ Icc (1 : ℝ) (21 / 16))
         -(lambda₀ p.t - 1) * (X ^ 2 + Y ^ 2) + 2 * c₀ p.t * X * Y +
           lambda₀ p.t * (a₀ * X + B * Y) := by
       dsimp [Parameters.value]
-      nlinarith only [hλ, hc, hlin]
+      nlinarith only [hlam, hc, hlin]
     have hquad := concave_quadratic_le (lambda₀ p.t - 1) (c₀ p.t)
       (lambda₀ p.t) a₀ B X Y hz hD
     have hquad' : p.value X Y ≤ DeficitPolynomial.comparisonNumerator p.t /
@@ -273,7 +290,7 @@ theorem middle_t_bound (p : Parameters) (ht : p.t ∈ Icc (1 : ℝ) (21 / 16))
         -(lambda₀ p.t - 1) * (X ^ 2 + Y ^ 2) + 2 * c₀ p.t * X * Y +
           lambda₀ p.t * (B * X + a₀ * Y) := by
       dsimp [Parameters.value]
-      nlinarith only [hλ, hc, hlin]
+      nlinarith only [hlam, hc, hlin]
     have hquad := concave_quadratic_le (lambda₀ p.t - 1) (c₀ p.t)
       (lambda₀ p.t) B a₀ X Y hz hD
     have heq : (lambda₀ p.t) ^ 2 *
@@ -393,7 +410,7 @@ lemma edge_constant_identity :
 
 lemma high_edge_cap (p : Parameters) (ht : (21 : ℝ) / 16 ≤ p.t)
     (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (ha' : a ≤ a₀) (hb' : b ≤ a₀)
-    (hs : a + b = p.a + p.b) (hλ : 1 < p.lam) :
+    (hs : a + b = p.a + p.b) (hlam : 1 < p.lam) :
     a ^ 2 + (p.lam - 1) * b ^ 2 < 1 := by
   let z : ℝ := lambda₀ ((21 : ℝ) / 16) - 1
   have hz : 0 ≤ z := by
@@ -457,13 +474,14 @@ lemma quadratic_interval_le (f : ℝ → ℝ) (a A B C M : ℝ)
     (show C - M ≤ 0 by linarith)
   have h₁ := mul_nonpos_of_nonneg_of_nonpos hx.1
     (show A * a ^ 2 + B * a + C - M ≤ 0 by linarith)
-  have h₂ : 0 ≤ A * a * x * (a - x) := by positivity
+  have h₂ : 0 ≤ A * a * x * (a - x) :=
+    mul_nonneg (mul_nonneg (mul_nonneg hA ha.le) hx.1) (sub_nonneg.mpr hx.2)
   have hscale : a * (A * x ^ 2 + B * x + C - M) ≤ 0 := by
     nlinarith only [h₀, h₁, h₂]
-  have h := (mul_nonpos_iff_of_pos_left ha).mp hscale
+  have h := nonpos_of_mul_nonpos_right hscale ha
   linarith
 
-lemma convex_rectangle_bound (p : Parameters) (hλ : p.lam ≤ 1) (ht : 1 ≤ p.t)
+lemma convex_rectangle_bound (p : Parameters) (hlam : p.lam ≤ 1) (ht : 1 ≤ p.t)
     (X Y : ℝ) (hX : X ∈ Icc 0 p.a) (hY : Y ∈ Icc 0 p.b) : p.value X Y ≤ 1 := by
   have hedge : p.value X p.b ≤ 1 := by
     apply quadratic_interval_le (fun x => p.value x p.b) p.a (1 - p.lam)
@@ -509,12 +527,12 @@ lemma left_gradient_zero (p : Parameters) (X Y : ℝ)
     (hm : ∀ U V, U ∈ Icc 0 p.a → V ∈ Icc 0 p.b → p.value U V ≤ p.value X Y) :
     leftGradient p X Y = 0 := by
   apply le_antisymm
-  · apply quadratic_slope_nonpos (sub_pos.mpr hXa)
+  · apply quadratic_slope_nonpos (b := 1 - p.lam) (sub_pos.mpr hXa)
     intro t ht ht'
     have h := hm (X + t) Y (by constructor <;> linarith) hY
     rw [left_update_identity] at h
     linarith
-  · apply quadratic_slope_nonneg hX0
+  · apply quadratic_slope_nonneg (b := 1 - p.lam) hX0
     intro t ht ht'
     have h := hm (X + t) Y (by constructor <;> linarith) hY
     rw [left_update_identity] at h
@@ -525,12 +543,12 @@ lemma right_gradient_zero (p : Parameters) (X Y : ℝ)
     (hm : ∀ U V, U ∈ Icc 0 p.a → V ∈ Icc 0 p.b → p.value U V ≤ p.value X Y) :
     rightGradient p X Y = 0 := by
   apply le_antisymm
-  · apply quadratic_slope_nonpos (sub_pos.mpr hYb)
+  · apply quadratic_slope_nonpos (b := 1 - p.lam) (sub_pos.mpr hYb)
     intro t ht ht'
     have h := hm X (Y + t) hX (by constructor <;> linarith)
     rw [right_update_identity] at h
     linarith
-  · apply quadratic_slope_nonneg hY0
+  · apply quadratic_slope_nonneg (b := 1 - p.lam) hY0
     intro t ht ht'
     have h := hm X (Y + t) hX (by constructor <;> linarith)
     rw [right_update_identity] at h
@@ -541,7 +559,7 @@ lemma both_free_impossible (p : Parameters) (ht : (21 : ℝ) / 16 ≤ p.t)
     (hXpos : 0 < X) (hYpos : 0 < Y)
     (hgX : leftGradient p X Y = 0) (hgY : rightGradient p X Y = 0) : False := by
   have hsum : 0 < p.a + p.b := add_pos p.a_pos p.b_pos
-  have hλsum := mul_pos p.lam_pos hsum
+  have hlamsum := mul_pos p.lam_pos hsum
   have hcrit : 2 * (p.lam - 1 - p.c) * (X + Y) = p.lam * (p.a + p.b) := by
     dsimp [leftGradient, rightGradient] at hgX hgY
     nlinarith only [hgX, hgY]
@@ -549,13 +567,13 @@ lemma both_free_impossible (p : Parameters) (ht : (21 : ℝ) / 16 ≤ p.t)
     by_contra hbad
     have hprod := mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt hbad)
       (show 0 ≤ X + Y by linarith)
-    nlinarith only [hcrit, hprod, hλsum]
+    nlinarith only [hcrit, hprod, hlamsum]
   have hfeasible : X + Y ≤ p.a + p.b := add_le_add hX.2 hY.2
   have hprod := mul_le_mul_of_nonneg_left hfeasible (le_of_lt hU)
   have hscaled : p.lam * (p.a + p.b) ≤
       (2 * (p.lam - 1 - p.c)) * (p.a + p.b) := by
     nlinarith only [hcrit, hprod]
-  have hcancel := (mul_le_mul_right hsum).mp hscaled
+  have hcancel := (mul_le_mul_iff_left₀ hsum).mp hscaled
   have hgap := high_critical_gap p ht
   linarith only [hcancel, hgap]
 
@@ -605,9 +623,9 @@ lemma exists_rectangle_max (p : Parameters) :
 theorem high_t_bound (p : Parameters) (ht : (21 : ℝ) / 16 ≤ p.t)
     (U V : ℝ) (hU : U ∈ Icc 0 p.a) (hV : V ∈ Icc 0 p.b) : p.value U V ≤ 1 := by
   have ht1 : 1 ≤ p.t := by linarith
-  by_cases hλ : p.lam ≤ 1
-  · exact convex_rectangle_bound p hλ ht1 U V hU hV
-  have hλ' : 1 < p.lam := lt_of_not_ge hλ
+  by_cases hlam : p.lam ≤ 1
+  · exact convex_rectangle_bound p hlam ht1 U V hU hV
+  have hlam' : 1 < p.lam := lt_of_not_ge hlam
   obtain ⟨X, Y, hX, hY, hm⟩ := exists_rectangle_max p
   apply le_trans (hm U V hU hV)
   by_cases hX0 : X = 0
@@ -629,7 +647,7 @@ theorem high_t_bound (p : Parameters) (ht : (21 : ℝ) / 16 ≤ p.t)
       have hsq : Y ^ 2 ≤ p.b ^ 2 := by
         nlinarith [mul_nonneg (sub_nonneg.mpr hY.2) (show 0 ≤ p.b + Y by linarith [p.b_pos])]
       have hp := mul_le_mul_of_nonneg_left hsq (show 0 ≤ p.lam - 1 by linarith)
-      have hc := high_edge_cap p ht p.a p.b p.a_pos.le p.b_pos.le p.a_le p.b_le rfl hλ'
+      have hc := high_edge_cap p ht p.a p.b p.a_pos.le p.b_pos.le p.a_le p.b_le rfl hlam'
       linarith only [hp, hc]
   · by_cases hYb : Y = p.b
     · subst Y
@@ -640,7 +658,7 @@ theorem high_t_bound (p : Parameters) (ht : (21 : ℝ) / 16 ≤ p.t)
         nlinarith [mul_nonneg (sub_nonneg.mpr hX.2) (show 0 ≤ p.a + X by linarith [p.a_pos])]
       have hp := mul_le_mul_of_nonneg_left hsq (show 0 ≤ p.lam - 1 by linarith)
       have hc := high_edge_cap p ht p.b p.a p.b_pos.le p.a_pos.le p.b_le p.a_le
-        (by ring) hλ'
+        (by ring) hlam'
       linarith only [hp, hc]
     · have hgX := left_gradient_zero p X Y hY hXpos (lt_of_le_of_ne hX.2 hXa) hm
       have hgY := right_gradient_zero p X Y hX hYpos (lt_of_le_of_ne hY.2 hYb) hm
@@ -686,11 +704,10 @@ theorem normalized_parameters (d : DeficitData)
   have ht : 0 < t := div_pos (d.beta_pos 0) hH
   have hq : 1 ≤ q := by
     apply (le_div_iff₀ (by positivity : 0 < 2 * H)).2
-    dsimp [q]
     by_contra hbad
     have hprod := mul_pos
       (show 0 < 2 * H - (d.beta 1 + d.beta 2) by linarith)
-      (show 0 < 2 * H + (d.beta 1 + d.beta 2) by positivity)
+      (show 0 < 2 * H + (d.beta 1 + d.beta 2) by linarith [d.beta_pos 1, d.beta_pos 2])
     nlinarith [sq_nonneg (d.beta 1 - d.beta 2)]
   have hqw : q ^ 2 - w ^ 2 = 1 := by
     dsimp [q, w]
@@ -773,7 +790,7 @@ theorem zero_first_bound (d : DeficitData)
   have hdiag (i : Fin 3) : triGram d.beta i i = 1 := by simp [triGram]
   have hvalue : boxValue d.beta x = p.value (x 1) (x 2) := by
     dsimp [boxValue, Parameters.value]
-    simp only [Fin.sum_univ_succ, hx0, mul_zero, zero_mul, add_zero, zero_add,
+    simp only [Fin.sum_univ_three, hx0, mul_zero, zero_mul, add_zero, zero_add,
       hdiag, hgram, hgram', hpa, hpb, hlam]
     ring
   rw [hvalue]

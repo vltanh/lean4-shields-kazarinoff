@@ -1,15 +1,17 @@
-import ShieldsKazarinoff.ShieldsFacetBounds
-import ShieldsKazarinoff.ShieldsFacetHeight
+module
+
+public import ShieldsKazarinoff.ShieldsFacetBounds
+public import ShieldsKazarinoff.ShieldsFacetHeight
 
 /-!
-# A uniform 2.03 closed-edge / closed-face improvement
+# The uniform 2.03 edge-to-facet bound
 
-The proof uses the proved angular spectral inequality, a reciprocal
-two-halfspace bound, two square-root chords, and an obtuse-normal argument.
-It does not require the exact weighted angular maximum or a computer
-optimization certificate. All final quantities are actual closed-set
-distances. Source-only, uncompiled draft.
+The angular spectral inequality and reciprocal halfspace bound restrict
+the heights of the facet projection normals. Square-root chord bounds
+and an obtuse-normal estimate then give the strict edge-to-facet bound.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -35,7 +37,6 @@ lemma pair_cauchy (w c : Fin 4 → Fin 4 → ℝ)
       split_ifs with hp
       · have heq : (w p.1 p.2 * c p.1 p.2) * (w p.1 p.2 / c p.1 p.2) = w p.1 p.2 ^ 2 := by
           field_simp [ne_of_gt (hc _ _ hp)]
-          ring
         rw [heq]
       · norm_num)
   simp only [Fintype.sum_prod_type] at h
@@ -102,8 +103,8 @@ lemma core_cosine_gt (a b q c m : ℝ)
 side. The balancing weight bound `a₀ ≤ 1/2` gives the needed quantitative
 estimate directly. -/
 lemma obtuse_from_core (u : Config) (hu : ∀ i, ‖u i‖ = 1) (he : Angular.Enclosing u)
-    (hcore : ∀ i j : Fin 4, i ≠ 0 → j ≠ 0 → 7 / 18 < ⟪u i, u j⟫_ℝ) :
-    ∀ j : Fin 4, j ≠ 0 → ⟪u 0, u j⟫_ℝ < -(7 / 18) := by
+    (hcore : ∀ i j : Fin 4, i ≠ 0 → j ≠ 0 → 7 / 18 < ⟪u i, u j⟫) :
+    ∀ j : Fin 4, j ≠ 0 → ⟪u 0, u j⟫ < -(7 / 18) := by
   obtain ⟨a, ha, hs, hb⟩ := he
   have ha0 := Angular.balance_weight_le_half u hu a ha hs hb 0
   let S : Finset (Fin 4) := univ.erase 0
@@ -115,24 +116,24 @@ lemma obtuse_from_core (u : Config) (hu : ∀ i, ‖u i‖ = 1) (he : Angular.En
   have hsumpos : 0 < ∑ i ∈ S, a i := by rw [hsum]; linarith
   obtain ⟨k, hk, hak⟩ := (Finset.sum_pos_iff_of_nonneg (fun i _ => ha i)).mp hsumpos
   intro j hj
-  have hslack_nonneg : ∀ i ∈ S, 0 ≤ a i * (⟪u i, u j⟫_ℝ - 7 / 18) := by
+  have hslack_nonneg : ∀ i ∈ S, 0 ≤ a i * (⟪u i, u j⟫ - 7 / 18) := by
     intro i hi
     exact mul_nonneg (ha i) (sub_nonneg.mpr (hcore i j (Finset.ne_of_mem_erase hi) hj).le)
-  have hslack : 0 < ∑ i ∈ S, a i * (⟪u i, u j⟫_ℝ - 7 / 18) := by
+  have hslack : 0 < ∑ i ∈ S, a i * (⟪u i, u j⟫ - 7 / 18) := by
     exact (Finset.sum_pos_iff_of_nonneg hslack_nonneg).mpr
       ⟨k, hk, mul_pos hak (sub_pos.mpr (hcore k j (Finset.ne_of_mem_erase hk) hj))⟩
-  have hinner : (∑ i, a i * ⟪u i, u j⟫_ℝ) = 0 := by
+  have hinner : (∑ i, a i * ⟪u i, u j⟫) = 0 := by
     simp_rw [← real_inner_smul_left]
     rw [← sum_inner, hb, inner_zero_left]
-  have herase : (∑ i ∈ S, a i * ⟪u i, u j⟫_ℝ) = -a 0 * ⟪u 0, u j⟫_ℝ := by
-    have hh := Finset.sum_erase_add univ (fun i => a i * ⟪u i, u j⟫_ℝ) (mem_univ (0 : Fin 4))
+  have herase : (∑ i ∈ S, a i * ⟪u i, u j⟫) = -a 0 * ⟪u 0, u j⟫ := by
+    have hh := Finset.sum_erase_add univ (fun i => a i * ⟪u i, u j⟫) (mem_univ (0 : Fin 4))
     rw [hinner] at hh
     dsimp [S]
     linarith
   simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, herase, hsum] at hslack
   by_contra hh
-  have hh' : -(7 / 18 : ℝ) ≤ ⟪u 0, u j⟫_ℝ := le_of_not_gt hh
-  have hp := mul_nonneg (ha 0) (show 0 ≤ ⟪u 0, u j⟫_ℝ + 7 / 18 by linarith)
+  have hh' : -(7 / 18 : ℝ) ≤ ⟪u 0, u j⟫ := le_of_not_gt hh
+  have hp := mul_nonneg (ha 0) (show 0 ≤ ⟪u 0, u j⟫ + 7 / 18 by linarith)
   nlinarith only [hslack, ha0, hp]
 
 theorem normalized_sorted_bound (u : Config) (hu : ∀ i, ‖u i‖ = 1)
@@ -140,7 +141,7 @@ theorem normalized_sorted_bound (u : Config) (hu : ∀ i, ‖u i‖ = 1)
     (hs : (∑ i, h i) = 1) (hmono : Monotone h)
     (z : Fin 4 → Fin 4 → E3) (q : Fin 4 → Fin 4 → ℝ)
     (hq : ∀ i j, q i j = ‖z i j‖) (hqsym : ∀ i j, q i j = q j i)
-    (hz : ∀ i j, i ≠ j → h i ≤ ⟪u i, z i j⟫_ℝ ∧ h j ≤ ⟪u j, z i j⟫_ℝ)
+    (hz : ∀ i j, i ≠ j → h i ≤ ⟪u i, z i j⟫ ∧ h j ≤ ⟪u j, z i j⟫)
     (hc : ∀ i j, i ≠ j → 0 < Angular.cosine (u i) (u j)) :
     203 / 100 < pairSum q := by
   by_contra hQ
@@ -182,15 +183,15 @@ theorem normalized_sorted_bound (u : Config) (hu : ∀ i, ‖u i‖ = 1)
   have hc23 : 5 / 6 < Angular.cosine (u 2) (u 3) := core_cosine_gt _ _ _ _ _
     (by linarith) hmin (hqnonneg 2 3) h23.2.2 (by
       linarith [h01.2.1, h02.2.1, h03.2.1, h12.1, h12.2.1, h13.1, h13.2.1])
-  have hs12 : 7 / 18 < ⟪u 1, u 2⟫_ℝ := by
+  have hs12 : 7 / 18 < ⟪u 1, u 2⟫ := by
     nlinarith [Angular.cosine_sq _ _ (hu 1) (hu 2), sq_nonneg (Angular.cosine (u 1) (u 2) - 5 / 6)]
-  have hs13 : 7 / 18 < ⟪u 1, u 3⟫_ℝ := by
+  have hs13 : 7 / 18 < ⟪u 1, u 3⟫ := by
     nlinarith [Angular.cosine_sq _ _ (hu 1) (hu 3), sq_nonneg (Angular.cosine (u 1) (u 3) - 5 / 6)]
-  have hs23 : 7 / 18 < ⟪u 2, u 3⟫_ℝ := by
+  have hs23 : 7 / 18 < ⟪u 2, u 3⟫ := by
     nlinarith [Angular.cosine_sq _ _ (hu 2) (hu 3), sq_nonneg (Angular.cosine (u 2) (u 3) - 5 / 6)]
-  have hcore (i j : Fin 4) (hi : i ≠ 0) (hj : j ≠ 0) : 7 / 18 < ⟪u i, u j⟫_ℝ := by
+  have hcore (i j : Fin 4) (hi : i ≠ 0) (hj : j ≠ 0) : 7 / 18 < ⟪u i, u j⟫ := by
     fin_cases i <;> fin_cases j <;>
-      simp_all [real_inner_self_eq_norm_sq, hu, real_inner_comm]
+      simp_all [hu, real_inner_comm] <;> norm_num
   have hobt := obtuse_from_core u hu he hcore
   have hobtuse (j : Fin 4) (hj : j ≠ 0) (hp : 0 < h j) : (697 / 648 : ℝ) * h j < q 0 j := by
     rw [hq]
@@ -207,7 +208,7 @@ lemma pairSum_reindex (f : Fin 4 → Fin 4 → ℝ) (e : Equiv.Perm (Fin 4)) :
   congr 1
   calc
     _ = ∑ i, ∑ j, if e i ≠ e j then f (e i) (e j) else 0 := by
-      simp only [e.injective.eq_iff]
+      simp only [ne_eq, Equiv.apply_eq_iff_eq]
     _ = ∑ i, ∑ j, if e i ≠ j then f (e i) j else 0 := by
       apply Finset.sum_congr rfl
       intro i _
@@ -228,7 +229,7 @@ lemma enclosing_reindex (u : Config) (he : Angular.Enclosing u) (e : Equiv.Perm 
   · exact (Equiv.sum_comp e a).trans hs
   · exact (Equiv.sum_comp e (fun i => a i • u i)).trans hb
 
-/-- A point chosen only by the actual compact closed-edge minimization. -/
+/-- A nearest point to the origin on the common closed edge. -/
 def ridgePoint (V : Config) (i j : Fin 4) : E3 :=
   Classical.choose ((FiniteGeometry.indexedFace_compact V _).exists_infDist_eq_dist
     (Facets.ridge_nonempty V i j) 0)
@@ -268,7 +269,7 @@ theorem edge_face_203_zero (V : Config) (hV : Nondegenerate V) (hP : (0 : E3) �
   have hqsym (i j : Fin 4) : q i j = q j i := by
     dsimp [q]
     rw [Facets.ridgeDistance_symm V (e i) (e j)]
-  have hz (i j : Fin 4) (_ : i ≠ j) : h i ≤ ⟪u i, z i j⟫_ℝ ∧ h j ≤ ⟪u j, z i j⟫_ℝ := by
+  have hz (i j : Fin 4) (_ : i ≠ j) : h i ≤ ⟪u i, z i j⟫ ∧ h j ≤ ⟪u j, z i j⟫ := by
     obtain ⟨hi, hj⟩ := Facets.ridge_inner_lower V hV hP (e i) (e j) (ridgePoint_mem V (e i) (e j))
     dsimp [h, u, z]
     rw [inner_smul_right, inner_smul_right, inv_mul_eq_div, inv_mul_eq_div]

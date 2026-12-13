@@ -1,13 +1,15 @@
-import ShieldsKazarinoff.SimplexGeneralProjection
+module
+
+public import ShieldsKazarinoff.SimplexGeneralProjection
 
 /-!
-# Enclosure and distinctness of simplex projection normals
+# Enclosure and distinctness of projection normals
 
-A first-exit argument along rays derives enclosure from the actual closed
-simplex. Zero facet distances are handled by outward affine-coordinate
-normals. The proof applies in every dimension at least two.
-This is an uncompiled source draft.
+A ray from the observation point either enters an outward incident
+halfspace or exits the simplex through a positive-distance facet.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -24,9 +26,9 @@ The first affine coordinate to vanish supplies the required face. -/
 theorem exists_positive_inner (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (hN : 3 ≤ N)
     (hP : Encloses V 0) (v : E) (hv : v ≠ 0) :
-    ∃ i, 0 < ⟪normal V hV hd hN i, v⟫_ℝ := by
+    ∃ i, 0 < ⟪normal V hV hd hN i, v⟫ := by
   by_contra hn
-  have hn' : ∀ i, ⟪normal V hV hd hN i, v⟫_ℝ ≤ 0 := by
+  have hn' : ∀ i, ⟪normal V hV hd hN i, v⟫ ≤ 0 := by
     intro i
     exact le_of_not_gt (fun hi => hn ⟨i, hi⟩)
   let l : Fin N → ℝ := fun i => coord V hV hd i 0
@@ -50,8 +52,8 @@ theorem exists_positive_inner (V : Fin N → E) (hV : AffineIndependent ℝ V)
     by_contra hli
     have hli0 : l i = 0 := le_antisymm (le_of_not_gt hli) (hl i)
     have hhi : height V i = 0 := (height_zero_iff_coord_zero V hV hd hN hP i).mpr hli0
-    have hni : ⟪normal V hV hd hN i, v⟫_ℝ = -(‖coordGradient V hV hd i‖⁻¹) * a i := by
-      simp only [normal, if_pos hhi, coordNormal, real_inner_smul_left, inner_coordGradient]
+    have hni : ⟪normal V hV hd hN i, v⟫ = -(‖coordGradient V hV hd i‖⁻¹) * a i := by
+      simp only [normal, ite_eq_left hhi, coordNormal, real_inner_smul_left, inner_coordGradient]
       rfl
     have hnorm : 0 < ‖coordGradient V hV hd i‖ := norm_pos_iff.mpr (coordGradient_ne_zero V hV hd hN i)
     have hpos : 0 < -(‖coordGradient V hV hd i‖⁻¹) * a i :=
@@ -94,7 +96,7 @@ theorem exists_positive_inner (V : Fin N → E) (hV : AffineIndependent ℝ V)
       have hc := (height_zero_iff_coord_zero V hV hd hN hP i).mp hh
       exact (ne_of_gt (haposl i hai)) hc
     exact lt_of_le_of_ne (height_nonneg V i) (Ne.symm hne)
-  have hprod : t * ⟪normal V hV hd hN i, v⟫_ℝ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (le_of_lt ht) (hn' i)
+  have hprod : t * ⟪normal V hV hd hN i, v⟫ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (le_of_lt ht) (hn' i)
   linarith
 
 /-- The normal enclosure is proved from compact nearest-point geometry. -/
@@ -113,7 +115,7 @@ theorem normal_enclosing (V : Fin N → E) (hV : AffineIndependent ℝ V)
     have hX0 : X ≠ 0 := by rintro rfl; exact hh hX
     obtain ⟨i, hi⟩ := exists_positive_inner V hV hd hN hP (-X) (neg_ne_zero.mpr hX0)
     have hproj := closest_point_inner (convex_convexHull ℝ _) hX hmin (hvU i)
-    change 0 < ⟪U i, -X⟫_ℝ at hi
+    change 0 < ⟪U i, -X⟫ at hi
     rw [inner_neg_right, real_inner_comm X (U i)] at hi
     have hsq := sq_nonneg ‖X‖
     nlinarith
@@ -143,7 +145,7 @@ theorem normal_pairwise_distinct (V : Fin N → E) (hV : AffineIndependent ℝ V
     · have hminpos : 0 < min (height V i) (height V j) := lt_min
         (lt_of_le_of_ne (height_nonneg V i) (Ne.symm hi))
         (lt_of_le_of_ne (height_nonneg V j) (Ne.symm hj))
-      have hall (k : Fin N) : min (height V i) (height V j) ≤ ⟪normal V hV hd hN i, V k⟫_ℝ := by
+      have hall (k : Fin N) : min (height V i) (height V j) ≤ ⟪normal V hV hd hN i, V k⟫ := by
         by_cases hki : k = i
         · subst k
           rw [heq]
@@ -154,7 +156,7 @@ theorem normal_pairwise_distinct (V : Fin N → E) (hV : AffineIndependent ℝ V
         calc
           min (height V i) (height V j) = ∑ k, w k * min (height V i) (height V j) := by
             rw [← Finset.sum_mul, hs, one_mul]
-          _ ≤ ∑ k, w k * ⟪normal V hV hd hN i, V k⟫_ℝ :=
+          _ ≤ ∑ k, w k * ⟪normal V hV hd hN i, V k⟫ :=
             Finset.sum_le_sum (fun k _ => mul_le_mul_of_nonneg_left (hall k) (hw k))
           _ = 0 := by simp_rw [← inner_smul_right]; rw [← inner_sum, hv, inner_zero_right]
       linarith

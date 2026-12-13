@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.FinitePairs
-import ShieldsKazarinoff.AngularBasic
+module
+
+public import ShieldsKazarinoff.FinitePairs
+public import ShieldsKazarinoff.AngularBasic
 
 /-!
 # Distances to closed segments
 
-Endpoint, midpoint, and angle-bisector witnesses. Every estimate refers to
-`Metric.infDist` to the closed segment. Uncompiled source draft.
+Endpoints, midpoints, and angle-bisector points serve as distance witnesses.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -19,17 +22,18 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def segmentDistance0 (A B : E) : ℝ := Metric.infDist 0 (segment ℝ A B)
 
 lemma segmentDistance0_symm (A B : E) : segmentDistance0 A B = segmentDistance0 B A := by
-  rw [segmentDistance0, segment_symm]
+  unfold segmentDistance0
+  rw [segment_symm]
 
 lemma segmentDistance0_nonneg (A B : E) : 0 ≤ segmentDistance0 A B :=
   Metric.infDist_nonneg
 
 lemma segmentDistance0_le_left (A B : E) : segmentDistance0 A B ≤ ‖A‖ := by
-  simpa only [dist_zero_left] using
+  simpa only [segmentDistance0, dist_zero_left] using
     Metric.infDist_le_dist_of_mem (x := (0 : E)) (left_mem_segment ℝ A B)
 
 lemma segmentDistance0_le_right (A B : E) : segmentDistance0 A B ≤ ‖B‖ := by
-  simpa only [dist_zero_left] using
+  simpa only [segmentDistance0, dist_zero_left] using
     Metric.infDist_le_dist_of_mem (x := (0 : E)) (right_mem_segment ℝ A B)
 
 @[simp] lemma segmentDistance0_zero_left (A : E) : segmentDistance0 0 A = 0 :=
@@ -57,7 +61,7 @@ lemma segmentDistance0_lt_average (A B : E) (hAB : A ≠ B) :
     have hM : M ∈ segment ℝ A B :=
       ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, rfl⟩
     have hdM : segmentDistance0 A B ≤ ‖M‖ := by
-      simpa only [dist_zero_left] using
+      simpa only [segmentDistance0, dist_zero_left] using
         Metric.infDist_le_dist_of_mem (x := (0 : E)) hM
     have hMsq : 4 * ‖M‖ ^ 2 = ‖A + B‖ ^ 2 := by
       dsimp [M]
@@ -97,6 +101,7 @@ lemma segmentDistance0_bisector (u v : E) (r s : ℝ)
   have hk : 0 ≤ k := by dsimp [k]; positivity
   have hw : s / (r + s) + r / (r + s) = 1 := by
     field_simp [ne_of_gt hrs]
+    ring
   have hX : X ∈ segment ℝ (r • u) (s • v) := by
     refine ⟨s / (r + s), r / (r + s), by positivity, by positivity, hw, ?_⟩
     simp only [smul_smul]

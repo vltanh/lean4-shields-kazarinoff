@@ -1,4 +1,6 @@
-import ShieldsKazarinoff.DeficitScalar
+module
+
+public import ShieldsKazarinoff.DeficitScalar
 
 /-!
 # Analytic critical-point estimates
@@ -7,6 +9,8 @@ The lemmas in this file are scalar forms of the interior, one-upper, and
 two-upper estimates.  Their inputs are the identities and inequalities
 obtained by normalization and the box first- and second-order conditions.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset

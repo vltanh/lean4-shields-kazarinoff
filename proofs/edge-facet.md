@@ -1,6 +1,6 @@
-# Closed edge–facet bounds and simplex hierarchy
+# Closed edge-to-facet bounds and simplex hierarchy
 
-Analytic proof drafts. All distances below are to actual closed faces.
+All distances are to closed faces.
 
 ## 1. Projection normals and the two-halfspace inequality
 
@@ -52,7 +52,7 @@ There is also a uniform analytic height remainder. Write the ordered square-root
 \[
 \frac{(W-\Phi)^2}{\Phi}\ge a^2\frac{(z+e)^2}{\sqrt2 z+1/4}\ge (4\sqrt2-9/2)a^2.
 \]
-Indeed, with \(k_0=4\sqrt2-9/2\) and \(z_0=2-5\sqrt2/4\), \((z+e)^2-k_0(\sqrt2 z+1/4)=(z-z_0)^2\). The same weak bound is immediate when \(a=0\). In particular \(Q\ge2H+k_0\min h_i\). This is a slightly weaker height remainder than the earlier reported optimized coefficient \(1.175310447\ldots\), but suffices for the following universal estimate.
+Indeed, with \(k_0=4\sqrt2-9/2\) and \(z_0=2-5\sqrt2/4\), \((z+e)^2-k_0(\sqrt2 z+1/4)=(z-z_0)^2\). The same weak bound is immediate when \(a=0\). In particular \(Q\ge2H+k_0\min h_i\).
 
 **Contradiction for the global coefficient 2.03.** Normalize \(H=1\). The case \(W=0\) is immediate. Assume \(Q\le2+\delta,\ \delta=3/100\), sort \(h_1=m\le b\le h_3\le h_4\). The first input gives \(m<21/800\). Summing maxima gives \(h_4-b\le\delta+2m\), hence \(b>647/2400,\ h_4<911/2400\). Put \(S=\sqrt b+\sqrt{h_3}+\sqrt{h_4}\); then \(S^2\ge3(1-m)-3(h_4-b)^2/(4b)>289/100\). Also \(\sqrt{mh_4/b}<1/5\). For \(m>0\), \((W-\Phi)/\sqrt m\ge S-\sqrt m(\sqrt{h_3}+\sqrt{h_4})/(2\sqrt b)>3/2\); the nonlinear input forces \(m<1/75\), also true for \(m=0\). The three core pairs give at least \(1-m+\sum_{2\le i<j\le4}(h_i+h_j)(1/c_{ij}-1)/2\), and the cross pairs at least \(1-m\). Thus \(c_{ij}\ge b/(b+\delta+2m)>262/313>5/6\) for core pairs, so their scalar products exceed \(7/18\). Enclosure expresses \(-u_1\) as a nonnegative combination of the other three normals with coefficient sum at least one. Consequently \(u_1\cdot u_j<-7/18\) for \(j>1\). Reducing \(h_1\) to zero gives \(q_{1j}\ge h_j/\sqrt{1-(u_1\cdot u_j)^2}>697h_j/648\). Core pairs give at least \(1-m\), so \(Q>(1345/648)(74/75)>203/100\), contradiction.
 

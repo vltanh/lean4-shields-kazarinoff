@@ -1,20 +1,20 @@
-import ShieldsKazarinoff.SimplexGeneralGeometry
-import ShieldsKazarinoff.FinitePairsGeneral
-import ShieldsKazarinoff.ShieldsFacetIndexing
-import ShieldsKazarinoff.HalfspaceBounds
-import ShieldsKazarinoff.AngularGeneral
+module
+
+public import ShieldsKazarinoff.SimplexGeneralGeometry
+public import ShieldsKazarinoff.FinitePairsGeneral
+public import ShieldsKazarinoff.ShieldsFacetIndexing
+public import ShieldsKazarinoff.HalfspaceBounds
+public import ShieldsKazarinoff.AngularGeneral
 
 /-!
 # Higher-dimensional Shields inequality for closed ridges and facets
 
-For an n-simplex, n ≥ 3, and every point of its closed convex hull, the sum
-of distances to its closed codimension-two faces is greater than (n+1)/2
-times the sum of distances to its closed facets. The construction includes
-boundary points and uses actual nearest points of the compact faces.
-
-All statements below are source drafts. No compiler or build was run.
-The coefficient is a proved lower bound in this draft, not a sharpness claim.
+For an `n`-simplex with `n ≥ 3`, the sum of distances to its closed
+codimension-two faces is greater than `(n+1)/2` times the sum of distances
+to its closed facets. The reference point belongs to the closed simplex.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -51,7 +51,7 @@ lemma ridge_subset_face (V : Fin N → E) (i j : Fin N) : ridge V i j ⊆ closed
 lemma ridge_inner_lower (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (hN : 3 ≤ N)
     (hP : Encloses V 0) (i j : Fin N) {Y : E} (hY : Y ∈ ridge V i j) :
-    height V i ≤ ⟪normal V hV hd hN i, Y⟫_ℝ ∧ height V j ≤ ⟪normal V hV hd hN j, Y⟫_ℝ := by
+    height V i ≤ ⟪normal V hV hd hN i, Y⟫ ∧ height V j ≤ ⟪normal V hV hd hN j, Y⟫ := by
   refine ⟨normal_face_lower V hV hd hN hP i (ridge_subset_face V i j hY), ?_⟩
   rw [ridge_symm] at hY
   exact normal_face_lower V hV hd hN hP j (ridge_subset_face V j i hY)
@@ -74,7 +74,7 @@ lemma cosine_pos (V : Fin N → E) (hV : AffineIndependent ℝ V)
     _ _ (height_nonneg V i) (height_nonneg V j) hiY hjY hc
   have hneg := zero_height_inner_opposite V hV hd hN hP i hi
   have hzero := zero_height_inner_vertex V hV hd hN hP j i hj hij
-  have hinner := congrArg (fun z : E => ⟪z, V i⟫_ℝ) hsum
+  have hinner := congrArg (fun z : E => ⟪z, V i⟫) hsum
   rw [inner_add_left, inner_zero_left, hzero] at hinner
   linarith
 
@@ -114,10 +114,11 @@ lemma ridgeDistance_lower (V : Fin N → E) (hV : AffineIndependent ℝ V)
   obtain ⟨hi, hj⟩ := ridge_inner_lower V hV hd hN hP i j hY
   have hh := Halfspace.thresholds_le_norm _ _ Y (normal_unit V hV hd hN i) (normal_unit V hV hd hN j)
     _ _ hi hj
-  simpa only [← hmin, ridgeDistance] using hh
+  simpa only [← hmin, ridgeDistance, ridge] using hh
 
 lemma ridge_sum_eq (V : Fin N → E) (hN : 3 ≤ N) :
     pairSum (ridgeDistance V) = faceDistanceSum V 0 (N - 2) := by
+  change pairSum (fun i j => faceDistance V 0 ({i, j} : Finset (Fin N))ᶜ) = _
   simpa only [Fintype.card_fin] using
     pairSum_complementary_faces V (0 : E) (by simpa using (show 2 ≤ N by omega))
 
@@ -187,9 +188,8 @@ theorem simplex_facetDistanceSum_pos (V : Fin N → E) (hV : AffineIndependent �
   rw [SimplexGeneral.sum_height, facetDistanceSum_translate] at h
   exact h
 
-/-- Higher-dimensional Shields inequality for the actual closed faces.
-The assumptions are affine independence, full dimension, and membership
-in the closed simplex; projection regularity is not an assumption. -/
+/-- The Shields lower bound for the sum of closed ridge distances in a
+full-dimensional simplex. -/
 theorem shields_codimension_two_strict (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (hN : 4 ≤ N) (P : E) (hP : Encloses V P) :
     (N : ℝ) / 2 * facetDistanceSum V P < faceDistanceSum V P (N - 2) := by

@@ -1,13 +1,17 @@
-import ShieldsKazarinoff.AngularJet
-import ShieldsKazarinoff.AngularFeasible
+module
 
-/-! # The common-translation second variation
+public import ShieldsKazarinoff.AngularJet
+public import ShieldsKazarinoff.AngularFeasible
+public import ShieldsKazarinoff.Common
 
-All derivative coefficients below are obtained from the explicit rational
-square-root formula for normalized directions. The trace identity is proved
-for an arbitrary finite orthonormal basis, with the tetrahedral case as a
-specialization. Source-only draft; no executable certificate is involved.
+/-!
+# The common-translation second variation
+
+The normalized shift has an explicit square-root formula. The trace identity
+is expressed in an arbitrary finite orthonormal basis.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Finset
@@ -18,12 +22,12 @@ namespace ShieldsKazarinoff.Angular
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 def shiftInnerFirst (u w v : E) : ℝ :=
-  (1 - ⟪u, w⟫_ℝ) * (⟪u, v⟫_ℝ + ⟪w, v⟫_ℝ)
+  (1 - ⟪u, w⟫) * (⟪u, v⟫ + ⟪w, v⟫)
 
 def shiftInnerSecond (u w v : E) : ℝ :=
-  2 * ‖v‖ ^ 2 * (1 - ⟪u, w⟫_ℝ) +
-    (3 * ⟪u, w⟫_ℝ - 2) * (⟪u, v⟫_ℝ ^ 2 + ⟪w, v⟫_ℝ ^ 2) +
-    (2 * ⟪u, w⟫_ℝ - 4) * ⟪u, v⟫_ℝ * ⟪w, v⟫_ℝ
+  2 * ‖v‖ ^ 2 * (1 - ⟪u, w⟫) +
+    (3 * ⟪u, w⟫ - 2) * (⟪u, v⟫ ^ 2 + ⟪w, v⟫ ^ 2) +
+    (2 * ⟪u, w⟫ - 4) * ⟪u, v⟫ * ⟪w, v⟫
 
 def shiftCosineFirst (u w v : E) : ℝ :=
   shiftInnerFirst u w v / (4 * cosine u w)
@@ -34,8 +38,8 @@ def shiftCosineSecond (u w v : E) : ℝ :=
 
 lemma shift_norm_formula (u v : E) (hu : ‖u‖ = 1) (t : ℝ) :
     ‖u + t • v‖ = Real.sqrt
-      (1 + (2 * ⟪u, v⟫_ℝ) * t + ‖v‖ ^ 2 * t ^ 2) := by
-  have hh : 1 + (2 * ⟪u, v⟫_ℝ) * t + ‖v‖ ^ 2 * t ^ 2 =
+      (1 + (2 * ⟪u, v⟫) * t + ‖v‖ ^ 2 * t ^ 2) := by
+  have hh : 1 + (2 * ⟪u, v⟫) * t + ‖v‖ ^ 2 * t ^ 2 =
       ‖u + t • v‖ ^ 2 := by
     rw [norm_add_sq_real, hu, real_inner_smul_right, norm_smul,
       Real.norm_eq_abs, mul_pow, sq_abs]
@@ -55,20 +59,20 @@ lemma jet_inverse_shift_norm (a c : ℝ) :
 lemma jet_shift_inner (u w v : E) (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) :
     Jet2 (fun t : ℝ =>
       ⟪‖u + t • v‖⁻¹ • (u + t • v),
-        ‖w + t • v‖⁻¹ • (w + t • v)⟫_ℝ)
-      ⟪u, w⟫_ℝ (shiftInnerFirst u w v) (shiftInnerSecond u w v) := by
-  let s : ℝ := ⟪u, w⟫_ℝ
-  let a : ℝ := ⟪u, v⟫_ℝ
-  let b : ℝ := ⟪w, v⟫_ℝ
+        ‖w + t • v‖⁻¹ • (w + t • v)⟫)
+      ⟪u, w⟫ (shiftInnerFirst u w v) (shiftInnerSecond u w v) := by
+  let s : ℝ := ⟪u, w⟫
+  let a : ℝ := ⟪u, v⟫
+  let b : ℝ := ⟪w, v⟫
   let c : ℝ := ‖v‖ ^ 2
   have h := ((Jet2.quadratic s (a + b) c).mul (jet_inverse_shift_norm a c)).mul
     (jet_inverse_shift_norm b c)
-  have hnum (t : ℝ) : ⟪u + t • v, w + t • v⟫_ℝ =
+  have hnum (t : ℝ) : ⟪u + t • v, w + t • v⟫ =
       s + (a + b) * t + c * t ^ 2 := by
     dsimp [s, a, b, c]
     simp only [inner_add_left, inner_add_right, real_inner_smul_left,
       real_inner_smul_right, real_inner_self_eq_norm_sq]
-    rw [real_inner_comm w v]
+    rw [real_inner_comm w v, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
     ring
   have heq : (fun t : ℝ =>
       (s + (a + b) * t + c * t ^ 2) *
@@ -76,7 +80,7 @@ lemma jet_shift_inner (u w v : E) (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) :
         (Real.sqrt (1 + (2 * b) * t + c * t ^ 2))⁻¹) =
       (fun t : ℝ =>
         ⟪‖u + t • v‖⁻¹ • (u + t • v),
-          ‖w + t • v‖⁻¹ • (w + t • v)⟫_ℝ) := by
+          ‖w + t • v‖⁻¹ • (w + t • v)⟫) := by
     funext t
     rw [real_inner_smul_left, real_inner_smul_right,
       hnum, shift_norm_formula u v hu t, shift_norm_formula w v hw t]
@@ -91,13 +95,13 @@ lemma jet_shift_cosine (u w v : E) (hu : ‖u‖ = 1) (hw : ‖w‖ = 1)
       (‖u + t • v‖⁻¹ • (u + t • v))
       (‖w + t • v‖⁻¹ • (w + t • v)))
       (cosine u w) (shiftCosineFirst u w v) (shiftCosineSecond u w v) := by
-  have hr : 0 < (1 + ⟪u, w⟫_ℝ) / 2 := by
+  have hr : 0 < (1 + ⟪u, w⟫) / 2 := by
     have hsq := cosine_sq u w hu hw
     nlinarith [sq_pos_of_pos hc]
   have h := Jet2.const_mul (1 / 2 : ℝ)
     ((Jet2.const 1).add (jet_shift_inner u w v hu hw))
   have h' := h.coefficients
-    (show (1 / 2 : ℝ) * (1 + ⟪u, w⟫_ℝ) = (1 + ⟪u, w⟫_ℝ) / 2 by ring)
+    (show (1 / 2 : ℝ) * (1 + ⟪u, w⟫) = (1 + ⟪u, w⟫) / 2 by ring)
     rfl rfl
   have hs := h'.sqrt hr
   have hne := ne_of_gt hc
@@ -119,9 +123,9 @@ lemma jet_shift_cosine (u w v : E) (hu : ‖u‖ = 1) (hw : ‖w‖ = 1)
 
 lemma sum_inner_basis_sq {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ E) (u : E) :
-    (∑ i, ⟪u, b i⟫_ℝ ^ 2) = ‖u‖ ^ 2 := by
+    (∑ i, ⟪u, b i⟫ ^ 2) = ‖u‖ ^ 2 := by
   calc
-    _ = ∑ i, ⟪u, b i⟫_ℝ * ⟪b i, u⟫_ℝ := by
+    _ = ∑ i, ⟪u, b i⟫ * ⟪b i, u⟫ := by
       apply Finset.sum_congr rfl
       intro i _
       rw [real_inner_comm (b i) u]
@@ -130,9 +134,9 @@ lemma sum_inner_basis_sq {ι : Type*} [Fintype ι]
 
 lemma sum_inner_basis_mul {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ E) (u w : E) :
-    (∑ i, ⟪u, b i⟫_ℝ * ⟪w, b i⟫_ℝ) = ⟪u, w⟫_ℝ := by
+    (∑ i, ⟪u, b i⟫ * ⟪w, b i⟫) = ⟪u, w⟫ := by
   calc
-    _ = ∑ i, ⟪u, b i⟫_ℝ * ⟪b i, w⟫_ℝ := by
+    _ = ∑ i, ⟪u, b i⟫ * ⟪b i, w⟫ := by
       apply Finset.sum_congr rfl
       intro i _
       rw [real_inner_comm (b i) w]
@@ -141,11 +145,11 @@ lemma sum_inner_basis_mul {ι : Type*} [Fintype ι]
 lemma shiftInnerFirst_trace {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ E) (u w : E) (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) :
     (∑ l, shiftInnerFirst u w (b l) ^ 2) =
-      2 * (1 - ⟪u, w⟫_ℝ) ^ 2 * (1 + ⟪u, w⟫_ℝ) := by
+      2 * (1 - ⟪u, w⟫) ^ 2 * (1 + ⟪u, w⟫) := by
   have hp (l : ι) : shiftInnerFirst u w (b l) ^ 2 =
-      (1 - ⟪u, w⟫_ℝ) ^ 2 * ⟪u, b l⟫_ℝ ^ 2 +
-      (2 * (1 - ⟪u, w⟫_ℝ) ^ 2) * (⟪u, b l⟫_ℝ * ⟪w, b l⟫_ℝ) +
-      (1 - ⟪u, w⟫_ℝ) ^ 2 * ⟪w, b l⟫_ℝ ^ 2 := by
+      (1 - ⟪u, w⟫) ^ 2 * ⟪u, b l⟫ ^ 2 +
+      (2 * (1 - ⟪u, w⟫) ^ 2) * (⟪u, b l⟫ * ⟪w, b l⟫) +
+      (1 - ⟪u, w⟫) ^ 2 * ⟪w, b l⟫ ^ 2 := by
     dsimp [shiftInnerFirst]
     ring
   simp_rw [hp, Finset.sum_add_distrib, ← Finset.mul_sum,
@@ -155,12 +159,12 @@ lemma shiftInnerFirst_trace {ι : Type*} [Fintype ι]
 lemma shiftInnerSecond_trace {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ E) (u w : E) (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) :
     (∑ l, shiftInnerSecond u w (b l)) =
-      2 * (1 - ⟪u, w⟫_ℝ) * ((Fintype.card ι : ℝ) - 2 - ⟪u, w⟫_ℝ) := by
+      2 * (1 - ⟪u, w⟫) * ((Fintype.card ι : ℝ) - 2 - ⟪u, w⟫) := by
   have hp (l : ι) : shiftInnerSecond u w (b l) =
-      2 * (1 - ⟪u, w⟫_ℝ) +
-      (3 * ⟪u, w⟫_ℝ - 2) * ⟪u, b l⟫_ℝ ^ 2 +
-      (3 * ⟪u, w⟫_ℝ - 2) * ⟪w, b l⟫_ℝ ^ 2 +
-      (2 * ⟪u, w⟫_ℝ - 4) * (⟪u, b l⟫_ℝ * ⟪w, b l⟫_ℝ) := by
+      2 * (1 - ⟪u, w⟫) +
+      (3 * ⟪u, w⟫ - 2) * ⟪u, b l⟫ ^ 2 +
+      (3 * ⟪u, w⟫ - 2) * ⟪w, b l⟫ ^ 2 +
+      (2 * ⟪u, w⟫ - 4) * (⟪u, b l⟫ * ⟪w, b l⟫) := by
     dsimp [shiftInnerSecond]
     rw [b.norm_eq_one]
     ring
@@ -174,23 +178,23 @@ theorem shiftCosineSecond_trace {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ E) (u w : E) (hu : ‖u‖ = 1) (hw : ‖w‖ = 1)
     (hc : 0 < cosine u w) :
     (∑ l, shiftCosineSecond u w (b l)) =
-      (1 - ⟪u, w⟫_ℝ) * (2 * (Fintype.card ι : ℝ) - 5 - ⟪u, w⟫_ℝ) /
+      (1 - ⟪u, w⟫) * (2 * (Fintype.card ι : ℝ) - 5 - ⟪u, w⟫) /
         (4 * cosine u w) := by
   simp only [shiftCosineSecond, Finset.sum_sub_distrib, ← Finset.sum_div]
   rw [shiftInnerSecond_trace b u w hu hw, shiftInnerFirst_trace b u w hu hw]
   have hsq := cosine_sq u w hu hw
   have hn : cosine u w ≠ 0 := ne_of_gt hc
   calc
-    _ = (1 - ⟪u, w⟫_ℝ) * (2 * (Fintype.card ι : ℝ) - 5 - ⟪u, w⟫_ℝ) /
+    _ = (1 - ⟪u, w⟫) * (2 * (Fintype.card ι : ℝ) - 5 - ⟪u, w⟫) /
           (4 * cosine u w) +
-        (1 - ⟪u, w⟫_ℝ) ^ 2 * (2 * cosine u w ^ 2 - (1 + ⟪u, w⟫_ℝ)) /
+        (1 - ⟪u, w⟫) ^ 2 * (2 * cosine u w ^ 2 - (1 + ⟪u, w⟫)) /
           (8 * cosine u w ^ 3) := by field_simp [hn]; ring
     _ = _ := by rw [hsq]; ring
 
 theorem tetra_shiftCosineSecond_trace (u w : E3)
     (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) (hc : 0 < cosine u w) :
     (∑ l : Fin 3, shiftCosineSecond u w (EuclideanSpace.basisFun (Fin 3) ℝ l)) =
-      (1 - ⟪u, w⟫_ℝ) ^ 2 / (4 * cosine u w) := by
+      (1 - ⟪u, w⟫) ^ 2 / (4 * cosine u w) := by
   simpa only [Fintype.card_fin, Nat.cast_ofNat, show (2 : ℝ) * 3 - 5 = 1 by norm_num,
     pow_two] using shiftCosineSecond_trace (EuclideanSpace.basisFun (Fin 3) ℝ) u w hu hw hc
 
@@ -213,7 +217,7 @@ lemma jet_shift_energy {N : ℕ} (u : Fin N → E) (x : Fin N → ℝ)
       (if i ≠ j then x i * x j * shiftCosineSecond (u i) (u j) v else 0) := by
     by_cases hij : i = j
     · simpa [hij] using Jet2.const (0 : ℝ)
-    · simpa only [hij, if_true, normalizedShift] using
+    · simpa only [ite_eq_left hij, normalizedShift] using
         Jet2.const_mul (x i * x j) (jet_shift_cosine (u i) (u j) v (hu i) (hu j) (hc i j hij))
   have h := Jet2.finite_sum Finset.univ _ _ _ _ (fun i _ =>
     Jet2.finite_sum Finset.univ _ _ _ _ (fun j _ => hp i j))
@@ -237,7 +241,7 @@ theorem tetra_shiftEnergySecond_trace_pos (u : Config) (x : Fin 4 → ℝ)
   have htrace : (∑ l : Fin 3,
       shiftEnergySecond u x (EuclideanSpace.basisFun (Fin 3) ℝ l)) =
       (∑ i, ∑ j, if i ≠ j then x i * x j *
-        ((1 - ⟪u i, u j⟫_ℝ) ^ 2 / (4 * cosine (u i) (u j))) else 0) / 2 := by
+        ((1 - ⟪u i, u j⟫) ^ 2 / (4 * cosine (u i) (u j))) else 0) / 2 := by
     simp only [shiftEnergySecond, ← Finset.sum_div]
     congr 1
     rw [Finset.sum_comm]
@@ -248,16 +252,16 @@ theorem tetra_shiftEnergySecond_trace_pos (u : Config) (x : Fin 4 → ℝ)
     intro j _
     by_cases hij : i = j
     · simp [hij]
-    · simp only [hij, if_true, ← Finset.mul_sum]
+    · simp only [ite_eq_left hij, ← Finset.mul_sum]
       rw [tetra_shiftCosineSecond_trace (u i) (u j) (hu i) (hu j) (hc i j hij)]
   rw [htrace]
   apply div_pos _ (by norm_num)
   have hp (i j : Fin 4) (hij : i ≠ j) : 0 < x i * x j *
-      ((1 - ⟪u i, u j⟫_ℝ) ^ 2 / (4 * cosine (u i) (u j))) := by
+      ((1 - ⟪u i, u j⟫) ^ 2 / (4 * cosine (u i) (u j))) := by
     have hdist := sq_pos_of_pos (norm_pos_iff.mpr (sub_ne_zero.mpr (hd hij)))
     have hsq := norm_sub_sq_real (u i) (u j)
     simp only [hu] at hsq
-    have hgap : 0 < 1 - ⟪u i, u j⟫_ℝ := by nlinarith
+    have hgap : 0 < 1 - ⟪u i, u j⟫ := by nlinarith
     exact mul_pos (mul_pos (hx i) (hx j))
       (div_pos (sq_pos_of_pos hgap) (mul_pos (by norm_num) (hc i j hij)))
   apply Finset.sum_pos' _ ⟨0, Finset.mem_univ 0, ?_⟩

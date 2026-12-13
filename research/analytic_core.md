@@ -1,16 +1,14 @@
 # Analytic core: sharp angular and simplex inequalities
 
-Research draft, 2026-12-12. No external computation is a premise of the proofs in this note. Novelty is provisional. In particular the weighted triangle inequality is classical (see Liu, J. Inequal. Appl. 2016:9, DOI 10.1186/s13660-015-0947-2).
+The enclosing half-angle estimate controls sums of distances to closed
+edges and to codimension-two faces. The fixed-weight extremum gives a
+separate radius-dependent bound.
 
 ## 1. Spectral inequality
 
-**Lean source update:** the unrestricted spectral and vertex–edge statements,
-vertex–edge sharpness in the actual simplex dimension, and closed
-codimension-two versus facet inequality now have uncompiled proof scripts.
-The formalization simplifies the argument below by deleting one enclosing
-index and taking the trace in the actual linear span. See the
+The Lean proof deletes one enclosing index at a boundary maximum and
+takes the trace in the actual linear span. See the
 [higher-dimensional proof map](higher_dimensional_formalization.md).
-The exact weighted maximum in section 2 remains a research argument.
 
 Let N >= 2 and let unit vectors u_i in a real Euclidean space enclose zero. Set C_ii=0 and C_ij=sqrt((1+u_i·u_j)/2) for i≠j. Then
 
@@ -110,8 +108,6 @@ Every codimension-two face F_i intersect F_j lies in the two halfspaces. Summing
     D_(n-2) >= (N-1) D_(n-1) - sum_{i<j} C_ij sqrt(h_i h_j)
              > N/2 D_(n-1),   n>=3.
 
-The strict inequality uses distinct enclosing normals and some h_i>0. No claim that N/2 is sharp. The earlier nonlinear refinement for N=4 and 2.03 bound are additional results in the historical manuscript, not needed for the theorem proved here.
-
-## 5. Status and source credit
-
-These results cover Klee K18(ii),(iii) and extend them to higher dimensions. See Klee (1960), problem K18; N. D. Kazarinoff (1957), DOI 10.1307/mmj/1028988999; Liu (2016) for classical weighted triangle precedents. Historical priority of the N>=4 results remains provisional pending further checks of older sources (Klamkin, Spira, and the Mitrinovic–Pecaric–Volenec compendium). No Lean verification is claimed.
+The strict inequality uses distinct enclosing normals and a positive facet
+distance. See the [quantitative edge-to-facet estimates](edge_facet_refinements.md)
+and [prior work](../docs/ShieldsKazarinoff/PRIOR_WORK.md).

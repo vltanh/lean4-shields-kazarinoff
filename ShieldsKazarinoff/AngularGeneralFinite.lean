@@ -1,15 +1,19 @@
-import ShieldsKazarinoff.Angular
-import ShieldsKazarinoff.FinitePairs
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+module
 
-/-! # Finite-dimensional angular maximization: geometric preliminaries
+public import ShieldsKazarinoff.AngularVariation
+public import ShieldsKazarinoff.FinitePairs
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
-Uncompiled source draft. All enclosing relations are actual barycentric
-relations. The compact maximum, affine-dependence reduction and feasible
-variation coordinates are proved here, without certificate hypotheses.
+/-!
+# Compactness and feasible variations for enclosing directions
+
+Enclosing relations give a compact domain for maximization. An affine
+dependence lets a balancing coefficient reach zero.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Finset
@@ -64,7 +68,7 @@ lemma affineIndependent_iff_zero_relation (u : Fin N → E) :
 lemma affine_balancing_unique (u : Fin N → E) (hi : AffineIndependent ℝ u)
     (a b : Fin N → ℝ) (ha : (∑ i, a i) = 1) (hb : (∑ i, b i) = 1)
     (ha0 : (∑ i, a i • u i) = 0) (hb0 : (∑ i, b i • u i) = 0) : a = b := by
-  have hsum : (∑ i, a i - b i) = 0 := by
+  have hsum : (∑ i, (a i - b i)) = 0 := by
     rw [Finset.sum_sub_distrib, ha, hb, sub_self]
   have hrel : (∑ i, (a i - b i) • u i) = 0 := by
     simp only [sub_smul, Finset.sum_sub_distrib, ha0, hb0, sub_self]
@@ -77,7 +81,7 @@ lemma enclosing_omission_of_affine_dependent (u : Fin N → E)
   classical
   obtain ⟨a, ha, has, hau⟩ := he
   rw [affineIndependent_iff_zero_relation] at hi
-  push_neg at hi
+  push Not at hi
   obtain ⟨d, hds, hdu, k, hdk⟩ := hi
   obtain ⟨i₀, _, hi₀⟩ := exists_pos_of_sum_zero_of_exists_nonzero d hds
     ⟨k, Finset.mem_univ k, hdk⟩
@@ -139,7 +143,7 @@ lemma span_variation_coordinates (u : Fin N → E) (a : Fin N → ℝ)
     (has : (∑ i, a i) = 1) (hau : (∑ i, a i • u i) = 0)
     (v : Submodule.span ℝ (Set.range u)) :
     ∃ α : Fin N → ℝ, (∑ i, α i) = 0 ∧ (∑ i, α i • u i) = (v : E) := by
-  obtain ⟨b, hb⟩ := Submodule.mem_span_range_iff_exists_fun.mp v.property
+  obtain ⟨b, hb⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).mp v.property
   refine ⟨fun i => b i - (∑ j, b j) * a i, ?_, ?_⟩
   · rw [Finset.sum_sub_distrib, ← Finset.mul_sum, has, mul_one, sub_self]
   · simp only [sub_smul, mul_smul, Finset.sum_sub_distrib, ← Finset.smul_sum,

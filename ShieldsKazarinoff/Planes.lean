@@ -1,17 +1,18 @@
-import ShieldsKazarinoff.PlanesSelection
-import ShieldsKazarinoff.PlanesSphere
-import ShieldsKazarinoff.PlanesRadial
-import ShieldsKazarinoff.PlanesTwoSupport
+module
+
+public import ShieldsKazarinoff.PlanesSelection
+public import ShieldsKazarinoff.PlanesSphere
+public import ShieldsKazarinoff.PlanesRadial
+public import ShieldsKazarinoff.PlanesTwoSupport
 
 /-!
-# Unrestricted strict supporting-plane theorem
+# Strict supporting-plane inequality
 
-Uncompiled draft.  This module assembles the complete dependency chain:
-minimum-ball support classification, explicit coordinate constructions for
-two and three supporting vertices, and the four-support circumcenter proof.
-Every proof has a script and there are no admitted goals.  No compiler or
-kernel check has been run, so elaboration and API corrections may be needed.
+The minimum enclosing ball gives separate constructions for antipodal,
+triangular, and tetrahedral supports.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -102,7 +103,9 @@ theorem three_support_coordinate_data (V : Config) (hV : Nondegenerate V)
   have hU : Nondegenerate U := AffineIndependent.comp_embedding e.toEmbedding hV
   have hw : ∀ j, 0 ≤ w j := fun j => s.weight_nonneg (e j)
   have hws : (∑ j, w j) = 1 := (Equiv.sum_comp e s.weight).trans s.weight_sum
-  have hwlast : w (Fin.last 3) = 0 := by simp [w, he, haweight]
+  have hwlast : w (Fin.last 3) = 0 := by
+    change s.weight (e (Fin.last 3)) = 0
+    rw [he, haweight]
   have hwcomb : (∑ j, w j • U j) = s.center := by
     change (∑ j, s.weight (e j) • V (e j)) = s.center
     exact (Equiv.sum_comp e (fun j => s.weight j • V j)).trans s.combination
@@ -168,8 +171,7 @@ theorem three_support_plane_strict (V : Config) (hV : Nondegenerate V)
     (three_support_apex_margin g r β hβ hβsum hbalance hinside) hPe
   simpa only [planeFaceSum_comp_perm, vertexSum_comp_perm] using h
 
-/-- The unrestricted strict supporting-plane theorem, with a complete
-uncompiled proof script. -/
+/-- The strict supporting-plane inequality on a nondegenerate tetrahedron. -/
 theorem supporting_plane_strict (V : Config) (hV : Nondegenerate V) (P : E3)
     (hP : P ∈ carrier V) : kappa * planeFaceSum V P < vertexSum V P := by
   obtain ⟨s⟩ := exists_ballSupport V

@@ -1,13 +1,17 @@
-import ShieldsKazarinoff.PlanesAlgebra
-import ShieldsKazarinoff.PlanesCircle
-import ShieldsKazarinoff.PlanesRepair
+module
+
+public import ShieldsKazarinoff.PlanesAlgebra
+public import ShieldsKazarinoff.PlanesCircle
+public import ShieldsKazarinoff.PlanesRepair
 
 /-!
-# Apex margins from the two- and three-support geometry
+# Apex margins for minimum-ball supports
 
-Uncompiled draft.  All estimates here have explicit proof scripts.  The
-coordinate constructions are supplied by `PlanesTwoSupport.lean` and `Planes.lean`.
+The two-support margin comes from scalar coordinate bounds. The
+three-support margin uses the angular estimate for a unit triple.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -23,12 +27,12 @@ theorem three_support_apex_margin {V : Config} {m : PlaneModel V}
     (hbalance : ∑ i, β i • g.data.baseUnit i = 0)
     (hinside : ‖V (Fin.last 3) - r.center‖ ≤ r.radius) :
     kappa * m.slack (Fin.last 3) (V (Fin.last 3)) ≤
-      ∑ i, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫_ℝ := by
+      ∑ i : Fin 3, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫ := by
   let S := ∑ i, g.data.baseUnit i
   let X := V (Fin.last 3) - r.center
   have hS : ‖S‖ ≤ 1 := unit_triple_sum_norm_le_one
     g.data.baseUnit g.data.baseUnit_norm β hβ hβsum hbalance
-  have horth : ⟪S, g.data.axis⟫_ℝ = 0 := by
+  have horth : ⟪S, g.data.axis⟫ = 0 := by
     simp [S, sum_inner, g.data.baseUnit_orthogonal]
   have hn : ‖S + kappa • g.data.axis‖ ≤ 3 := by
     have hsquare := norm_add_sq_real S (kappa • g.data.axis)
@@ -41,7 +45,7 @@ theorem three_support_apex_margin {V : Config} {m : PlaneModel V}
   have hinner := neg_le_of_abs_le (abs_real_inner_le_norm X (S + kappa • g.data.axis))
   rw [inner_add_right, real_inner_smul_right] at hinner
   rw [RadialGeometry.apex_height_formula g r, r.apex_radial_sum]
-  change kappa * (-⟪X, g.data.axis⟫_ℝ) ≤ 3 * r.radius + ⟪X, S⟫_ℝ
+  change kappa * (-⟪X, g.data.axis⟫) ≤ 3 * r.radius + ⟪X, S⟫
   linarith
 
 /-- Exact coordinate identities for a two-point support.  The scale allows the
@@ -67,15 +71,15 @@ structure TwoSupportCoordinates {V : Config} {m : PlaneModel V}
   radius_eq : r.radius = scale * Real.sqrt (1 + t ^ 2)
   altitude_eq : m.slack (Fin.last 3) (V (Fin.last 3)) = scale * q * y
   numerator_eq :
-    r.radius * (∑ i, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫_ℝ) =
+    r.radius * (∑ i : Fin 3, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫) =
       scale ^ 2 * (3 - p * t - c * d - (p + 3 * t) * q * x)
 
 theorem two_support_apex_margin {V : Config} {m : PlaneModel V}
     (g : RepairGeometry V m) (r : RadialGeometry V g.data)
     (c : TwoSupportCoordinates g r) :
     kappa * m.slack (Fin.last 3) (V (Fin.last 3)) ≤
-      ∑ i, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫_ℝ := by
-  apply (mul_le_mul_iff_right₀ r.radius_pos).mp
+      ∑ i : Fin 3, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫ := by
+  apply (mul_le_mul_iff_left₀ r.radius_pos).mp
   calc
     (kappa * m.slack (Fin.last 3) (V (Fin.last 3))) * r.radius =
         c.scale ^ 2 * (kappa * Real.sqrt (1 + c.t ^ 2) * c.q * c.y) := by
@@ -86,7 +90,7 @@ theorem two_support_apex_margin {V : Config} {m : PlaneModel V}
       mul_le_mul_of_nonneg_left
         (two_support_selection c.p_pos c.q_nonneg c.t_nonneg
           c.base_circle c.apex_circle c.unit_angle) (sq_nonneg c.scale)
-    _ = (∑ i, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫_ℝ) * r.radius := by
+    _ = (∑ i : Fin 3, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫) * r.radius := by
       rw [← c.numerator_eq]
       ring
 

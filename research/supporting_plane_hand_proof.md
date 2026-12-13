@@ -1,8 +1,10 @@
 # A constructive analytic proof of the supporting-plane inequality
 
-Research proof draft, 2026-12-12. The deficit norm theorem proved in unrestricted_hand_proof.md supplies the only geometric inequality used in the dual-vector construction. All cases of the minimum enclosing ball, including the classical circumcenter case, are proved below by explicit analytic arguments.
-
-Put K=2sqrt(2). Let H_i be the altitude from V_i to the supporting plane of its opposite facet. For P in the tetrahedron, let h_i(P) be the distance to that supporting plane; it is affine on the tetrahedron and equals lambda_i(P) H_i.
+The [deficit norm bound](unrestricted_hand_proof.md) supplies the estimate for
+the dual-vector construction. Let $K=2\sqrt{2}$. If $H_i$ is the altitude
+from $V_i$ to its opposite supporting plane, the distance from a point $P$
+in the tetrahedron to that plane is $h_i(P)=\lambda_i(P) H_i$, with
+$\lambda_i(P)$ the corresponding barycentric coordinate.
 
 ## 1. The proved norm lemma
 

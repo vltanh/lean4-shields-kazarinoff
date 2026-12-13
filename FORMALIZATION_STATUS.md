@@ -1,33 +1,12 @@
-# Lean formalization draft
-
-**Status: uncompiled source draft.** No Lean compiler, Lake build, theorem
-elaboration, tests, or CI have been run. The intended proofs use ordinary
-Lean proof terms and tactics; no external interval certificate, numerical
-oracle, or native evaluator is part of the argument. Source review does not
-establish that Lean accepts these scripts.
-
-## Source inventory
-
-The delivered draft contains **92 Lean files and 19,062 source lines**.
-The delivered draft contains explicit proof scripts for all three original
-tetrahedral inequalities, their boundary cases, and the additional results
-listed below. Every formerly isolated proof obligation in those statements
-has an explicit proof script.
-A lexical source audit, excluding comments and string literals, found no
-`sorry`, `admit`, declared `axiom`, `opaque`, `unsafe`, `native_decide`, or
-direct `sorryAx` use. All local imports exist and the local import graph is
-acyclic. A declaration-name and delimiter scan found no structural conflict.
-
-These are source-inspection results. No Lean parser, elaborator, tactic, or
-kernel was executed, so this inventory does not certify successful checking.
+# Formalization scope and proof map
 
 ## Scope and entry point
 
 Import `ShieldsKazarinoff`. The combined tetrahedral declarations are in
 [`ShieldsKazarinoff/Shields.lean`](ShieldsKazarinoff/Shields.lean), and the
 higher-dimensional declarations are in
-[`ShieldsKazarinoff/ShieldsGeneral.lean`](ShieldsKazarinoff/ShieldsGeneral.lean); the sharp
-vertex–face declarations remain in
+[`ShieldsKazarinoff/ShieldsGeneral.lean`](ShieldsKazarinoff/ShieldsGeneral.lean). The sharp
+vertex-to-face declarations are in
 [`ShieldsKazarinoff/Main.lean`](ShieldsKazarinoff/Main.lean).
 
 With `D0` the sum of four vertex distances, `D1` the sum of six closed-edge
@@ -41,7 +20,7 @@ theorem all_three_closed_inequalities (V : Config) (hV : Nondegenerate V)
       D1 V P < D0 V P ∧ 2 * D2 V P < D1 V P
 ```
 
-The sharp vertex–face statement is the unrestricted **strict** inequality:
+The sharp vertex-to-face statement is the unrestricted **strict** inequality:
 
 ```lean
 theorem kazarinoff_closed_faces (V : Config) (hV : Nondegenerate V)
@@ -58,7 +37,7 @@ points and uses actual closed triangular faces.
 
 Additional public results:
 
-| Declaration | Intended conclusion |
+| Declaration | Conclusion |
 |---|---|
 | `supporting_plane_strict` | Strict supporting-plane inequality on the whole closed tetrahedron |
 | `closed_bound_iff` | A real coefficient works universally exactly when it is at most `2 * Real.sqrt 2` |
@@ -82,9 +61,9 @@ Additional public results:
 | `Centroid.centroid_edges_variance` | Exact radius-variance strengthening of the centroid edge bound |
 | `Centroid.centroid_facetDistanceSum_le` | The facet bound at a centroid, for arbitrary indexed families |
 | `Centroid.barycentric_facetDistanceSum_le` | A quantitative facet certificate from actual barycentric coordinates |
-| `Angular.general_energy_le`, `Angular.general_energy_lt` | Enclosing angular inequality for every `N ≥ 2`; strict for `N ≥ 4`, distinct directions, and nonnegative nonzero weights |
+| `Angular.general_energy_le`, `Angular.general_energy_lt` | Enclosing angular inequality for every `N ≥ 2`, strict for `N ≥ 4`, distinct directions, and nonnegative nonzero weights |
 | `Angular.general_energy_le_real`, `Angular.general_energy_lt_real` | The corresponding quadratic-form bounds for arbitrary real weights |
-| `shields_vertex_edge_general`, `shields_weighted_vertex_edge_general` | Strict unweighted and weak signed-weight vertex–edge bounds for arbitrary enclosing `N ≥ 4` indexed points |
+| `shields_vertex_edge_general`, `shields_weighted_vertex_edge_general` | Strict unweighted and weak signed-weight vertex-to-edge bounds for arbitrary enclosing `N ≥ 4` indexed points |
 | `shields_simplex_vertex_edge`, `shields_vertex_edge_sharpness_general`, `vertex_edge_bound_general_iff` | Optimal coefficient `(n-1)/2` for `n`-simplices, with explicit sharpness in `ℝ^n` at strictly interior points |
 | `shields_codimension_two_strict`, `shields_codimension_two_euclidean` | Strict coefficient `(n+1)/2` between closed codimension-two faces and closed facets, for every `n ≥ 3` |
 | `shields_codimension_two_boundary_strict`, `shields_codimension_two_stratified` | Stronger bound from the number of positive barycentric coordinates, combined with the universal coefficient |
@@ -93,15 +72,13 @@ Additional public results:
 | `Median.geometricMedian_equality_iff_coincident_or_regular` | Full classification including the all-coincident zero-radius case |
 | `Median.geometricMedian_equality_all_levels` | Equality at one admissible face size forces equality at every admissible size |
 | `Median.geometricMedian_equality_affineIndependent`, `Median.geometricMedian_equality_affineDimension` | Equality with positive total radius forces affine independence and affine dimension `N-1` |
-| `Median.geometricMedian_equality_dimension_bound`, `Median.geometricMedian_faceDistanceSum_lt_of_dimension` | Equality requires ambient dimension at least `N-1`; below that dimension every positive-radius case is strict |
-
-These are draft declarations, not claims of kernel verification.
+| `Median.geometricMedian_equality_dimension_bound`, `Median.geometricMedian_faceDistanceSum_lt_of_dimension` | Equality requires ambient dimension at least `N-1`, below that dimension every positive-radius case is strict |
 
 ## Proof organization
 
-| Modules | Work performed |
+| Modules | Mathematical content |
 |---|---|
-| `Common`, `CommonGeometry` | Actual hulls and distances; barycentric coordinates; continuity through degenerate configurations; compact normalization; scaling |
+| `Common`, `CommonGeometry` | Actual hulls and distances, barycentric coordinates, continuity through degenerate configurations, compact normalization, scaling |
 | `DeficitData`, `DeficitGram`, `DeficitLift` | Geometric deficit data, exact Gram identities, and norm lifting with the equality conditions |
 | `DeficitScalar`, `DeficitCritical`, `DeficitPolynomial`, `DeficitPair` | Rational bounds, polynomial sign arguments, critical-point estimates, and the pair-vertex comparison |
 | `DeficitOptimization`, `DeficitSymmetry` | Compact box maxima, elementary first and second variations, and coefficient permutation identities |
@@ -120,8 +97,8 @@ These are draft declarations, not claims of kernel verification.
 | `AngularBasic`, `AngularBoundary` | Enclosing unit vectors, column bounds, weighted triangle identity, and the boundary block estimate |
 | `AngularJet`, `AngularFeasible`, `AngularVariation`, `Angular` | Ordinary derivative rules, explicit feasible perturbations, summed second derivative, compact maximum, and the spectral bound |
 | `AngularStrict` | Strictness when some weights vanish, by a three-variable square completion |
-| `ShieldsVertexEdge`, `ShieldsVertexSharpness` | Both arbitrary-weight and strict unweighted vertex–edge inequalities; explicit interior sharpness |
-| `ShieldsFacetIndexing`, `HalfspaceBounds`, `ShieldsFacetGeometry`, `ShieldsFacetBounds` | Complementary faces; actual closest-point normals; zero-height normals; ray-exit enclosure; two-halfspace bounds; the edge–face theorem |
+| `ShieldsVertexEdge`, `ShieldsVertexSharpness` | Both arbitrary-weight and strict unweighted vertex-to-edge inequalities, explicit interior sharpness |
+| `ShieldsFacetIndexing`, `HalfspaceBounds`, `ShieldsFacetGeometry`, `ShieldsFacetBounds` | Complementary faces, actual closest-point normals, zero-height normals, ray-exit enclosure, two-halfspace bounds, the edge-to-face theorem |
 | `ShieldsFacetHeight`, `ShieldsFacetRefinement` | Two elementary square-root chord bounds, normalized height spread, an obtuse-normal estimate, and the uniform `2.03` improvement |
 | `MedianBalance`, `MedianFaces`, `MedianSampling`, `MedianHierarchy` | Genuine minimizers and unit-ball subgradients, reciprocal-radius face witnesses, exact finite sampling identities, and the hierarchy |
 | `MedianRegular`, `MedianSharpness` | Exact closed-face distances for a regular Gram configuration, explicit standard simplex, and a regular tetrahedron in three dimensions |
@@ -135,35 +112,31 @@ These are draft declarations, not claims of kernel verification.
 | `MedianEqualityDimension` | Affine independence, exact affine dimension, ambient dimension obstruction, and strictness below dimension `N-1` |
 | `ShieldsGeneral` | Combined higher-dimensional statements and simplex median equality wrapper |
 
-The geometric structures store incidences, lengths, barycentric data, or
-first-variation equations. The deficit inequality, good apex margin, full
-projection support, and final closed-face inequality are proved downstream;
-they are not inserted as fields of the original geometric input.
+The geometric structures store incidences, lengths, barycentric data, and
+first-variation equations. These enter the proofs of the deficit bound, apex
+margin, full projection support, and closed-face inequality.
 
-## Useful simplifications in this draft
+## Proof details
 
 The two-upper deficit case uses geometric-mean normalization directly.
 The weighted first variation gives
 `t^2 - 2*t + sqrt(2)/2 > 0`; the box parameter gives
 `t + 1/t < 71/28`. Rational comparisons force `3/2 < t < 21/10`.
-This replaces a longer ordering argument for the three relation coefficients.
 
 The closed-face envelope derivative is proved by transporting the minimizing
 coefficients at a perturbed configuration back to the original face. If the
 vertex perturbation has norm `δ` and the original foot has norm `h`, the
 transported point `Y` satisfies `‖Y-X‖² ≤ 4hδ + 4δ²`. Affine coordinates then
 give continuity of the coefficients. Two direct minimizer comparisons bound
-the squared-distance remainder by a factor tending to zero times `δ`;
-the ordinary square-root derivative finishes the argument. Vanishing
+the squared-distance remainder by a factor tending to zero times `δ`.
+The ordinary square-root derivative gives the derivative of the distance. Vanishing
 barycentric coefficients and degenerate perturbed configurations are allowed.
 
-The `2.03` edge–face improvement uses only the basic angular spectral bound.
+The `2.03` edge-to-face improvement uses only the basic angular spectral bound.
 After normalization, weighted Cauchy–Schwarz controls the sum of square roots
 of the face heights. Two square-root chord estimates force the least height
 below `1/75`; a three-normal core and an explicit obtuse-normal dual vector
-finish the contradiction. This avoids both the exact weighted angular
-maximum and a finite enumeration of the height polytope. Every endpoint
-comparison is an exact rational square comparison printed in the source.
+finish the contradiction. Each endpoint comparison is a rational square comparison.
 
 The all-cardinality angular proof deletes just one index at a boundary
 maximum, so its induction uses a single column estimate and one scalar
@@ -173,37 +146,20 @@ centroids as well as constant subset-sum norms, which is necessary at the
 endpoint face size `m=N-1`. See the
 [higher-dimensional proof map](research/higher_dimensional_formalization.md).
 
-## Pinned source versions
+## Toolchain
 
-- Lean: `leanprover/lean4:v4.37.0-rc2`.
-- Mathlib: [`52aa05ef6593d24ba15f7b297b0d20ca83bafcc4`](https://github.com/leanprover-community/mathlib4/tree/52aa05ef6593d24ba15f7b297b0d20ca83bafcc4).
-- Project files: [`lakefile.toml`](lakefile.toml), [`lean-toolchain`](lean-toolchain).
+- Lean and Mathlib use the `v4.37.0-rc2` release.
+- The [Lake manifest](lake-manifest.json) pins the exact dependency commits.
 
-The toolchain matches the pinned Mathlib source. That source was consulted
-for API names and statements; the Lean programs were not executed.
+## Research claims outside the Lean development
 
-## Limits of the present delivery
+The [fixed-weight angular maximum](proofs/shields-angular.md), the [sharp
+boundary hierarchy](proofs/edge-facet.md), and the [higher-dimensional
+vertex-to-closed-facet bound for edge points](research/edge_vertex_facet.md)
+are mathematical research notes. The sharp universal codimension-two
+coefficient is open in the research program. The explicit regular median
+model uses `ℝ^N` and has affine dimension `N-1`. The vertex-to-edge
+sharpness construction for an `n`-simplex uses `ℝ^n`.
 
-This draft covers all three original tetrahedral inequalities, the two
-sharpness results just listed, supporting-plane transfer, and the stated
-median/centroid generalizations. In particular, the geometric-median
-hypothesis is the actual global minimizing property; its balancing
-certificate is derived in the source, including when the median coincides
-with a vertex. The closed-facet normal enclosure is likewise derived from
-the actual nearest points and affine coordinates.
-
-The unrestricted all-dimensional angular and vertex–edge inequalities,
-the closed codimension-two versus facet inequality, the boundary lower
-hierarchy, and the converse median equality classification now have source
-proofs. The vertex–edge sharpness family lives in the actual dimension `n`.
-
-The exact weighted angular maximum, boundary sharpness constructions, and
-higher-dimensional edge-observation vertex–facet theorem remain research
-notes. The optimal unrestricted codimension-two coefficient is not settled
-by this draft. The explicit general median attainment model remains in
-`ℝ^N`; a separate isometric realization in `ℝ^(N-1)` is not supplied.
-
-Compilation may reveal syntax, elaboration, API, or tactic failures, and
-independent mathematical review may identify substantive errors. A future
-kernel-checking pass is a separate task. The present delivery must not be
-described as a verified proof or a completed Palomar submission.
+See [prior work](docs/ShieldsKazarinoff/PRIOR_WORK.md) for attribution and
+comparisons with the literature.

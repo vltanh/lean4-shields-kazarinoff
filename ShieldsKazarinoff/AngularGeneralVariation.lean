@@ -1,11 +1,14 @@
-import ShieldsKazarinoff.AngularGeneralBoundary
+module
 
-/-! # The angular maximum principle in every finite dimension
+public import ShieldsKazarinoff.AngularGeneralBoundary
 
-Uncompiled source draft. The Hessian trace is taken in the actual linear
-span of the directions. This treats ambient spaces of every dimension,
-without assuming that the ambient dimension equals the simplex dimension.
+/-!
+# The angular maximum principle in every finite dimension
+
+The Hessian trace is taken in the linear span of the directions.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Finset
@@ -31,10 +34,10 @@ lemma general_interior_cosine_pos (hN : 4 ≤ N) (u : Fin N → E)
     exact norm_eq_zero.mp (by linarith)
   let b : Fin N → ℝ := fun k =>
     (if k = i then (1 / 2 : ℝ) else 0) + (if k = j then (1 / 2 : ℝ) else 0)
-  have hbs : (∑ k, b k) = 1 := by simp [b, Finset.sum_add_distrib]
+  have hbs : (∑ k, b k) = 1 := by norm_num [b, Finset.sum_add_distrib]
   have hbu : (∑ k, b k • u k) = 0 := by
     simp only [b, add_smul, Finset.sum_add_distrib, ite_smul, zero_smul]
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rw [← smul_add, hsum, smul_zero]
   have hab := affine_balancing_unique u hi a b has hbs hau hbu
   obtain ⟨k, hki, hkj⟩ := Fin.exists_ne_and_ne_of_two_lt i j (by omega)
@@ -50,8 +53,8 @@ theorem general_shiftEnergySecond_trace_pos {ι : Type*} [Fintype ι]
     0 < ∑ l, shiftEnergySecond u x (b l) := by
   classical
   let T : Fin N → Fin N → ℝ := fun i j =>
-    (1 - ⟪u i, u j⟫_ℝ) *
-      (2 * (Fintype.card ι : ℝ) - 5 - ⟪u i, u j⟫_ℝ) /
+    (1 - ⟪u i, u j⟫) *
+      (2 * (Fintype.card ι : ℝ) - 5 - ⟪u i, u j⟫) /
         (4 * cosine (u i) (u j))
   have htrace : (∑ l, shiftEnergySecond u x (b l)) =
       (∑ i, ∑ j, if i ≠ j then x i * x j * T i j else 0) / 2 := by
@@ -65,7 +68,7 @@ theorem general_shiftEnergySecond_trace_pos {ι : Type*} [Fintype ι]
     intro j _
     by_cases hij : i = j
     · simp [hij]
-    · simp only [hij, if_true, ← Finset.mul_sum]
+    · simp only [ite_eq_left hij, ← Finset.mul_sum]
       rw [shiftCosineSecond_trace b (u i) (u j) (hu i) (hu j) (hc i j hij)]
   have hp (i j : Fin N) (hij : i ≠ j) : 0 < x i * x j * T i j := by
     have hs := unit_inner_lt_one (u i) (u j) (hu i) (hu j) (hd hij)
@@ -93,7 +96,7 @@ theorem general_shiftEnergySecond_trace_pos {ι : Type*} [Fintype ι]
       split_ifs with hij
       · exact (hp i₀ j hij).le
       · exact le_rfl
-    · simpa only [if_pos h01] using hp i₀ i₁ h01
+    · simpa only [ite_eq_left h01] using hp i₀ i₁ h01
 
 theorem general_no_interior_energy_maximum [FiniteDimensional ℝ E]
     (hN : 4 ≤ N) (u : Fin N → E) (hu : ∀ i, ‖u i‖ = 1)
@@ -137,7 +140,7 @@ theorem general_maximum_has_enclosing_omission [FiniteDimensional ℝ E]
   · obtain ⟨a, ha, has, hau⟩ := hu.2
     by_cases hpos : ∀ i, 0 < a i
     · exact (general_no_interior_energy_maximum hN u hu.1 hi a hpos has hau x hx hmax).elim
-    · push_neg at hpos
+    · push Not at hpos
       obtain ⟨i, hi⟩ := hpos
       exact ⟨a, i, ha, has, hau, le_antisymm hi (ha i)⟩
   · exact enclosing_omission_of_affine_dependent u hu.2 hi

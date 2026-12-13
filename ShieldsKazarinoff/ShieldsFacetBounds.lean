@@ -1,13 +1,17 @@
-import ShieldsKazarinoff.ShieldsFacetGeometry
-import ShieldsKazarinoff.AngularStrict
+module
+
+public import ShieldsKazarinoff.ShieldsFacetGeometry
+public import ShieldsKazarinoff.AngularStrict
 
 /-!
-# Shields' closed-edge / closed-face inequality
+# The tetrahedral edge-to-facet inequality
 
-The pair inequalities are applied to the actual complementary closed edge.
-The proved angular inequality then gives `2 D₂ < D₁` for every point of a
-nondegenerate closed tetrahedron, including its boundary. Uncompiled draft.
+Each pair of closed facets contributes their common edge. The halfspace
+and angular estimates give `2 D₂ < D₁` throughout a nondegenerate closed
+tetrahedron.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -41,7 +45,7 @@ lemma ridge_subset_face (V : Config) (i j : Fin 4) : ridge V i j ⊆ closedFace 
 
 lemma ridge_inner_lower (V : Config) (hV : Nondegenerate V)
     (hP : (0 : E3) ∈ carrier V) (i j : Fin 4) {Y : E3} (hY : Y ∈ ridge V i j) :
-    height V i ≤ ⟪normal V hV i, Y⟫_ℝ ∧ height V j ≤ ⟪normal V hV j, Y⟫_ℝ := by
+    height V i ≤ ⟪normal V hV i, Y⟫ ∧ height V j ≤ ⟪normal V hV j, Y⟫ := by
   refine ⟨normal_face_lower V hV hP i (ridge_subset_face V i j hY), ?_⟩
   rw [ridge_symm] at hY
   exact normal_face_lower V hV hP j (ridge_subset_face V j i hY)
@@ -63,7 +67,7 @@ lemma cosine_pos (V : Config) (hV : Nondegenerate V)
     _ _ (height_nonneg V i) (height_nonneg V j) hiY hjY hc
   have hneg := zero_height_inner_opposite V hV hP i hi
   have hzero := zero_height_inner_vertex V hV hP j i hj hij
-  have hinner := congrArg (fun z : E3 => ⟪z, V i⟫_ℝ) hsum
+  have hinner := congrArg (fun z : E3 => ⟪z, V i⟫) hsum
   rw [inner_add_left, inner_zero_left, hzero] at hinner
   linarith
 
@@ -100,9 +104,10 @@ lemma ridgeDistance_lower (V : Config) (hV : Nondegenerate V)
   obtain ⟨hi, hj⟩ := ridge_inner_lower V hV hP i j hY
   have hh := Halfspace.thresholds_le_norm _ _ Y (normal_unit V hV i) (normal_unit V hV j)
     _ _ hi hj
-  simpa only [← hmin, ridgeDistance] using hh
+  simpa only [← hmin, ridgeDistance, ridge] using hh
 
 lemma ridge_sum_eq_edge_sum (V : Config) : pairSum (ridgeDistance V) = edgeDistanceSum V 0 := by
+  change pairSum (fun i j => faceDistance V 0 ({i, j} : Finset (Fin 4))ᶜ) = _
   have h := pairSum_complementary_faces V (0 : E3) (by norm_num : 2 ≤ Fintype.card (Fin 4))
   norm_num only [Fintype.card_fin] at h
   rw [edgeDistanceSum_eq_faceDistanceSum]
@@ -136,7 +141,7 @@ lemma nondegenerate_translate (V : Config) (hV : Nondegenerate V) (P : E3) :
   apply (nondegenerate_iff _).mpr
   intro w hs hv
   have hv' : (∑ i, w i • V i) = 0 := by
-    simp only [translate, smul_sub, Finset.sum_sub_distrib,
+    simp only [FiniteGeometry.translate, smul_sub, Finset.sum_sub_distrib,
       ← Finset.sum_smul, hs, zero_smul, sub_zero] at hv
     exact hv
   exact (nondegenerate_iff V).mp hV w hs hv'

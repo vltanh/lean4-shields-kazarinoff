@@ -1,13 +1,15 @@
-import ShieldsKazarinoff.Common
+module
+
+public import ShieldsKazarinoff.Common
 
 /-!
-# Scalar inequalities in the supporting-plane construction
+# Scalar inequalities for supporting planes
 
-Uncompiled draft.  These are the two nontrivial scalar estimates in Part VI of
-`research/unrestricted_hand_proof.md`.  The two-support calculation is expressed
-using a unit pair `(x,y)` instead of trigonometric coordinates.  Thus it includes
-both choices of the vertical sign and does not need any inverse trigonometry.
+The two-support comparison uses a unit pair `(x, y)` to express
+the relative angle of two vertices.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped RealInnerProductSpace
@@ -107,7 +109,7 @@ theorem two_support_root_bound {c p t : ℝ} (hp : 0 < p) (ht : 0 ≤ t)
       have hc' : c ^ 2 = 1 - p ^ 2 - 2 * p * t := by linarith
       rw [mul_pow, hρ2, hM2, hc', hB2]
       dsimp [A]
-      ring
+      linear_combination t ^ 2 * hB2
     have hstrict : 0 < (A + B * t) ^ 2 - (ρ * M) ^ 2 := by
       rw [hid]
       positivity
@@ -139,7 +141,7 @@ theorem two_support_selection {c p t d q x y : ℝ}
   have hfirst : (p + 3 * t) * x + (kappa * ρ) * y ≤ B := by
     have hn : (p + 3 * t) ^ 2 + (kappa * ρ) ^ 2 ≤ B ^ 2 := by
       rw [mul_pow, kappa_sq, hρ2, hB2]
-    simpa using two_dot_le_of_sq hB (show (0 : ℝ) ≤ 1 by norm_num) hn hxy.le
+    simpa using two_dot_le_of_sq hB (show (0 : ℝ) ≤ 1 by norm_num) hn (by simpa using hxy.le)
   have hsecond : c * d + B * (q + t) ≤ M * ρ := by
     apply two_dot_le_of_sq hM hρ hM2.symm.le
     nlinarith
@@ -152,7 +154,7 @@ theorem two_support_selection {c p t d q x y : ℝ}
 /-- Three-support apex estimate in raw vector form. -/
 theorem three_support_apex {d S : E3} {z : ℝ}
     (hS : ‖S‖ ≤ 1) (hdz : ‖d‖ ^ 2 + z ^ 2 ≤ 1) :
-    ⟪d, S⟫_ℝ + kappa * z ≤ 3 := by
+    ⟪d, S⟫ + kappa * z ≤ 3 := by
   have hinner := real_inner_le_norm d S
   have hS0 := norm_nonneg S
   have hdn := norm_nonneg d
@@ -160,7 +162,7 @@ theorem three_support_apex {d S : E3} {z : ℝ}
     nlinarith [kappa_sq]
   have h := two_dot_le_of_sq (a := ‖S‖) (b := kappa)
     (c := ‖d‖) (d := z) (R := 3) (S := 1)
-    (by norm_num) (by norm_num) hcircle hdz
+    (by norm_num) (by norm_num) hcircle (by simpa using hdz)
   nlinarith
 
 end ShieldsKazarinoff

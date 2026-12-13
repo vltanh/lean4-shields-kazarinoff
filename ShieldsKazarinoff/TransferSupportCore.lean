@@ -1,12 +1,14 @@
-import ShieldsKazarinoff.TransferStationary
+module
+
+public import ShieldsKazarinoff.TransferStationary
 
 /-!
-# Explicit support and stress algebra
+# Projection supports and stresses
 
-Source-only draft.  These lemmas separate the finite algebra from the
-derivation of first variation.  No stationary support conclusion is stored
-as part of the projection data.
+The finite support algebra applies to the first-variation equations.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -26,14 +28,14 @@ lemma normal_zero_of_height_zero {V : Config} {i : Fin 4} (p : FaceProjection V 
     (h : p.height = 0) : p.normal = 0 := by simp [normal, h]
 
 lemma normal_inner_eq {V : Config} {i : Fin 4} (p : FaceProjection V i)
-    {j : Fin 4} (hj : 0 < p.coeff j) : ⟪p.normal, V j⟫_ℝ = p.height := by
+    {j : Fin 4} (hj : 0 < p.coeff j) : ⟪p.normal, V j⟫ = p.height := by
   by_cases hh : p.height = 0
   · rw [p.normal_zero_of_height_zero hh, inner_zero_left, hh]
   · exact p.normal_inner_eq_of_pos
       (lt_of_le_of_ne p.height_nonneg (Ne.symm hh)) hj
 
 lemma normal_inner_ge {V : Config} {i : Fin 4} (p : FaceProjection V i)
-    {j : Fin 4} (hji : j ≠ i) : p.height ≤ ⟪p.normal, V j⟫_ℝ := by
+    {j : Fin 4} (hji : j ≠ i) : p.height ≤ ⟪p.normal, V j⟫ := by
   by_cases hh : p.height = 0
   · rw [p.normal_zero_of_height_zero hh, inner_zero_left, hh]
   · exact p.normal_inner_lower
@@ -56,12 +58,12 @@ def TwoPositiveColumns {V : Config} (p : (i : Fin 4) → FaceProjection V i) : P
 lemma radial_of_directional_variation (V : Config)
     (p : (i : Fin 4) → FaceProjection V i) (c : ℝ)
     (hr : ∀ j, V j ≠ 0)
-    (hvar : ∀ j, c / ‖V j‖ * ⟪V j, V j⟫_ℝ =
-      ∑ i, (p i).coeff j * ⟪(p i).normal, V j⟫_ℝ) : RadialVariation V p c := by
+    (hvar : ∀ j, c / ‖V j‖ * ⟪V j, V j⟫ =
+      ∑ i, (p i).coeff j * ⟪(p i).normal, V j⟫) : RadialVariation V p c := by
   intro j
   have h := hvar j
   rw [real_inner_self_eq_norm_sq] at h
-  have hs : ∀ i, (p i).coeff j * ⟪(p i).normal, V j⟫_ℝ =
+  have hs : ∀ i, (p i).coeff j * ⟪(p i).normal, V j⟫ =
       (p i).coeff j * (p i).height := by
     intro i
     by_cases hz : (p i).coeff j = 0
@@ -81,7 +83,7 @@ lemma projection_rows_have_two_positive (V : Config)
   intro i
   have hsome : ∃ j, 0 < (p i).coeff j := by
     by_contra h
-    push_neg at h
+    push Not at h
     have hsum : (∑ j, (p i).coeff j) ≤ 0 := Finset.sum_nonpos fun j _ => h j
     rw [(p i).sum_eq_one] at hsum
     norm_num at hsum
@@ -132,8 +134,8 @@ lemma full_variation_column_has_two_positive (V : Config) (hV : Nondegenerate V)
     (p : (i : Fin 4) → FaceProjection V i) (c : ℝ)
     (hc0 : 0 < c) (hc1 : c < 1) (hr : ∀ j, V j ≠ 0)
     (hrad : RadialVariation V p c) (j : Fin 4)
-    (hvar : ∀ U : E3, c / ‖V j‖ * ⟪V j, U⟫_ℝ =
-      ∑ i, (p i).coeff j * ⟪(p i).normal, U⟫_ℝ) :
+    (hvar : ∀ U : E3, c / ‖V j‖ * ⟪V j, U⟫ =
+      ∑ i, (p i).coeff j * ⟪(p i).normal, U⟫) :
     ∃ i k, i ≠ k ∧ 0 < (p i).coeff j ∧ 0 < (p k).coeff j := by
   classical
   obtain ⟨i, hi, hheight⟩ := positive_column_term V p c hc0 hr hrad j
@@ -143,8 +145,8 @@ lemma full_variation_column_has_two_positive (V : Config) (hV : Nondegenerate V)
     apply le_antisymm _ ((p k).nonneg j)
     by_contra hk
     exact htwo ⟨i, k, Ne.symm hki, hi, lt_of_not_ge hk⟩
-  have hsum (U : E3) : (∑ k, (p k).coeff j * ⟪(p k).normal, U⟫_ℝ) =
-      (p i).coeff j * ⟪(p i).normal, U⟫_ℝ := by
+  have hsum (U : E3) : (∑ k, (p k).coeff j * ⟪(p k).normal, U⟫) =
+      (p i).coeff j * ⟪(p i).normal, U⟫ := by
     apply Finset.sum_eq_single i
     · intro k _ hki
       rw [hother k hki, zero_mul]
@@ -237,8 +239,8 @@ lemma crossStress_combination (V : Config)
 
 lemma vector_variation_of_directional (V : Config)
     (p : (i : Fin 4) → FaceProjection V i) (c : ℝ) (j : Fin 4)
-    (hvar : ∀ U : E3, c / ‖V j‖ * ⟪V j, U⟫_ℝ =
-      ∑ i, (p i).coeff j * ⟪(p i).normal, U⟫_ℝ) :
+    (hvar : ∀ U : E3, c / ‖V j‖ * ⟪V j, U⟫ =
+      ∑ i, (p i).coeff j * ⟪(p i).normal, U⟫) :
     (∑ k, (crossStress p j k - if k = j then c / ‖V j‖ else 0) • V k) = 0 := by
   have hvec : (c / ‖V j‖) • V j = ∑ i, (p i).coeff j • (p i).normal := by
     apply ext_inner_right ℝ
@@ -246,7 +248,7 @@ lemma vector_variation_of_directional (V : Config)
     simpa only [real_inner_smul_left, sum_inner] using hvar U
   simp_rw [sub_smul]
   rw [Finset.sum_sub_distrib, crossStress_combination]
-  simp only [ite_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [ite_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   exact sub_eq_zero.mpr hvec.symm
 
 lemma fin4_exhaust (i j k l : Fin 4)
@@ -299,15 +301,15 @@ lemma extraZero_indegree {V : Config} (p : (i : Fin 4) → FaceProjection V i)
 
 def PairFirstVariation (V : Config) (p : (i : Fin 4) → FaceProjection V i) (c : ℝ) : Prop :=
   ∀ i j, ExtraZero p i j →
-    c / ‖V j‖ * ⟪V j, V i - V j⟫_ℝ =
-      ∑ k, (p k).coeff j * ⟪(p k).normal, V i - V j⟫_ℝ
+    c / ‖V j‖ * ⟪V j, V i - V j⟫ =
+      ∑ k, (p k).coeff j * ⟪(p k).normal, V i - V j⟫
 
 lemma extraZero_decreases_radius (V : Config) (hV : Nondegenerate V)
     (p : (i : Fin 4) → FaceProjection V i) (c : ℝ)
     (hc : 0 < c) (hr : ∀ j, V j ≠ 0) (hvar : PairFirstVariation V p c) :
     ∀ ⦃i j⦄, ExtraZero p i j → ‖V j‖ < ‖V i‖ := by
   intro i j hij
-  have hsum : 0 ≤ ∑ k, (p k).coeff j * ⟪(p k).normal, V i - V j⟫_ℝ := by
+  have hsum : 0 ≤ ∑ k, (p k).coeff j * ⟪(p k).normal, V i - V j⟫ := by
     apply Finset.sum_nonneg
     intro k _
     by_cases hki : k = i
@@ -324,8 +326,8 @@ lemma extraZero_decreases_radius (V : Config) (hV : Nondegenerate V)
     exact mul_nonneg ((p k).nonneg j)
       (sub_nonneg.mpr ((p k).normal_inner_ge (Ne.symm hki)))
   rw [← hvar i j hij] at hsum
-  have hinner : 0 ≤ ⟪V j, V i - V j⟫_ℝ :=
-    nonneg_of_mul_nonneg_left hsum (div_pos hc (norm_pos_iff.mpr (hr j)))
+  have hinner : 0 ≤ ⟪V j, V i - V j⟫ :=
+    nonneg_of_mul_nonneg_right hsum (div_pos hc (norm_pos_iff.mpr (hr j)))
   exact norm_lt_of_inner_sub_nonneg (V i) (V j)
     (fun h => hij.1 (hV.injective h)) hinner
 
@@ -353,7 +355,7 @@ lemma extraZeros_intersect_of_crossStress_pos {V : Config}
       i = k ∨ i = l ∨ j = k ∨ j = l := by
   intro i j k l hij hkl
   by_contra h
-  push_neg at h
+  push Not at h
   obtain ⟨hik, hil, hjk, hjl⟩ := h
   have hz := crossStress_zero_of_disjoint_extraZeros p hij hkl hik hil hjk hjl
   have hp := hpos j l hjl
@@ -400,8 +402,8 @@ lemma mixed_crossStress_pos (V : Config) (hV : Nondegenerate V)
     (p : (i : Fin 4) → FaceProjection V i) (c : ℝ)
     (hrows : TwoPositiveRows p) (i : Fin 4)
     (hia : 0 < (p i).coeff a) (hiheight : 0 < (p i).height)
-    (hvar : ∀ U : E3, c / ‖V a‖ * ⟪V a, U⟫_ℝ =
-      ∑ k, (p k).coeff a * ⟪(p k).normal, U⟫_ℝ) :
+    (hvar : ∀ U : E3, c / ‖V a‖ * ⟪V a, U⟫ =
+      ∑ k, (p k).coeff a * ⟪(p k).normal, U⟫) :
     ∀ j, j ≠ a → 0 < crossStress p j a := by
   let M : Fin 4 → ℝ := fun j =>
     crossStress p a j - if j = a then c / ‖V a‖ else 0
@@ -431,7 +433,7 @@ lemma extraZeros_intersect_of_mixedStress {V : Config}
       i = k ∨ i = l ∨ j = k ∨ j = l := by
   intro i j k l hij hkl
   by_contra h
-  push_neg at h
+  push Not at h
   obtain ⟨hik, hil, hjk, hjl⟩ := h
   have hia : i ≠ a := by
     intro hi

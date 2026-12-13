@@ -1,14 +1,15 @@
-import ShieldsKazarinoff.Common
+module
+
+public import ShieldsKazarinoff.Common
 
 /-!
-# Algebra used by the closed-face transfer
+# Algebra for the closed-face transfer
 
-Source-only Lean draft: this file has not been compiled or elaborated.
-The proofs in this file contain no admitted goals.  In particular the Gram
-obstruction is proved by two scalar row operations, without a matrix inverse,
-and the support classification is a graph argument, without enumerating a
-finite collection of support matrices.
+Scalar row operations give the Gram obstruction. The support
+classification uses a directed graph.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -89,7 +90,7 @@ theorem edge_remainder_scalar (s b d : ℝ)
   have hbsq : b ^ 2 ≤ s ^ 2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hbs) (add_nonneg hb (le_of_lt hs))]
   have hqs : q ≤ s := by
-    apply (mul_le_mul_left (show 0 < 2 * s by positivity)).mp
+    apply (mul_le_mul_iff_right₀ (show 0 < 2 * s by positivity)).mp
     rw [hqid]
     nlinarith [sq_nonneg s]
   by_cases hdq : q ≤ d
@@ -128,7 +129,7 @@ theorem radial_singleton_impossible
 reason the support graph has no directed cycles. -/
 theorem norm_lt_of_inner_sub_nonneg {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (x y : E) (hxy : x ≠ y) (hinner : 0 ≤ ⟪y, x - y⟫_ℝ) : ‖y‖ < ‖x‖ := by
+    (x y : E) (hxy : x ≠ y) (hinner : 0 ≤ ⟪y, x - y⟫) : ‖y‖ < ‖x‖ := by
   have hnorm : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hxy)
   have hid := norm_add_sq_real y (x - y)
   have hsum : y + (x - y) = x := by abel

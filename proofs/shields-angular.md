@@ -1,6 +1,4 @@
-# Exact angular maximum and sharp vertex–edge inequalities
-
-Analytic proof draft, 12 December 2026. Novelty not certified.
+# Exact angular maximum and sharp vertex-to-edge inequalities
 
 ## 1. A dimension-free spectral bound
 

@@ -1,13 +1,15 @@
-import ShieldsKazarinoff.PlanesDual
+module
+
+public import ShieldsKazarinoff.PlanesDual
 
 /-!
-# Oriented equations of the four supporting planes
+# Oriented equations of supporting planes
 
-Affine-basis coordinates give an intrinsic construction in the actual E3
-model. Their linear parts are represented by vectors using Riesz; the
-negative normalized gradients are the outward face normals.
-Uncompiled draft with explicit proof scripts.
+The negative normalized gradients of the affine coordinates give
+the outward face normals.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -68,12 +70,12 @@ def coordGradient (V : Config) (hV : Nondegenerate V) (i : Fin 4) : E3 :=
     (tetraCoord V hV i).linear.toContinuousLinearMap
 
 lemma inner_coordGradient (V : Config) (hV : Nondegenerate V) (i : Fin 4) (X : E3) :
-    ⟪coordGradient V hV i, X⟫_ℝ = (tetraCoord V hV i).linear X := by
+    ⟪coordGradient V hV i, X⟫ = (tetraCoord V hV i).linear X := by
   exact InnerProductSpace.toDual_symm_apply
 
 lemma tetraCoord_decomposition (V : Config) (hV : Nondegenerate V)
     (i : Fin 4) (X : E3) :
-    tetraCoord V hV i X = ⟪coordGradient V hV i, X⟫_ℝ + tetraCoord V hV i 0 := by
+    tetraCoord V hV i X = ⟪coordGradient V hV i, X⟫ + tetraCoord V hV i 0 := by
   rw [inner_coordGradient]
   exact congrFun (tetraCoord V hV i).decomp X
 
@@ -100,7 +102,7 @@ lemma coordNormal_norm (V : Config) (hV : Nondegenerate V) (i : Fin 4) :
     abs_of_pos (inv_pos.mpr hn), inv_mul_cancel₀ (ne_of_gt hn)]
 
 lemma coord_slack (V : Config) (hV : Nondegenerate V) (i : Fin 4) (X : E3) :
-    coordLevel V hV i - ⟪coordNormal V hV i, X⟫_ℝ =
+    coordLevel V hV i - ⟪coordNormal V hV i, X⟫ =
       tetraCoord V hV i X / ‖coordGradient V hV i‖ := by
   rw [coordLevel, coordNormal, real_inner_smul_left,
     tetraCoord_decomposition V hV i X]
@@ -127,7 +129,7 @@ def geometricPlaneModel (V : Config) (hV : Nondegenerate V) : PlaneModel V where
     ext X
     rw [supportingPlane_iff_coord_zero]
     change tetraCoord V hV i X = 0 ↔
-      ⟪coordNormal V hV i, X⟫_ℝ = coordLevel V hV i
+      ⟪coordNormal V hV i, X⟫ = coordLevel V hV i
     have hn : ‖coordGradient V hV i‖ ≠ 0 := norm_ne_zero_iff.mpr (coordGradient_ne_zero V hV i)
     have h := coord_slack V hV i X
     constructor

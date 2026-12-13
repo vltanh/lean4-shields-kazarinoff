@@ -1,12 +1,14 @@
-import ShieldsKazarinoff.FinitePairs
+module
+
+public import ShieldsKazarinoff.FinitePairs
 
 /-!
-# Pair sums on arbitrary finite index sets
+# Pair sums on finite index sets
 
-Algebra and restriction lemmas used by the dimension-independent Shields
-arguments. `pairSumOn` counts unordered pairs in a specified finite set.
-This file is an uncompiled source draft.
+`pairSumOn` sums over the unordered pairs of a finite index set.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -82,9 +84,14 @@ lemma pairSumOn_eq_subtype (S : Finset ι) (f : ι → ι → ℝ) :
       intro i _
       apply Finset.sum_congr rfl
       intro j _
-      simp only [ne_eq, Subtype.coe_inj]
+      by_cases h : (i : ι) = j
+      · have h' : i = j := Subtype.ext h
+        simp [h, h']
+      · have h' : i ≠ j := fun e => h (congrArg Subtype.val e)
+        simp [h, h']
     _ = ∑ i ∈ S, ∑ j ∈ S, if i ≠ j then f i j else 0 := by
-      simp only [Finset.sum_coe_sort]
+      simp_rw [← Finset.sum_attach S]
+      rfl
 
 lemma pairSumOn_mono (S : Finset ι) {f g : ι → ι → ℝ}
     (h : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → f i j ≤ g i j) :
@@ -100,9 +107,9 @@ lemma pairSumOn_lt (S : Finset ι) {f g : ι → ι → ℝ}
     (hij : i ≠ j) (hstrict : f i j < g i j) :
     pairSumOn S f < pairSumOn S g := by
   rw [pairSumOn_eq_subtype, pairSumOn_eq_subtype]
-  apply pairSum_lt (fun a b hab =>
-    h a a.property b b.property (fun heq => hab (Subtype.ext heq)))
-    (⟨i, hi⟩ : S) (⟨j, hj⟩ : S) _ hstrict
+  refine pairSum_lt (ι := S)
+    (fun a b hab => h a a.property b b.property (fun heq => hab (Subtype.ext heq)))
+    ⟨i, hi⟩ ⟨j, hj⟩ ?_ hstrict
   exact fun heq => hij (congrArg Subtype.val heq)
 
 lemma pairSumOn_endpoint_average (S : Finset ι) (r : ι → ℝ) :
@@ -129,7 +136,7 @@ lemma pairSum_castSucc_le {n : ℕ} (f : Fin (n + 1) → Fin (n + 1) → ℝ)
   unfold pairSum
   simp_rw [Fin.sum_univ_castSucc]
   simp only [Fin.castSucc_inj, Fin.castSucc_ne_last,
-    hlast, if_true, ne_eq, not_true_eq_false, if_false,
+    hlast, ite_true, ne_eq, not_true_eq_false, not_false_eq_true, ite_false,
     add_zero, Finset.sum_add_distrib]
   linarith
 

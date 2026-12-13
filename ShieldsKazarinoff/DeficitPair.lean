@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.DeficitScalar
+module
+
+public import ShieldsKazarinoff.DeficitScalar
 
 /-!
 # The pair-vertex bound for a lower face of the deficit box
 
-This is Part II, Section 5 of the analytic manuscript. All identities are
-polynomial identities; the positivity argument is a completed square.
-Uncompiled draft. No sampled values or interval certificate is used.
+The bound follows from polynomial identities and a completed square, as in
+Part II, Section 5 of the analytic manuscript.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -96,7 +99,7 @@ lemma completed_square_positive (u : ℝ) : 0 < J * u ^ 2 + B * u + C := by
     exact add_pos_of_nonneg_of_pos (sq_nonneg _) discriminant_positive
   exact (mul_pos_iff.mp hp).resolve_right (by
     rintro ⟨h, _⟩
-    have : 0 < 4 * J := by positivity
+    have : 0 < 4 * J := mul_pos (by norm_num) j_positive
     linarith) |>.2
 
 lemma r_positive (t : ℝ) (ht : 1 ≤ t) : 0 < R t := by

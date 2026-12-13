@@ -1,15 +1,16 @@
-import ShieldsKazarinoff.TransferCoplanar
-import ShieldsKazarinoff.TransferCentroid
+module
+
+public import ShieldsKazarinoff.TransferCoplanar
+public import ShieldsKazarinoff.TransferCentroid
 
 /-!
-# Stationary configurations in the transfer argument
+# First variation of the closed-face ratio
 
-Uncompiled research draft with explicit proofs of the differentiation
-bridges T06 and T08. Rational barycentric weights give feasible two-sided
-one-vertex variations. The face derivative and Fermat's theorem then give
-the interior and fixed-plane first-variation equations. Support
-classification is proved separately in `TransferSupport`.
+Barycentric weights give feasible two-sided vertex variations.
+The face derivative gives the interior and fixed-plane equations.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -26,8 +27,8 @@ def NormalizedMaximum (V : Config) : Prop :=
 
 def InteriorFirstVariation (V : Config)
     (p : (i : Fin 4) → FaceProjection V i) (c : ℝ) : Prop :=
-  ∀ j (U : E3), c / ‖V j‖ * ⟪V j, U⟫_ℝ =
-    ∑ i, (p i).coeff j * ⟪(p i).normal, U⟫_ℝ
+  ∀ j (U : E3), c / ‖V j‖ * ⟪V j, U⟫ =
+    ∑ i, (p i).coeff j * ⟪(p i).normal, U⟫
 
 /-- Base perturbations lie in a fixed plane; the apex perturbation is
 unrestricted.  The base-face projection has height and normal zero, so its
@@ -35,14 +36,15 @@ inclusion in the sum does not change the three-side-face derivative. -/
 def FacetFirstVariation (V : Config) (a : Fin 4) (E : Submodule ℝ E3)
     (p : (i : Fin 4) → FaceProjection V i) (c : ℝ) : Prop :=
   ∀ j (U : E3), (j = a ∨ U ∈ E) →
-    c / ‖V j‖ * ⟪V j, U⟫_ℝ =
-      ∑ i, (p i).coeff j * ⟪(p i).normal, U⟫_ℝ
+    c / ‖V j‖ * ⟪V j, U⟫ =
+      ∑ i, (p i).coeff j * ⟪(p i).normal, U⟫
 
 /-- The normalized global maximum controls the ratio on every enclosing
 configuration, including configurations of zero total radius. -/
 theorem NormalizedMaximum.ratio (V : Config) (hV : NormalizedMaximum V) :
     IsMaxOn closedRatio {W : Config | (0 : E3) ∈ carrier W} V := by
   intro W hW
+  change closedRatio W ≤ closedRatio V
   by_cases hR : vertexSum W 0 = 0
   · simp only [closedRatio, hR, div_zero, hV.1.2, div_one]
     exact closedFaceSum_nonneg _ _
@@ -93,7 +95,7 @@ theorem radial_of_interior_firstVariation (V : Config)
   have h := hvar j (V j)
   rw [real_inner_self_eq_norm_sq] at h
   have hs : ∀ i,
-      (p i).coeff j * ⟪(p i).normal, V j⟫_ℝ =
+      (p i).coeff j * ⟪(p i).normal, V j⟫ =
         (p i).coeff j * (p i).height := by
     intro i
     by_cases hz : (p i).coeff j = 0
@@ -113,8 +115,8 @@ theorem zero_entry_inner_nonneg (V : Config)
     (hc : 0 < c) (hr : ∀ j, V j ≠ 0) (hp : ∀ i, 0 < (p i).height)
     (hvar : InteriorFirstVariation V p c)
     {i j : Fin 4} (hij : i ≠ j) (hzero : (p i).coeff j = 0) :
-    0 ≤ ⟪V j, V i - V j⟫_ℝ := by
-  have hsum : 0 ≤ ∑ k, (p k).coeff j * ⟪(p k).normal, V i - V j⟫_ℝ := by
+    0 ≤ ⟪V j, V i - V j⟫ := by
+  have hsum : 0 ≤ ∑ k, (p k).coeff j * ⟪(p k).normal, V i - V j⟫ := by
     apply Finset.sum_nonneg
     intro k _
     by_cases hki : k = i
@@ -132,7 +134,7 @@ theorem zero_entry_inner_nonneg (V : Config)
     rw [inner_sub_right, heq]
     exact mul_nonneg ((p k).nonneg j) (sub_nonneg.mpr hle)
   rw [← hvar j (V i - V j)] at hsum
-  exact nonneg_of_mul_nonneg_left hsum
+  exact nonneg_of_mul_nonneg_right hsum
     (div_pos hc (norm_pos_iff.mpr (hr j)))
 
 theorem zero_entry_radius_decreases (V : Config) (hV : Nondegenerate V)
@@ -156,8 +158,10 @@ def variationPath (V : Config) (j : Fin 4) (U : E3) (t : ℝ) : Config :=
 
 lemma variationPath_hasDerivAt (V : Config) (j : Fin 4) (U : E3) :
     HasDerivAt (variationPath V j U) (variationDirection j U) 0 := by
-  simpa [variationPath] using
-    (hasDerivAt_const (0 : ℝ) V).add ((hasDerivAt_id (0 : ℝ)).smul_const (variationDirection j U))
+  apply hasDerivAt_pi.mpr
+  intro i
+  simpa only [variationPath, Pi.add_apply, Pi.smul_apply, one_smul, id_eq] using
+    (((hasDerivAt_id (0 : ℝ)).smul_const (variationDirection j U i)).const_add (V i))
 
 def variationCoefficients (V : Config) (hV : Nondegenerate V) (U : E3) : Fin 4 → ℝ :=
   fun i => (tetraCoord V hV i).linear U
@@ -170,9 +174,11 @@ lemma variationCoefficients_eq (V : Config) (hV : Nondegenerate V) (U : E3) (i :
 lemma variationCoefficients_sum (V : Config) (hV : Nondegenerate V) (U : E3) :
     (∑ i, variationCoefficients V hV U i) = 0 := by
   simp_rw [variationCoefficients_eq]
-  rw [Finset.sum_sub_distrib,
-    (tetraBasis V hV).sum_coord_apply_eq_one U,
-    (tetraBasis V hV).sum_coord_apply_eq_one 0, sub_self]
+  have hU : (∑ i, tetraCoord V hV i U) = 1 :=
+    (tetraBasis V hV).sum_coord_apply_eq_one U
+  have h0 : (∑ i, tetraCoord V hV i 0) = 1 :=
+    (tetraBasis V hV).sum_coord_apply_eq_one 0
+  rw [Finset.sum_sub_distrib, hU, h0, sub_self]
 
 lemma variationCoefficients_combination (V : Config) (hV : Nondegenerate V) (U : E3) :
     (∑ i, variationCoefficients V hV U i • V i) = U := by
@@ -264,9 +270,9 @@ lemma variation_eventually_feasible (V : Config) (w α : Fin 4 → ℝ)
     simpa only [hv] using hm
 
 lemma norm_line_hasDerivAt (A U : E3) (hA : A ≠ 0) :
-    HasDerivAt (fun t : ℝ => ‖A + t • U‖) (⟪A, U⟫_ℝ / ‖A‖) 0 := by
+    HasDerivAt (fun t : ℝ => ‖A + t • U‖) (⟪A, U⟫ / ‖A‖) 0 := by
   have hv : HasDerivAt (fun t : ℝ => A + t • U) U 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) A).add ((hasDerivAt_id (0 : ℝ)).smul_const U)
+    simpa only [zero_add, one_smul, id_eq] using (hasDerivAt_const (0 : ℝ) A).fun_add ((hasDerivAt_id (0 : ℝ)).smul_const U)
   have hsq := hv.norm_sq
   have hs := hsq.sqrt (by simpa using pow_ne_zero 2 (norm_ne_zero_iff.mpr hA))
   have heq : (fun t : ℝ => Real.sqrt (‖A + t • U‖ ^ 2)) =
@@ -281,10 +287,10 @@ lemma norm_line_hasDerivAt (A U : E3) (hA : A ≠ 0) :
 
 lemma vertexSum_path_hasDerivAt (V : Config) (j : Fin 4) (U : E3) (hj : V j ≠ 0) :
     HasDerivAt (fun t => vertexSum (variationPath V j U t) 0)
-      (⟪V j, U⟫_ℝ / ‖V j‖) 0 := by
+      (⟪V j, U⟫ / ‖V j‖) 0 := by
   have hd (k : Fin 4) : HasDerivAt
       (fun t : ℝ => dist (0 : E3) (variationPath V j U t k))
-      (if k = j then ⟪V j, U⟫_ℝ / ‖V j‖ else 0) 0 := by
+      (if k = j then ⟪V j, U⟫ / ‖V j‖ else 0) 0 := by
     by_cases hk : k = j
     · subst k
       simpa [variationPath, variationDirection] using norm_line_hasDerivAt (V j) U hj
@@ -295,7 +301,7 @@ lemma vertexSum_path_hasDerivAt (V : Config) (j : Fin 4) (U : E3) (hj : V j ≠ 
 
 lemma faceVariation_direction {V : Config} {i : Fin 4} (p : FaceProjection V i)
     (j : Fin 4) (U : E3) :
-    faceVariation p (variationDirection j U) = p.coeff j * ⟪p.normal, U⟫_ℝ := by
+    faceVariation p (variationDirection j U) = p.coeff j * ⟪p.normal, U⟫ := by
   rw [faceVariation_apply, Finset.sum_eq_single j]
   · simp [variationDirection]
   · intro k _ hkj
@@ -309,12 +315,12 @@ lemma stationary_path_equation (V : Config) (hV : Nondegenerate V)
     (hfeasible : ∀ᶠ t in 𝓝 (0 : ℝ), (0 : E3) ∈ carrier (variationPath V j U t))
     (hfaces : ∀ i, 0 < (p i).height ∨ ((p i).height = 0 ∧
       ∀ᶠ t in 𝓝 (0 : ℝ), Metric.infDist 0 (closedFace (variationPath V j U t) i) = 0)) :
-    closedRatio V / ‖V j‖ * ⟪V j, U⟫_ℝ =
-      ∑ i, (p i).coeff j * ⟪(p i).normal, U⟫_ℝ := by
+    closedRatio V / ‖V j‖ * ⟪V j, U⟫ =
+      ∑ i, (p i).coeff j * ⟪(p i).normal, U⟫ := by
   have hpath := variationPath_hasDerivAt V j U
   have hd (i : Fin 4) : HasDerivAt
       (fun t => Metric.infDist 0 (closedFace (variationPath V j U t) i))
-      ((p i).coeff j * ⟪(p i).normal, U⟫_ℝ) 0 := by
+      ((p i).coeff j * ⟪(p i).normal, U⟫) 0 := by
     rcases hfaces i with hp | ⟨hz, hevent⟩
     · have h := (face_infDist_hasFDerivAt hV (p i) hp).comp_hasDerivAt_of_eq (0 : ℝ) hpath
         (variationPath_zero V j U).symm
@@ -323,7 +329,7 @@ lemma stationary_path_equation (V : Config) (hV : Nondegenerate V)
       simpa [FaceProjection.normal, hz] using h
   have hH := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin 4))) (fun i _ => hd i)
   change HasDerivAt (fun t => closedFaceSum (variationPath V j U t) 0)
-    (∑ i, (p i).coeff j * ⟪(p i).normal, U⟫_ℝ) 0 at hH
+    (∑ i, (p i).coeff j * ⟪(p i).normal, U⟫) 0 at hH
   have hR := vertexSum_path_hasDerivAt V j U hj
   have hunit : vertexSum V 0 = 1 := hmax.1.2
   have hlocal : IsLocalMax (fun t => closedRatio (variationPath V j U t)) 0 := by
@@ -336,7 +342,7 @@ lemma stationary_path_equation (V : Config) (hV : Nondegenerate V)
   dsimp [closedRatio]
   rw [hunit, div_one]
   calc
-    _ = closedFaceSum V 0 * (⟪V j, U⟫_ℝ / ‖V j‖) := by ring
+    _ = closedFaceSum V 0 * (⟪V j, U⟫ / ‖V j‖) := by ring
     _ = _ := by linarith only [hzero]
 
 lemma stationarity_coord_zero (V : Config) (hV : Nondegenerate V)
@@ -427,7 +433,7 @@ theorem first_variation_facet (V : Config) (hV : Nondegenerate V)
     obtain ⟨k, hka, hkj⟩ := Fin.exists_ne_and_ne_of_two_lt a j (by norm_num)
     have hk := hw k hka
     have hz := congrFun he k
-    simp only [q, if_neg hkj] at hz
+    simp only [q, ite_eq_right hkj] at hz
     linarith only [hk, hz]
   have hcoord0 : tetraCoord V hV a 0 = 0 := by
     rw [stationarity_coord_zero V hV w hws hwV, hwa]

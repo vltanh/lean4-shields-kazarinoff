@@ -1,13 +1,16 @@
-import ShieldsKazarinoff.CommonGeometry
+module
+
+public import ShieldsKazarinoff.CommonGeometry
 
 /-!
-# Explicit sharpness, including strictly interior observation points
+# Interior sharpness for the vertex-to-facet inequality
 
-The family is (-1,0,0), (1,0,0), (0,1,ε), (0,1,-ε), with
-P = (0,ε²,0). No exact formula for distance to a moving closed face and
-no limiting theorem is needed: two linear functionals give the lower bound.
-This module is an uncompiled draft with explicit proof scripts throughout.
+The vertices are `(-1, 0, 0)`, `(1, 0, 0)`, `(0, 1, ε)`, and
+`(0, 1, -ε)`. The observation point is `(0, ε², 0)`. Linear functionals
+give lower bounds on its distances to the two opposite triangular faces.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -28,7 +31,7 @@ lemma vec3_norm_sq (x y z : ℝ) : ‖vec3 x y z‖ ^ 2 = x ^ 2 + y ^ 2 + z ^ 2 
   ring
 
 lemma inner_vec3 (x y z : ℝ) (X : E3) :
-    ⟪vec3 x y z, X⟫_ℝ = x * X 0 + y * X 1 + z * X 2 := by
+    ⟪vec3 x y z, X⟫ = x * X 0 + y * X 1 + z * X 2 := by
   simp [PiLp.inner_apply, Real.inner_apply, vec3, Fin.sum_univ_succ]
   ring
 
@@ -91,6 +94,7 @@ lemma sharpPoint_mem_interior (ε : ℝ) (hε : 0 < ε) (hε2 : ε ^ 2 < 1) :
   apply interior_maximal hsub hopen
   intro i
   have hsq : 0 < ε ^ 2 := sq_pos_of_pos hε
+  have hεabs : |ε| < 1 := by rw [abs_of_pos hε]; nlinarith
   fin_cases i <;> simp [sharpWeights, sharpPoint, vec3] <;> nlinarith
 
 lemma sharpPoint_norm (ε : ℝ) : ‖sharpPoint ε‖ = ε ^ 2 := by
@@ -138,13 +142,13 @@ lemma sharp_vertexSum_le (ε : ℝ) :
   linarith [sharp_vertexSum_at_zero_le ε]
 
 lemma inner_constant_on_closedFace (V : Config) (i : Fin 4) (n : E3) (b : ℝ)
-    (hvertex : ∀ j, j ≠ i → ⟪n, V j⟫_ℝ = b)
-    {X : E3} (hX : X ∈ closedFace V i) : ⟪n, X⟫_ℝ = b := by
+    (hvertex : ∀ j, j ≠ i → ⟪n, V j⟫ = b)
+    {X : E3} (hX : X ∈ closedFace V i) : ⟪n, X⟫ = b := by
   obtain ⟨w, hw, hs, hi, hsum⟩ := closedFace_barycentric hX
   rw [← hsum, inner_sum]
   simp_rw [real_inner_smul_right]
   calc
-    ∑ j, w j * ⟪n, V j⟫_ℝ = ∑ j, w j * b := by
+    ∑ j, w j * ⟪n, V j⟫ = ∑ j, w j * b := by
       apply Finset.sum_congr rfl
       intro j _
       by_cases hji : j = i
@@ -161,8 +165,8 @@ lemma diag_norm (s : ℝ) (hs : s ^ 2 = 1) :
 
 lemma linear_face_lower_bound (V : Config) (i : Fin 4) (P n : E3)
     (hn : ‖n‖ = Real.sqrt 2) (b : ℝ)
-    (hvertex : ∀ j, j ≠ i → ⟪n, V j⟫_ℝ = b) :
-    (b - ⟪n, P⟫_ℝ) / Real.sqrt 2 ≤ Metric.infDist P (closedFace V i) := by
+    (hvertex : ∀ j, j ≠ i → ⟪n, V j⟫ = b) :
+    (b - ⟪n, P⟫) / Real.sqrt 2 ≤ Metric.infDist P (closedFace V i) := by
   apply (Metric.le_infDist (closedFace_nonempty V i)).mpr
   intro X hX
   apply (div_le_iff₀ sqrt_two_pos).mpr
@@ -176,20 +180,22 @@ lemma sharp_closedFaceSum_lower (ε : ℝ) :
   have h0 := linear_face_lower_bound (sharpConfig ε) 0 (sharpPoint ε)
     (vec3 1 1 0) (diag_norm 1 (by norm_num)) 1 (by
       intro j hj
-      fin_cases j <;> simp_all [sharpConfig, inner_vec3, vec3])
+      fin_cases j <;> simp_all [sharpConfig, inner_vec3])
   have h1 := linear_face_lower_bound (sharpConfig ε) 1 (sharpPoint ε)
     (vec3 (-1) 1 0) (diag_norm (-1) (by norm_num)) 1 (by
       intro j hj
-      fin_cases j <;> simp_all [sharpConfig, inner_vec3, vec3])
-  simp [inner_vec3, sharpPoint, vec3] at h0 h1
+      fin_cases j <;> simp_all [sharpConfig, inner_vec3])
+  simp [inner_vec3, sharpPoint] at h0 h1
+  change _ ≤ Metric.infDist (sharpPoint ε) (closedFace (sharpConfig ε) 0) at h0
+  change _ ≤ Metric.infDist (sharpPoint ε) (closedFace (sharpConfig ε) 1) at h1
   have h2 := Metric.infDist_nonneg (x := sharpPoint ε) (s := closedFace (sharpConfig ε) 2)
   have h3 := Metric.infDist_nonneg (x := sharpPoint ε) (s := closedFace (sharpConfig ε) 3)
   have hfactor : 2 * ((1 - ε ^ 2) / Real.sqrt 2) =
       Real.sqrt 2 * (1 - ε ^ 2) := by
     field_simp [ne_of_gt sqrt_two_pos]
     nlinarith [sqrt_two_sq]
-  dsimp [closedFaceSum]
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+  unfold closedFaceSum
+  rw [Fin.sum_univ_four]
   linarith
 
 /-- No constant greater than 2√2 works, even when P must be strictly interior.

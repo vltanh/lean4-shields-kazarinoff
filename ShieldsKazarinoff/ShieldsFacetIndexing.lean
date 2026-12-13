@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.FinitePairs
+module
+
+public import ShieldsKazarinoff.FinitePairs
 
 /-!
 # Facets and complementary pairs
 
-The sums use actual closed convex hulls, indexed by vertex subsets.  These
-elementary bijections identify them with one omitted index or two omitted
-indices.  Source-only, uncompiled draft.
+Indexing closed convex hulls by vertex subsets identifies facets with
+one omitted index and ridges with a pair of omitted indices.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -49,8 +52,8 @@ lemma pairSum_complementary_faces (V : ι → E) (P : E)
     (hcard : 2 ≤ Fintype.card ι) :
     pairSum (fun i j => faceDistance V P ({i, j} : Finset ι)ᶜ) =
       faceDistanceSum V P (Fintype.card ι - 2) := by
-  rw [pairSum_eq_subset_sum]
-  exact sum_complementary_subsets (faceDistance V P) 2 hcard
+  exact (pairSum_eq_subset_sum (fun S => faceDistance V P Sᶜ)).trans
+    (sum_complementary_subsets (faceDistance V P) 2 hcard)
 
 lemma facetDistanceSum_translate (V : ι → E) (P : E) :
     facetDistanceSum (translate V P) 0 = facetDistanceSum V P := by

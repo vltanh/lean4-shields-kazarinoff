@@ -1,15 +1,16 @@
-import ShieldsKazarinoff.Planes
-import ShieldsKazarinoff.Transfer
-import ShieldsKazarinoff.Sharpness
+module
+
+public import ShieldsKazarinoff.Planes
+public import ShieldsKazarinoff.Transfer
+public import ShieldsKazarinoff.Sharpness
 
 /-!
-# Public theorem statements
+# Sharp closed-face Kazarinoff inequalities
 
-Uncompiled research draft. The intended public statements and dependency
-map are documented in `FORMALIZATION_STATUS.md`. No compiler, elaborator,
-build, or CI has been run. These declarations must not be presented as
-kernel-verified theorems.
+The coefficient is optimal on the closed tetrahedron and on the interior.
 -/
+
+@[expose] public section
 
 noncomputable section
 

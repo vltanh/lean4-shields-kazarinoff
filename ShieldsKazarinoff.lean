@@ -1,2 +1,4 @@
-import ShieldsKazarinoff.Shields
-import ShieldsKazarinoff.ShieldsGeneral
+module
+
+public import ShieldsKazarinoff.Shields
+public import ShieldsKazarinoff.ShieldsGeneral

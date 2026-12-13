@@ -1,15 +1,16 @@
-import ShieldsKazarinoff.MedianSampling
+module
+
+public import ShieldsKazarinoff.MedianSampling
 
 /-!
 # The closed-face hierarchy at a geometric median
 
-The theorem concerns the actual sum of distances to convex hulls of all
-indexed subsets of a prescribed size. The geometric-median hypothesis is
-a global minimum of the sum of vertex distances, not a supplied optimality
-certificate. Coincident vertices and a median at a vertex are permitted.
-
-Uncompiled source draft. No computer search occurs in the mathematical proof.
+The theorem bounds the sum of distances to convex hulls of all indexed
+subsets of a prescribed size. The geometric median minimizes the sum of
+vertex distances. Coincident vertices and a median at a vertex are permitted.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -41,7 +42,9 @@ lemma hierarchyCoefficient_eq_incidence (N m : ℕ)
   have hn1 : (N : ℝ) - 1 ≠ 0 := by linarith
   have ha : 0 ≤ a := div_nonneg (by linarith) (mul_nonneg (by linarith) (by linarith))
   have hb : 0 ≤ b := div_nonneg (mul_nonneg (by linarith) (by linarith)) (by linarith)
-  have hba : b = (m : ℝ) ^ 2 * a := by dsimp [a, b]; field_simp [hm0, hn1]; ring
+  have hba : b = (m : ℝ) ^ 2 * a := by
+    dsimp [a, b]
+    field_simp [hm0, hn1]
   have hsqrt : Real.sqrt b = (m : ℝ) * Real.sqrt a := by
     apply (sq_eq_sq₀ (Real.sqrt_nonneg _) (mul_nonneg (by linarith) (Real.sqrt_nonneg _))).mp
     rw [mul_pow, Real.sq_sqrt ha, Real.sq_sqrt hb, hba]
@@ -49,9 +52,13 @@ lemma hierarchyCoefficient_eq_incidence (N m : ℕ)
     (Nat.choose N m : ℝ) / (N : ℝ) * Real.sqrt a
   rw [hsqrt]
   have hinc := choose_incidence N m (by omega) (by omega)
-  have hscaled := congrArg (fun t : ℝ => t * (m : ℝ) * Real.sqrt a) hinc
-  field_simp [hm0, hn]
-  nlinarith only [hscaled]
+  have hratio :
+      (Nat.choose (N - 1) (m - 1) : ℝ) / (m : ℝ) = (Nat.choose N m : ℝ) / (N : ℝ) :=
+    (div_eq_div_iff hm0 hn).mpr (by simpa only [mul_comm] using hinc)
+  calc
+    _ = ((Nat.choose (N - 1) (m - 1) : ℝ) / (m : ℝ)) * Real.sqrt a := by
+      field_simp [hm0]
+    _ = _ := by rw [hratio]
 
 lemma weighted_subset_sum_exchange (m : ℕ) (r : ι → ℝ) (a : Finset ι → ℝ) :
     (∑ S ∈ Finset.univ.powersetCard m, (∑ i ∈ S, r i) * a S) =
@@ -73,8 +80,7 @@ lemma weighted_subset_sum_exchange (m : ℕ) (r : ι → ℝ) (a : Finset ι →
       intro i _
       rw [← Finset.sum_filter, ← Finset.mul_sum]
 
-/-- The hierarchy from balanced directions, with no assumption on distinctness
-or on whether the reference point coincides with a vertex. -/
+/-- The hierarchy from balanced directions for an arbitrary indexed family. -/
 theorem BalancedDirections.faceDistanceSum_le {V : ι → E} {P : E}
     (d : BalancedDirections V P) (hN : 3 ≤ Fintype.card ι)
     (m : ℕ) (hm : 2 ≤ m) (hmN : m < Fintype.card ι) :
@@ -120,8 +126,8 @@ theorem BalancedDirections.faceDistanceSum_le {V : ι → E} {P : E}
       ring
     _ = _ := by rw [hierarchyCoefficient_eq_incidence (Fintype.card ι) m hN hm hmN]
 
-/-- **All-face geometric-median inequality.** The hypothesis is the actual
-global minimizing property of the sum of Euclidean distances. -/
+/-- **All-face geometric-median inequality.** The reference point minimizes
+the sum of distances to the indexed vertices. -/
 theorem geometricMedian_faceDistanceSum_le (V : ι → E) (P : E)
     (hP : IsGeometricMedian V P) (hN : 3 ≤ Fintype.card ι)
     (m : ℕ) (hm : 2 ≤ m) (hmN : m < Fintype.card ι) :
@@ -137,12 +143,8 @@ theorem geometricMedian_four_edges (V : Fin 4 → E) (P : E)
   have h := geometricMedian_faceDistanceSum_le V P hP (by decide) 2 (by decide) (by decide)
   have hc : hierarchyCoefficient 4 2 = Real.sqrt 3 / 2 := by
     norm_num [hierarchyCoefficient, Nat.choose]
-    have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 1 / 3)
-    have ht := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
-    have hroot : 3 * Real.sqrt (1 / 3) = Real.sqrt 3 := by
-      apply (sq_eq_sq₀ (mul_nonneg (by norm_num) (Real.sqrt_nonneg _))
-        (Real.sqrt_nonneg _)).mp
-      nlinarith only [hs, ht]
+    have hroot : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+    field_simp [Real.sqrt_ne_zero'.mpr (by norm_num : (0 : ℝ) < 3)]
     nlinarith only [hroot]
   simpa only [Fintype.card_fin, hc] using h
 

@@ -1,9 +1,5 @@
 # Higher-dimensional Shields and converse median equality
 
-Source draft, 2026-12-12. No Lean compiler, elaborator, build, tests, or CI
-were run. This document records the mathematical argument and its source
-declarations; it does not claim kernel acceptance or historical priority.
-
 ## 1. Statements and indexing
 
 `FiniteGeometry.faceDistanceSum V P m` sums distances to the closed convex
@@ -23,7 +19,7 @@ $$
 The first constant is optimal, even for strictly interior observation
 points. No optimality assertion is made for the second constant.
 
-The stronger finite-configuration vertex–edge theorem assumes only `N ≥ 4`,
+The stronger finite-configuration vertex-to-edge theorem assumes only `N ≥ 4`,
 distinct points, and enclosure of `P`. The ambient finite dimension may be
 arbitrary. Its weighted weak form, valid even with repeated vertices, is
 
@@ -223,14 +219,3 @@ the corresponding strict hierarchy theorem.
 
 Sources: `MedianEqualityFinite`, `MedianEqualitySaturation`,
 `MedianEqualityFaces`, and [MedianEquality](../ShieldsKazarinoff/MedianEquality.lean).
-
-## 6. Scope remaining outside this draft
-
-The exact weighted angular maximum, the optimal universal codimension-two
-coefficient, the boundary sharpness constructions, and the higher-dimensional
-edge-observation vertex–facet theorem are not supplied by this extension.
-The explicit general median sharpness model remains in `ℝ^N`; this is not a
-new formalized isometric realization in `ℝ^(N-1)`. The vertex–edge sharpness
-family above does live in its actual dimension `n`.
-
-All source files require a later elaboration and kernel-checking pass.

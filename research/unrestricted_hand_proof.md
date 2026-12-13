@@ -1,12 +1,7 @@
 # A hand proof of the sharp closed-face Kazarinoff inequality
 
-**Research proof draft, 12 December 2026.** This document gives a complete
-analytic argument. Its proof obligations are explicit inequalities and finite
-dimensional geometric arguments printed below. It requires no interval
-arithmetic, exhaustive computational search, certificate file, numerical
-optimization result, or external program. Software was used during discovery
-and to check displayed algebraic identities; those checks are not premises of
-the proof. This is not a Lean-verified or independently peer-reviewed result.
+The proof uses a deficit norm bound, a minimum enclosing ball construction
+for supporting planes, and nearest-point support arguments for closed faces.
 
 ## The theorem
 

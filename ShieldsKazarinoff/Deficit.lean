@@ -1,14 +1,17 @@
-import ShieldsKazarinoff.DeficitBox
-import ShieldsKazarinoff.DeficitExceptional
+module
+
+public import ShieldsKazarinoff.DeficitBox
+public import ShieldsKazarinoff.DeficitExceptional
 
 /-!
-# Public deficit norm theorem
+# The deficit norm bound
 
-This is the interface used by the supporting-plane argument. The imported
-face lemmas, the exceptional coefficient range, and the strict ellipse lift
-all have explicit proof scripts. No Lean compiler or build has been run on
-this draft; absence of admissions is not a claim of successful elaboration.
+The box bound and the exceptional coefficient estimate bound the repair
+vector used in the supporting-plane argument. The strict ellipse lift
+forces its positive-deficit directions to be horizontal at equality.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -22,17 +25,16 @@ theorem deficit_norm_le_one (d : DeficitData) : ‖d.repair‖ ≤ 1 := by
     have hlift := d.norm_sq_le_liftedValue
     rw [d.liftedValue_eq_boxValue ha] at hlift
     nlinarith [norm_nonneg d.repair]
-  · push_neg at ha
+  · push Not at ha
     exact le_of_lt (DeficitExceptional.exceptional_norm_lt_one d ha)
 
-/-- An equality vector has no nonzero vertical component attached to a
-positive deficit.  This follows from strictness of the ellipse lift and does
-not require the complete classification of sharp box configurations. -/
+/-- The direction at each positive deficit is horizontal when the repair
+vector has norm one. -/
 theorem deficit_norm_eq_one_horizontal (d : DeficitData) (h : ‖d.repair‖ = 1) :
     ∀ i, 0 < d.deficit i → d.vertical i = 0 := by
   have ha : ∀ i, 0 < triCap d.beta i := by
     by_contra hnot
-    push_neg at hnot
+    push Not at hnot
     have hstrict := DeficitExceptional.exceptional_norm_lt_one d hnot
     linarith only [h, hstrict]
   have hcap : ∀ i, 0 < d.cap i := by

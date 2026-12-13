@@ -1,8 +1,4 @@
-# Removing the facet-boundary certificate from the closed-face transfer
-
-Research proof draft, 2026-12-12. All arguments below are analytic. They use no
-finite partition, numerical inequality, interval arithmetic, or external
-certificate.
+# Stationarity on a triangular facet
 
 ## 1. Statement
 

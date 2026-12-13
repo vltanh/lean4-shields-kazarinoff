@@ -1,12 +1,14 @@
-import ShieldsKazarinoff.Common
+module
+
+public import ShieldsKazarinoff.Common
 
 /-!
 # A three-generator planar cone reduction
 
-Uncompiled draft.  This is the elementary conic Carathéodory step needed in
-the circumcenter case.  A nonzero linear relation is subtracted until one
-nonnegative coefficient vanishes.
+Subtract a linear relation until a nonnegative coefficient vanishes.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset Module
@@ -15,13 +17,13 @@ open scoped BigOperators RealInnerProductSpace
 namespace ShieldsKazarinoff
 
 lemma planar_triple_not_independent (axis : E3) (W : Fin 3 → E3)
-    (haxis : ‖axis‖ = 1) (hWaxis : ∀ j, ⟪W j, axis⟫_ℝ = 0) :
+    (haxis : ‖axis‖ = 1) (hWaxis : ∀ j, ⟪W j, axis⟫ = 0) :
     ¬ LinearIndependent ℝ W := by
   intro h
   let b : Basis (Fin 3) ℝ E3 := basisOfLinearIndependentOfCardEqFinrank h (by simp [E3])
   have hrepr : (∑ i, b.repr axis i • W i) = axis := by
     simpa only [b, coe_basisOfLinearIndependentOfCardEqFinrank] using b.sum_repr axis
-  have hinner := congrArg (fun X : E3 => ⟪X, axis⟫_ℝ) hrepr
+  have hinner := congrArg (fun X : E3 => ⟪X, axis⟫) hrepr
   simp only [sum_inner, real_inner_smul_left, hWaxis, mul_zero, Finset.sum_const_zero,
     real_inner_self_eq_norm_sq, haxis, one_pow] at hinner
   norm_num at hinner
@@ -66,7 +68,7 @@ theorem sparse_conic_weights (W : Fin 3 → E3) (α : Fin 3 → ℝ)
       ← Finset.smul_sum, hγ, smul_zero, sub_zero]
 
 theorem planar_sparse_weights (axis : E3) (W : Fin 3 → E3) {X : E3}
-    (haxis : ‖axis‖ = 1) (hWaxis : ∀ j, ⟪W j, axis⟫_ℝ = 0)
+    (haxis : ‖axis‖ = 1) (hWaxis : ∀ j, ⟪W j, axis⟫ = 0)
     (hX : X ∈ convexHull ℝ (Set.range W)) :
     ∃ β : Fin 3 → ℝ, (∀ i, 0 ≤ β i) ∧ (∃ i, β i = 0) ∧
       (∑ i, β i • W i) = X := by
@@ -81,7 +83,7 @@ theorem two_generator_circle_projection (v U W Z : E3) {R t α β : ℝ}
     (hv : v ≠ 0) (hR : 0 ≤ R) (hU : ‖U‖ = R) (hW : ‖W‖ = R) (hZ : ‖Z‖ = R)
     (hUZ : U ≠ Z) (hWZ : W ≠ Z) (ht : 0 < t) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hcomb : α • U + β • W = -t • v) :
-    ⟪v, U + W + Z⟫_ℝ < ‖v‖ * R := by
+    ⟪v, U + W + Z⟫ < ‖v‖ * R := by
   have hvn : 0 < ‖v‖ := norm_pos_iff.mpr hv
   have hRpos : 0 < R := by
     by_contra! hn
@@ -95,28 +97,29 @@ theorem two_generator_circle_projection (v U W Z : E3) {R t α β : ℝ}
     have hβ0 : β = 0 := by linarith
     have heq : (-t) • v = 0 := by simpa [hα0, hβ0] using hcomb.symm
     exact hv ((smul_eq_zero.mp heq).resolve_left (neg_ne_zero.mpr (ne_of_gt ht)))
-  have hinner : -R ^ 2 ≤ ⟪U, W⟫_ℝ := by
+  have hinner : -R ^ 2 ≤ ⟪U, W⟫ := by
     have h := neg_le_of_abs_le (abs_real_inner_le_norm U W)
     rw [hU, hW] at h
     nlinarith
-  have hdot : -t * ⟪v, U + W⟫_ℝ =
-      (α + β) * (R ^ 2 + ⟪U, W⟫_ℝ) := by
-    have h := congrArg (fun X : E3 => ⟪X, U + W⟫_ℝ) hcomb
+  have hdot : -t * ⟪v, U + W⟫ =
+      (α + β) * (R ^ 2 + ⟪U, W⟫) := by
+    have h := congrArg (fun X : E3 => ⟪X, U + W⟫) hcomb
     simp only [inner_add_left, inner_add_right, real_inner_smul_left,
       real_inner_self_eq_norm_sq, hU, hW, real_inner_comm U W] at h
-    nlinarith only [h]
-  have hpair : ⟪v, U + W⟫_ℝ ≤ 0 := by
-    have hp : 0 ≤ (α + β) * (R ^ 2 + ⟪U, W⟫_ℝ) :=
+    rw [inner_add_right]
+    linear_combination -h
+  have hpair : ⟪v, U + W⟫ ≤ 0 := by
+    have hp : 0 ≤ (α + β) * (R ^ 2 + ⟪U, W⟫) :=
       mul_nonneg hsum.le (by linarith)
-    have hn : t * ⟪v, U + W⟫_ℝ ≤ 0 := by linarith
-    exact (mul_nonpos_iff_of_pos_left ht).mp hn
-  have hthird : ⟪v, Z⟫_ℝ ≤ ‖v‖ * R := by
+    have hn : t * ⟪v, U + W⟫ ≤ 0 := by linarith
+    exact nonpos_of_mul_nonpos_right hn ht
+  have hthird : ⟪v, Z⟫ ≤ ‖v‖ * R := by
     simpa [hZ] using real_inner_le_norm v Z
   by_contra! hfail
   rw [inner_add_right] at hfail
-  have hpair0 : ⟪v, U + W⟫_ℝ = 0 := by linarith
-  have hthird_eq : ⟪v, Z⟫_ℝ = ‖v‖ * R := by linarith
-  have hgram : R ^ 2 + ⟪U, W⟫_ℝ = 0 := by
+  have hpair0 : ⟪v, U + W⟫ = 0 := by linarith
+  have hthird_eq : ⟪v, Z⟫ = ‖v‖ * R := by linarith
+  have hgram : R ^ 2 + ⟪U, W⟫ = 0 := by
     rw [hpair0, mul_zero] at hdot
     exact (mul_eq_zero.mp hdot.symm).resolve_left (ne_of_gt hsum)
   have hUW : U + W = 0 := by
@@ -126,12 +129,13 @@ theorem two_generator_circle_projection (v U W Z : E3) {R t α β : ℝ}
     exact norm_eq_zero.mp hnorm
   have hWU : W = -U := eq_neg_of_add_eq_zero_right hUW
   have hparallel : R • v = ‖v‖ • Z := by
-    have h := inner_eq_norm_mul_iff_real.mp (show ⟪v, Z⟫_ℝ = ‖v‖ * ‖Z‖ by
+    have h := inner_eq_norm_mul_iff_real.mp (show ⟪v, Z⟫ = ‖v‖ * ‖Z‖ by
       simpa [hZ] using hthird_eq)
     simpa [hZ] using h
   have hpairvec : (α - β) • U = -t • v := by
     rw [hWU] at hcomb
-    simpa [sub_smul, smul_neg, sub_eq_add_neg] using hcomb
+    rw [sub_smul, sub_eq_add_neg]
+    simpa only [smul_neg] using hcomb
   have hnormpair : |α - β| * R = t * ‖v‖ := by
     have h := congrArg (fun X : E3 => ‖X‖) hpairvec
     simpa [norm_smul, Real.norm_eq_abs, hU, abs_neg, abs_of_pos ht] using h
@@ -156,6 +160,6 @@ theorem two_generator_circle_projection (v U W Z : E3) {R t α β : ℝ}
   · rw [abs_of_neg (lt_of_not_ge hd)] at hnormpair
     have heq : R * (α - β) = -(t * ‖v‖) := by nlinarith only [hnormpair]
     rw [heq] at hscaled
-    exact hUZ (smul_right_injective (neg_ne_zero.mpr (ne_of_gt hT)) hscaled)
+    exact hUZ (smul_right_injective E3 (neg_ne_zero.mpr hT.ne') hscaled)
 
 end ShieldsKazarinoff

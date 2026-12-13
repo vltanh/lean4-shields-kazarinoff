@@ -1,17 +1,19 @@
-import ShieldsKazarinoff.ShieldsFacetIndexing
-import ShieldsKazarinoff.HalfspaceBounds
-import ShieldsKazarinoff.TransferProjection
+module
+
+public import ShieldsKazarinoff.ShieldsFacetIndexing
+public import ShieldsKazarinoff.HalfspaceBounds
+public import ShieldsKazarinoff.TransferProjection
 
 /-!
 # Actual closed-facet projection normals
 
-Positive face distances use the direction of the nearest point of the
-closed triangular face.  At distance zero we use the outward affine
-coordinate normal.  A ray-exit argument proves that these four unit
-vectors enclose the origin, including boundary points of the tetrahedron.
-No normal-enclosure or distance inequality is stored as an input field.
-Source-only, uncompiled draft.
+At positive distance the normal points toward the nearest point of the
+closed triangular face. At zero distance it is the outward affine
+coordinate normal. A ray-exit argument shows that these unit vectors
+enclose the origin at every point of the closed tetrahedron.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -71,49 +73,49 @@ lemma height_zero_iff_coord_zero (V : Config) (hV : Nondegenerate V)
 lemma normal_unit (V : Config) (hV : Nondegenerate V) (i : Fin 4) :
     ‖normal V hV i‖ = 1 := by
   by_cases h : height V i = 0
-  · simp only [normal, if_pos h]
+  · simp only [normal, ite_eq_left h]
     exact coordNormal_norm V hV i
-  · simp only [normal, if_neg h]
+  · simp only [normal, ite_eq_right h]
     exact (projection V i).normal_norm (lt_of_le_of_ne (height_nonneg V i) (Ne.symm h))
 
 lemma zero_height_inner_vertex (V : Config) (hV : Nondegenerate V)
     (hP : (0 : E3) ∈ carrier V) (i j : Fin 4) (hi : height V i = 0) (hji : j ≠ i) :
-    ⟪normal V hV i, V j⟫_ℝ = 0 := by
+    ⟪normal V hV i, V j⟫ = 0 := by
   have hc := (height_zero_iff_coord_zero V hV hP i).mp hi
   have hs := coord_slack V hV i (V j)
   rw [tetraCoord_vertex_other V hV i j hji, coordLevel, hc, zero_div] at hs
-  simp only [normal, if_pos hi]
+  simp only [normal, ite_eq_left hi]
   linarith
 
 lemma zero_height_inner_opposite (V : Config) (hV : Nondegenerate V)
     (hP : (0 : E3) ∈ carrier V) (i : Fin 4) (hi : height V i = 0) :
-    ⟪normal V hV i, V i⟫_ℝ < 0 := by
+    ⟪normal V hV i, V i⟫ < 0 := by
   have hc := (height_zero_iff_coord_zero V hV hP i).mp hi
   have hs := coord_slack V hV i (V i)
   rw [tetraCoord_vertex_same, coordLevel, hc, zero_div] at hs
   have hn : 0 < ‖coordGradient V hV i‖ := norm_pos_iff.mpr (coordGradient_ne_zero V hV i)
   have hp := one_div_pos.mpr hn
-  simp only [normal, if_pos hi]
+  simp only [normal, ite_eq_left hi]
   linarith
 
 lemma normal_vertex_lower (V : Config) (hV : Nondegenerate V)
     (hP : (0 : E3) ∈ carrier V) (i j : Fin 4) (hji : j ≠ i) :
-    height V i ≤ ⟪normal V hV i, V j⟫_ℝ := by
+    height V i ≤ ⟪normal V hV i, V j⟫ := by
   by_cases hi : height V i = 0
   · rw [zero_height_inner_vertex V hV hP i j hi hji, hi]
-  · simp only [normal, if_neg hi]
+  · simp only [normal, ite_eq_right hi]
     exact (projection V i).normal_inner_lower
       (lt_of_le_of_ne (height_nonneg V i) (Ne.symm hi)) hji
 
 lemma normal_face_lower (V : Config) (hV : Nondegenerate V)
     (hP : (0 : E3) ∈ carrier V) (i : Fin 4) {Y : E3} (hY : Y ∈ closedFace V i) :
-    height V i ≤ ⟪normal V hV i, Y⟫_ℝ := by
+    height V i ≤ ⟪normal V hV i, Y⟫ := by
   obtain ⟨w, hw, hs, hwi, hwY⟩ := closedFace_barycentric hY
   rw [← hwY, inner_sum]
   simp_rw [inner_smul_right]
   calc
     height V i = ∑ j, w j * height V i := by rw [← Finset.sum_mul, hs, one_mul]
-    _ ≤ ∑ j, w j * ⟪normal V hV i, V j⟫_ℝ := by
+    _ ≤ ∑ j, w j * ⟪normal V hV i, V j⟫ := by
       apply Finset.sum_le_sum
       intro j _
       by_cases hji : j = i
@@ -139,6 +141,7 @@ lemma coordinate_linear_reconstruct (V : Config) (hV : Nondegenerate V) (v : E3)
   have h (i : Fin 4) : (tetraCoord V hV i).linear v =
       tetraCoord V hV i v - tetraCoord V hV i 0 := by
     have hd := congrFun (tetraCoord V hV i).decomp v
+    simp only [Pi.add_apply] at hd
     linarith
   simp_rw [h, sub_smul]
   rw [Finset.sum_sub_distrib]
@@ -152,9 +155,9 @@ lemma coordinate_linear_reconstruct (V : Config) (hV : Nondegenerate V) (v : E3)
 The first affine coordinate to vanish supplies the required face. -/
 theorem exists_positive_inner (V : Config) (hV : Nondegenerate V)
     (hP : (0 : E3) ∈ carrier V) (v : E3) (hv : v ≠ 0) :
-    ∃ i, 0 < ⟪normal V hV i, v⟫_ℝ := by
+    ∃ i, 0 < ⟪normal V hV i, v⟫ := by
   by_contra hn
-  have hn' : ∀ i, ⟪normal V hV i, v⟫_ℝ ≤ 0 := by
+  have hn' : ∀ i, ⟪normal V hV i, v⟫ ≤ 0 := by
     intro i
     exact le_of_not_gt (fun hi => hn ⟨i, hi⟩)
   let l : Fin 4 → ℝ := fun i => tetraCoord V hV i 0
@@ -178,8 +181,8 @@ theorem exists_positive_inner (V : Config) (hV : Nondegenerate V)
     by_contra hli
     have hli0 : l i = 0 := le_antisymm (le_of_not_gt hli) (hl i)
     have hhi : height V i = 0 := (height_zero_iff_coord_zero V hV hP i).mpr hli0
-    have hni : ⟪normal V hV i, v⟫_ℝ = -(‖coordGradient V hV i‖⁻¹) * a i := by
-      simp only [normal, if_pos hhi, coordNormal, real_inner_smul_left, inner_coordGradient]
+    have hni : ⟪normal V hV i, v⟫ = -(‖coordGradient V hV i‖⁻¹) * a i := by
+      simp only [normal, ite_eq_left hhi, coordNormal, real_inner_smul_left, inner_coordGradient]
       rfl
     have hnorm : 0 < ‖coordGradient V hV i‖ := norm_pos_iff.mpr (coordGradient_ne_zero V hV i)
     have hpos : 0 < -(‖coordGradient V hV i‖⁻¹) * a i :=
@@ -222,7 +225,7 @@ theorem exists_positive_inner (V : Config) (hV : Nondegenerate V)
       have hc := (height_zero_iff_coord_zero V hV hP i).mp hh
       exact (ne_of_gt (haposl i hai)) hc
     exact lt_of_le_of_ne (height_nonneg V i) (Ne.symm hne)
-  have hprod : t * ⟪normal V hV i, v⟫_ℝ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (le_of_lt ht) (hn' i)
+  have hprod : t * ⟪normal V hV i, v⟫ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (le_of_lt ht) (hn' i)
   linarith
 
 /-- The normal enclosure is proved from compact nearest-point geometry. -/
@@ -239,7 +242,7 @@ theorem normal_enclosing (V : Config) (hV : Nondegenerate V)
     have hproj := closest_point_inner (convex_convexHull ℝ _) hX hmin (vertex_mem_carrier U i)
     rw [inner_neg_right, real_inner_comm X (U i)] at hi
     have hsq := sq_nonneg ‖X‖
-    change ‖X‖ ^ 2 ≤ ⟪X, normal V hV i⟫_ℝ at hproj
+    change ‖X‖ ^ 2 ≤ ⟪X, normal V hV i⟫ at hproj
     nlinarith
   obtain ⟨w, hw, hs, hv⟩ := carrier_barycentric hmem
   exact ⟨w, hw, hs, hv⟩
@@ -267,7 +270,7 @@ theorem normal_pairwise_distinct (V : Config) (hV : Nondegenerate V)
     · have hminpos : 0 < min (height V i) (height V j) := lt_min
         (lt_of_le_of_ne (height_nonneg V i) (Ne.symm hi))
         (lt_of_le_of_ne (height_nonneg V j) (Ne.symm hj))
-      have hall (k : Fin 4) : min (height V i) (height V j) ≤ ⟪normal V hV i, V k⟫_ℝ := by
+      have hall (k : Fin 4) : min (height V i) (height V j) ≤ ⟪normal V hV i, V k⟫ := by
         by_cases hki : k = i
         · subst k
           rw [heq]
@@ -278,7 +281,7 @@ theorem normal_pairwise_distinct (V : Config) (hV : Nondegenerate V)
         calc
           min (height V i) (height V j) = ∑ k, w k * min (height V i) (height V j) := by
             rw [← Finset.sum_mul, hs, one_mul]
-          _ ≤ ∑ k, w k * ⟪normal V hV i, V k⟫_ℝ :=
+          _ ≤ ∑ k, w k * ⟪normal V hV i, V k⟫ :=
             Finset.sum_le_sum (fun k _ => mul_le_mul_of_nonneg_left (hall k) (hw k))
           _ = 0 := by simp_rw [← inner_smul_right]; rw [← inner_sum, hv, inner_zero_right]
       linarith

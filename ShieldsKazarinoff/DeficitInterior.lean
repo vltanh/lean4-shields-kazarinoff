@@ -1,8 +1,12 @@
-import ShieldsKazarinoff.DeficitGram
-import ShieldsKazarinoff.DeficitCritical
-import ShieldsKazarinoff.DeficitOptimization
+module
+
+public import ShieldsKazarinoff.DeficitGram
+public import ShieldsKazarinoff.DeficitCritical
+public import ShieldsKazarinoff.DeficitOptimization
 
 /-! # Fully interior critical points, including normalization -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -16,7 +20,6 @@ lemma ratio_cap_interval (p : ℝ) (hp : 0 < p)
     Real.sqrt 2 - 1 < p ∧ p < Real.sqrt 2 + 1 := by
   have hid : p * (kappa - p - 1 / p) = kappa * p - p ^ 2 - 1 := by
     field_simp [ne_of_gt hp]
-    <;> ring
   have hpoly : 0 < kappa * p - p ^ 2 - 1 := by
     rw [← hid]
     exact mul_pos hp hcap
@@ -82,7 +85,6 @@ lemma geometric_mean_parameters (p q : ℝ) (hp : 0 < p) (hq : 0 < q)
       nlinarith [sqrt_two_sq]
     have hid : t * (kappa - t - 1 / t) = kappa * t - t ^ 2 - 1 := by
       field_simp [ne_of_gt ht]
-      <;> ring
     have hp : 0 < t * (kappa - t - 1 / t) := by rw [hid]; exact hpoly
     exact (mul_pos_iff_of_pos_left ht).mp hp
   exact ⟨ht, hsmall, hu, hd⟩
@@ -103,11 +105,15 @@ theorem normalized_product_bound (β : Triple) (hβ : ∀ i, 0 < β i)
   have hpId : kappa - p - 1 / p = triCap β (i + 2) := by
     dsimp [p, triCap, triCoefficient]
     fin_cases i <;> norm_num
-    all_goals field_simp [hn0, hn1, hn2] <;> ring
+    all_goals
+      field_simp [hn0, hn1, hn2]
+      ring
   have hqId : kappa - q - 1 / q = triCap β (i + 1) := by
     dsimp [q, triCap, triCoefficient]
     fin_cases i <;> norm_num
-    all_goals field_simp [hn0, hn1, hn2] <;> ring
+    all_goals
+      field_simp [hn0, hn1, hn2]
+      ring
   have hpCap : 0 < kappa - p - 1 / p := by rw [hpId]; exact ha _
   have hqCap : 0 < kappa - q - 1 / q := by rw [hqId]; exact ha _
   obtain ⟨ht, ht', hu, hd⟩ := geometric_mean_parameters p q hp hq hpCap hqCap
@@ -117,20 +123,24 @@ theorem normalized_product_bound (β : Triple) (hβ : ∀ i, 0 < β i)
     rw [ht2]
     dsimp [u, p, q, triCap, triCoefficient]
     field_simp [ne_of_gt (hβ i), ne_of_gt (hβ (i + 1)), ne_of_gt (hβ (i + 2))]
-    <;> ring
+    ring
   have hAId : (∑ j, triCap β j) = DeficitCritical.interiorSum t u := by
     dsimp [DeficitCritical.interiorSum]
     rw [ht2]
     dsimp [u, p, q, triCap, triCoefficient]
     fin_cases i <;> norm_num [Fin.sum_univ_succ]
-    all_goals field_simp [hn0, hn1, hn2] <;> ring
+    all_goals
+      field_simp [hn0, hn1, hn2]
+      ring
   have hBId : (∑ j, β j * triCap β j) / β i =
       DeficitCritical.interiorWeightedSum t u := by
     dsimp [DeficitCritical.interiorWeightedSum]
     rw [ht2]
     dsimp [u, p, q, triCap, triCoefficient]
     fin_cases i <;> norm_num [Fin.sum_univ_succ]
-    all_goals field_simp [hn0, hn1, hn2] <;> ring
+    all_goals
+      field_simp [hn0, hn1, hn2]
+      ring
   rw [haId, hAId, hBId]
   apply DeficitCritical.interior_normalized_bound t u ht ht' hu
   · rw [← haId]
@@ -146,16 +156,16 @@ lemma gram_symm (β : Triple) (i j : Fin 3) : triGram β i j = triGram β j i :=
   by_cases hij : i = j
   · subst j
     rfl
-  · simp only [triGram, if_neg hij, if_neg (Ne.symm hij)]
+  · simp only [triGram, ite_eq_right hij, ite_eq_right (Ne.symm hij)]
     congr 1 <;> ring
 
 lemma gradient_eq_inner (d : DeficitData) (x : Triple) (i : Fin 3) :
     boxGradient d.beta x i =
-      2 * ⟪d.v i, ∑ j, x j • d.v j⟫_ℝ +
+      2 * ⟪d.v i, ∑ j, x j • d.v j⟫ +
         boxLambda d.beta * (triCap d.beta i - 2 * x i) := by
   have hs (j : Fin 3) : triGram d.beta j i = triGram d.beta i j := gram_symm _ _ _
   have hi : (∑ j, x j * triGram d.beta i j) =
-      ⟪d.v i, ∑ j, x j • d.v j⟫_ℝ := by
+      ⟪d.v i, ∑ j, x j • d.v j⟫ := by
     simp only [inner_sum, real_inner_smul_right, d.inner_eq_triGram]
   simp only [boxGradient, hs, mul_add, Finset.sum_add_distrib]
   rw [hi]
@@ -167,28 +177,28 @@ lemma critical_identities (d : DeficitData)
     (∑ i, d.beta i * x i) = (∑ i, d.beta i * triCap d.beta i) / 2 ∧
     boxValue d.beta x = (boxLambda d.beta / 2) * ∑ i, triCap d.beta i * x i := by
   let W : E3 := ∑ i, x i • d.v i
-  have hg (i : Fin 3) : 2 * ⟪d.v i, W⟫_ℝ +
+  have hg (i : Fin 3) : 2 * ⟪d.v i, W⟫ +
       boxLambda d.beta * (triCap d.beta i - 2 * x i) = 0 := by
     rw [← gradient_eq_inner]
     exact hcrit i
-  have hλ : 0 < boxLambda d.beta := by
+  have hlam : 0 < boxLambda d.beta := by
     exact div_pos (Finset.sum_pos (fun i _ => ha i) Finset.univ_nonempty) sqrt_two_pos
-  have hbalance : (∑ i, d.beta i * ⟪d.v i, W⟫_ℝ) = 0 := by
+  have hbalance : (∑ i, d.beta i * ⟪d.v i, W⟫) = 0 := by
     calc
-      _ = ⟪∑ i, d.beta i • d.v i, W⟫_ℝ := by
+      _ = ⟪∑ i, d.beta i • d.v i, W⟫ := by
         simp only [sum_inner, real_inner_smul_left]
       _ = 0 := by rw [d.balance]; simp
-  have hnorm : (∑ i, x i * ⟪d.v i, W⟫_ℝ) = ‖W‖ ^ 2 := by
+  have hnorm : (∑ i, x i * ⟪d.v i, W⟫) = ‖W‖ ^ 2 := by
     calc
-      _ = ⟪W, W⟫_ℝ := by
+      _ = ⟪W, W⟫ := by
         dsimp [W]
         simp only [sum_inner, real_inner_smul_left]
       _ = _ := real_inner_self_eq_norm_sq W
-  have hβsum : 2 * (∑ i, d.beta i * ⟪d.v i, W⟫_ℝ) +
+  have hβsum : 2 * (∑ i, d.beta i * ⟪d.v i, W⟫) +
       boxLambda d.beta * ((∑ i, d.beta i * triCap d.beta i) -
         2 * (∑ i, d.beta i * x i)) = 0 := by
     calc
-      _ = ∑ i, d.beta i * (2 * ⟪d.v i, W⟫_ℝ +
+      _ = ∑ i, d.beta i * (2 * ⟪d.v i, W⟫ +
           boxLambda d.beta * (triCap d.beta i - 2 * x i)) := by
         simp only [Fin.sum_univ_succ]
         ring
@@ -197,7 +207,7 @@ lemma critical_identities (d : DeficitData)
       ((∑ i, triCap d.beta i * x i) - 2 * (∑ i, x i ^ 2)) = 0 := by
     rw [← hnorm]
     calc
-      _ = ∑ i, x i * (2 * ⟪d.v i, W⟫_ℝ +
+      _ = ∑ i, x i * (2 * ⟪d.v i, W⟫ +
           boxLambda d.beta * (triCap d.beta i - 2 * x i)) := by
         simp only [Fin.sum_univ_succ]
         ring
@@ -212,7 +222,7 @@ lemma critical_identities (d : DeficitData)
     ring
   constructor
   · rw [hbalance, mul_zero, zero_add] at hβsum
-    have hz := (mul_eq_zero.mp hβsum).resolve_left (ne_of_gt hλ)
+    have hz := (mul_eq_zero.mp hβsum).resolve_left (ne_of_gt hlam)
     linarith only [hz]
   · nlinarith only [hbox, hxsum]
 
@@ -232,14 +242,14 @@ theorem critical_value_le_constant (d : DeficitData)
     calc
       _ ≤ ∑ j, M * d.beta j * x j := Finset.sum_le_sum fun j _ => hterm j
       _ = _ := by simp only [Finset.mul_sum, mul_assoc]
-  have hλ : 0 ≤ boxLambda d.beta / 2 := by
+  have hlam : 0 ≤ boxLambda d.beta / 2 := by
     have hA : 0 < ∑ j, triCap d.beta j :=
       Finset.sum_pos (fun j _ => ha j) Finset.univ_nonempty
     exact div_nonneg (div_nonneg hA.le sqrt_two_pos.le) (by norm_num)
   calc
     boxValue d.beta x = (boxLambda d.beta / 2) * ∑ j, triCap d.beta j * x j := hvalue
     _ ≤ (boxLambda d.beta / 2) * (M * ∑ j, d.beta j * x j) :=
-      mul_le_mul_of_nonneg_left hsum hλ
+      mul_le_mul_of_nonneg_left hsum hlam
     _ = (∑ j, triCap d.beta j) * triCap d.beta i *
         ((∑ j, d.beta j * triCap d.beta j) / d.beta i) / (4 * Real.sqrt 2) := by
       rw [hweight]

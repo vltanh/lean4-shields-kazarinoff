@@ -1,13 +1,17 @@
-import ShieldsKazarinoff.CommonGeometry
-import ShieldsKazarinoff.PlanesCircle
+module
+
+public import ShieldsKazarinoff.CommonGeometry
+public import ShieldsKazarinoff.AngularBasic
+public import ShieldsKazarinoff.PlanesCircle
 
 /-!
-# The weighted triangle ingredient
+# Weighted triangle inequalities for closed segments
 
-Uncompiled source draft with no admitted goals.  Zero vertices are handled
-directly.  Zero barycentric coefficients are retained throughout the Gram
-argument, so no limiting or approximation theorem is needed.
+The Gram argument covers zero barycentric coefficients. An endpoint
+estimate treats a triangle vertex at the observation point.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -29,15 +33,15 @@ lemma norm_unitVector (A : E3) (hA : A ≠ 0) : ‖unitVector A‖ = 1 := by
 lemma radius_smul_unitVector (A : E3) (hA : A ≠ 0) : ‖A‖ • unitVector A = A := by
   rw [unitVector, smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hA), one_smul]
 
-def halfAngle (u v : E3) : ℝ := Real.sqrt ((1 + ⟪u, v⟫_ℝ) / 2)
+def halfAngle (u v : E3) : ℝ := Real.sqrt ((1 + ⟪u, v⟫) / 2)
 
 lemma halfAngle_nonneg (u v : E3) : 0 ≤ halfAngle u v := Real.sqrt_nonneg _
 
 lemma halfAngle_sq (u v : E3) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
-    2 * halfAngle u v ^ 2 = 1 + ⟪u, v⟫_ℝ := by
+    2 * halfAngle u v ^ 2 = 1 + ⟪u, v⟫ := by
   have hn := norm_add_sq_real u v
   rw [hu, hv] at hn
-  have hrad : 0 ≤ (1 + ⟪u, v⟫_ℝ) / 2 := by nlinarith [sq_nonneg ‖u + v‖]
+  have hrad : 0 ≤ (1 + ⟪u, v⟫) / 2 := by nlinarith [sq_nonneg ‖u + v‖]
   dsimp [halfAngle]
   rw [Real.sq_sqrt hrad]
   ring
@@ -48,32 +52,32 @@ lemma balanced_unit_gram_det_zero (u v w : E3)
     (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (hw : ‖w‖ = 1)
     (a b c : ℝ) (hs : 0 < a + b + c)
     (hbal : a • u + b • v + c • w = 0) :
-    1 + 2 * ⟪u, v⟫_ℝ * ⟪u, w⟫_ℝ * ⟪v, w⟫_ℝ -
-      ⟪u, v⟫_ℝ ^ 2 - ⟪u, w⟫_ℝ ^ 2 - ⟪v, w⟫_ℝ ^ 2 = 0 := by
-  have h0 := congrArg (fun X : E3 => ⟪u, X⟫_ℝ) hbal
-  have h1 := congrArg (fun X : E3 => ⟪v, X⟫_ℝ) hbal
-  have h2 := congrArg (fun X : E3 => ⟪w, X⟫_ℝ) hbal
+    1 + 2 * ⟪u, v⟫ * ⟪u, w⟫ * ⟪v, w⟫ -
+      ⟪u, v⟫ ^ 2 - ⟪u, w⟫ ^ 2 - ⟪v, w⟫ ^ 2 = 0 := by
+  have h0 := congrArg (fun X : E3 => ⟪u, X⟫) hbal
+  have h1 := congrArg (fun X : E3 => ⟪v, X⟫) hbal
+  have h2 := congrArg (fun X : E3 => ⟪w, X⟫) hbal
   simp only [inner_add_right, inner_smul_right, inner_zero_right,
     real_inner_self_eq_norm_sq, hu, hv, hw, one_pow, mul_one] at h0 h1 h2
   rw [real_inner_comm u v] at h1
   rw [real_inner_comm u w, real_inner_comm v w] at h2
-  let D : ℝ := 1 + 2 * ⟪u, v⟫_ℝ * ⟪u, w⟫_ℝ * ⟪v, w⟫_ℝ -
-    ⟪u, v⟫_ℝ ^ 2 - ⟪u, w⟫_ℝ ^ 2 - ⟪v, w⟫_ℝ ^ 2
+  let D : ℝ := 1 + 2 * ⟪u, v⟫ * ⟪u, w⟫ * ⟪v, w⟫ -
+    ⟪u, v⟫ ^ 2 - ⟪u, w⟫ ^ 2 - ⟪v, w⟫ ^ 2
   have haD : a * D = 0 := by
     dsimp [D]
-    linear_combination (1 - ⟪v, w⟫_ℝ ^ 2) * h0 +
-      (⟪u, w⟫_ℝ * ⟪v, w⟫_ℝ - ⟪u, v⟫_ℝ) * h1 +
-      (⟪u, v⟫_ℝ * ⟪v, w⟫_ℝ - ⟪u, w⟫_ℝ) * h2
+    linear_combination (1 - ⟪v, w⟫ ^ 2) * h0 +
+      (⟪u, w⟫ * ⟪v, w⟫ - ⟪u, v⟫) * h1 +
+      (⟪u, v⟫ * ⟪v, w⟫ - ⟪u, w⟫) * h2
   have hbD : b * D = 0 := by
     dsimp [D]
-    linear_combination (⟪u, w⟫_ℝ * ⟪v, w⟫_ℝ - ⟪u, v⟫_ℝ) * h0 +
-      (1 - ⟪u, w⟫_ℝ ^ 2) * h1 +
-      (⟪u, v⟫_ℝ * ⟪u, w⟫_ℝ - ⟪v, w⟫_ℝ) * h2
+    linear_combination (⟪u, w⟫ * ⟪v, w⟫ - ⟪u, v⟫) * h0 +
+      (1 - ⟪u, w⟫ ^ 2) * h1 +
+      (⟪u, v⟫ * ⟪u, w⟫ - ⟪v, w⟫) * h2
   have hcD : c * D = 0 := by
     dsimp [D]
-    linear_combination (⟪u, v⟫_ℝ * ⟪v, w⟫_ℝ - ⟪u, w⟫_ℝ) * h0 +
-      (⟪u, v⟫_ℝ * ⟪u, w⟫_ℝ - ⟪v, w⟫_ℝ) * h1 +
-      (1 - ⟪u, v⟫_ℝ ^ 2) * h2
+    linear_combination (⟪u, v⟫ * ⟪v, w⟫ - ⟪u, w⟫) * h0 +
+      (⟪u, v⟫ * ⟪u, w⟫ - ⟪v, w⟫) * h1 +
+      (1 - ⟪u, v⟫ ^ 2) * h2
   have hD : (a + b + c) * D = 0 := by linear_combination haD + hbD + hcD
   exact (mul_eq_zero.mp hD).resolve_left (ne_of_gt hs)
 
@@ -85,18 +89,18 @@ lemma balanced_halfAngle_identity (u v w : E3)
       2 * halfAngle u v * halfAngle u w * halfAngle v w = 1 := by
   have hn := balanced_unit_triple_sum_norm_le_one ha hb hc hs hu hv hw hbal
   have hnorm : ‖u + v + w‖ ^ 2 =
-      3 + 2 * (⟪u, v⟫_ℝ + ⟪u, w⟫_ℝ + ⟪v, w⟫_ℝ) := by
+      3 + 2 * (⟪u, v⟫ + ⟪u, w⟫ + ⟪v, w⟫) := by
     rw [norm_add_sq_real, norm_add_sq_real, inner_add_left, hu, hv, hw]
     ring
-  have hsum : ⟪u, v⟫_ℝ + ⟪u, w⟫_ℝ + ⟪v, w⟫_ℝ ≤ -1 := by
+  have hsum : ⟪u, v⟫ + ⟪u, w⟫ + ⟪v, w⟫ ≤ -1 := by
     nlinarith [norm_nonneg (u + v + w)]
   have hdet := balanced_unit_gram_det_zero u v w hu hv hw a b c hs hbal
   have h01 := halfAngle_sq u v hu hv
   have h02 := halfAngle_sq u w hu hw
   have h12 := halfAngle_sq v w hv hw
-  have hg01 : ⟪u, v⟫_ℝ = 2 * halfAngle u v ^ 2 - 1 := by linarith
-  have hg02 : ⟪u, w⟫_ℝ = 2 * halfAngle u w ^ 2 - 1 := by linarith
-  have hg12 : ⟪v, w⟫_ℝ = 2 * halfAngle v w ^ 2 - 1 := by linarith
+  have hg01 : ⟪u, v⟫ = 2 * halfAngle u v ^ 2 - 1 := by linarith
+  have hg02 : ⟪u, w⟫ = 2 * halfAngle u w ^ 2 - 1 := by linarith
+  have hg12 : ⟪v, w⟫ = 2 * halfAngle v w ^ 2 - 1 := by linarith
   have hleft : 0 ≤ 1 - halfAngle u v ^ 2 - halfAngle u w ^ 2 - halfAngle v w ^ 2 := by
     linarith
   have hright : 0 ≤ 2 * halfAngle u v * halfAngle u w * halfAngle v w := by
@@ -108,37 +112,6 @@ lemma balanced_halfAngle_identity (u v w : E3)
     rw [hg01, hg02, hg12] at hdet
     linear_combination -(1 / 4 : ℝ) * hdet
   have heq := (sq_eq_sq₀ hleft hright).mp hsquares
-  linarith
-
-/-- A scalar square completion proves the half-angle matrix is positive
-semidefinite, including its singular endpoint cases. -/
-lemma halfAngle_quadratic_nonneg (a b c X Y Z : ℝ)
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
-    (hdet : a ^ 2 + b ^ 2 + c ^ 2 + 2 * a * b * c = 1) :
-    2 * (a * X * Y + b * X * Z + c * Y * Z) ≤ X ^ 2 + Y ^ 2 + Z ^ 2 := by
-  let Q : ℝ := X ^ 2 + Y ^ 2 + Z ^ 2 -
-    2 * (a * X * Y + b * X * Z + c * Y * Z)
-  have hprod : 0 ≤ 2 * a * b * c := by positivity
-  have ha_sq : a ^ 2 ≤ 1 := by nlinarith [sq_nonneg b, sq_nonneg c]
-  have hQ : 0 ≤ Q := by
-    by_cases hA : 0 < 1 - a ^ 2
-    · have hid : (1 - a ^ 2) * Q =
-          ((1 - a ^ 2) * Y - (c + a * b) * Z) ^ 2 +
-          (1 - a ^ 2) * (X - a * Y - b * Z) ^ 2 := by
-        dsimp [Q]
-        linear_combination -(Z ^ 2) * hdet
-      have hnonneg : 0 ≤ (1 - a ^ 2) * Q := by
-        rw [hid]
-        exact add_nonneg (sq_nonneg _) (mul_nonneg hA.le (sq_nonneg _))
-      exact nonneg_of_mul_nonneg_left hnonneg hA
-    · have ha1 : a = 1 := by nlinarith
-      have hbc : 0 ≤ 2 * b * c := by positivity
-      have hb0 : b = 0 := by rw [ha1] at hdet; nlinarith [sq_nonneg c, hbc]
-      have hc0 : c = 0 := by rw [ha1, hb0] at hdet; nlinarith
-      dsimp [Q]
-      rw [ha1, hb0, hc0]
-      nlinarith [sq_nonneg (X - Y), sq_nonneg Z]
-  dsimp [Q] at hQ
   linarith
 
 /-- The angle-bisector comparison point gives the sharp segment bound. -/
@@ -194,10 +167,10 @@ lemma segmentDistance_zero_right (A : E3) : segmentDistance A 0 = 0 :=
 lemma two_weight_segment_bound (A B : E3) (x y : ℝ) :
     2 * x * y * segmentDistance A B ≤ x ^ 2 * ‖A‖ + y ^ 2 * ‖B‖ := by
   have hA : segmentDistance A B ≤ ‖A‖ := by
-    simpa only [dist_zero_left] using
+    simpa only [segmentDistance, dist_zero_left] using
       Metric.infDist_le_dist_of_mem (x := (0 : E3)) (left_mem_segment ℝ A B)
   have hB : segmentDistance A B ≤ ‖B‖ := by
-    simpa only [dist_zero_left] using
+    simpa only [segmentDistance, dist_zero_left] using
       Metric.infDist_le_dist_of_mem (x := (0 : E3)) (right_mem_segment ℝ A B)
   have hd : 0 ≤ segmentDistance A B := Metric.infDist_nonneg
   have h1 := mul_nonneg (sq_nonneg x) (sub_nonneg.mpr hA)
@@ -211,7 +184,10 @@ lemma triangle_zero_barycentric (A B C : E3)
       a • A + b • B + c • C = 0 := by
   let v : Fin 3 → E3 := ![A, B, C]
   have hz : (0 : E3) ∈ convexHull ℝ (v '' Set.univ) := by
-    simpa [v, triangleHull] using hzero
+    have hrange : v '' Set.univ = {A, B, C} := by
+      ext X
+      simp [v, Set.mem_range, Fin.exists_fin_succ, or_comm, or_left_comm, or_assoc]
+    rwa [hrange]
   obtain ⟨w, hw, hws, _, hwV⟩ := indexedHull_barycentric v Set.univ hz
   refine ⟨w 0, w 1, w 2, hw 0, hw 1, hw 2, ?_, ?_⟩
   · simpa [Fin.sum_univ_three, add_assoc] using hws

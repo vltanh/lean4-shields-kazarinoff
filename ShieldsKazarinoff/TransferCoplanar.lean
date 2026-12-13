@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.TransferStrata
+module
+
+public import ShieldsKazarinoff.TransferStrata
 
 /-!
-# The bound for collapsed tetrahedra
+# Closed-face bound for collapsed tetrahedra
 
-Uncompiled source draft, with no admitted proof steps.  The proof works
-directly with affine dependence and nonnegative coefficients.  Repeated
-vertices, collinear configurations, and zero coefficients are included.
+An affine dependence produces enclosing faces with distinct omitted
+indices. The proof allows repeated vertices and zero coefficients.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -21,7 +24,7 @@ lemma barycentric_push_to_zero (V : Config) (w d : Fin 4 → ℝ)
     (hwV : (∑ i, w i • V i) = 0)
     (hds : (∑ i, d i) = 0) (hdV : (∑ i, d i • V i) = 0)
     (hpos : ∃ i, 0 < d i) :
-    ∃ i (q : Fin 4 → ℝ), 0 < d i ∧ q i = 0 ∧
+    ∃ (i : Fin 4) (q : Fin 4 → ℝ), 0 < d i ∧ q i = 0 ∧
       (∀ j, 0 ≤ q j) ∧ (∑ j, q j) = 1 ∧ (∑ j, q j • V j) = 0 := by
   classical
   let S : Finset (Fin 4) := Finset.univ.filter (fun i => 0 < d i)
@@ -57,7 +60,7 @@ lemma degenerate_two_enclosing_faces (V : Config) (hV : ¬ Nondegenerate V)
   classical
   obtain ⟨w, hw, hws, hwV⟩ := carrier_barycentric hzero
   rw [nondegenerate_iff] at hV
-  push_neg at hV
+  push Not at hV
   obtain ⟨d, hds, hdV, k, hdk⟩ := hV
   have hnonzero : ∃ k ∈ (Finset.univ : Finset (Fin 4)), d k ≠ 0 :=
     ⟨k, Finset.mem_univ k, hdk⟩
@@ -91,10 +94,10 @@ lemma zero_mem_triangleHull_of_relation (A B C : E3) (a b c : ℝ)
     fin_cases i <;> simp only [q, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two] <;> exact div_nonneg (by assumption) hs.le
   have hqs : (∑ i, q i) = 1 := by
-    simp only [q, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two]
-    dsimp [L]
-    field_simp [ne_of_gt hs] <;> ring
+    rw [Fin.sum_univ_three]
+    change a / L + b / L + c / L = 1
+    rw [← add_div, ← add_div]
+    exact div_self hs.ne'
   have hqV : (∑ i, q i • v i) = 0 := by
     have hscaled := congrArg (fun X : E3 => L⁻¹ • X) hrel
     simpa [q, v, Fin.sum_univ_three, smul_add, smul_smul,
@@ -102,7 +105,10 @@ lemma zero_mem_triangleHull_of_relation (A B C : E3) (a b c : ℝ)
   have hmem := mem_indexedHull_of_barycentric v Set.univ q hq hqs
     (fun i hi => (hi (Set.mem_univ i)).elim)
   rw [hqV] at hmem
-  simpa [triangleHull, v] using hmem
+  have hrange : v '' Set.univ = {A, B, C} := by
+    ext X
+    simp [v, or_comm, or_left_comm, or_assoc]
+  rwa [hrange] at hmem
 
 /-- Positive coefficients at the two third vertices allow their midpoint
 to replace both vertices in an enclosing triangle with the common edge. -/
@@ -116,11 +122,11 @@ lemma midpoint_encloses_of_two_faces (V : Config)
   let b : ℝ := q 1 / q 3 + r 1 / r 2
   have ha : 0 ≤ a := add_nonneg (div_nonneg (hq 0) hq3.le) (div_nonneg (hr 0) hr2.le)
   have hb : 0 ≤ b := add_nonneg (div_nonneg (hq 1) hq3.le) (div_nonneg (hr 1) hr2.le)
-  have hqrel : q 0 / q 3 • V 0 + q 1 / q 3 • V 1 + V 3 = 0 := by
+  have hqrel : (q 0 / q 3) • V 0 + (q 1 / q 3) • V 1 + V 3 = 0 := by
     have h := congrArg (fun X : E3 => (q 3)⁻¹ • X) hqV
     simpa [Fin.sum_univ_succ, hq2, smul_add, smul_smul,
       div_eq_mul_inv, mul_comm, ne_of_gt hq3, add_assoc] using h
-  have hrrel : r 0 / r 2 • V 0 + r 1 / r 2 • V 1 + V 2 = 0 := by
+  have hrrel : (r 0 / r 2) • V 0 + (r 1 / r 2) • V 1 + V 2 = 0 := by
     have h := congrArg (fun X : E3 => (r 2)⁻¹ • X) hrV
     simpa [Fin.sum_univ_succ, hr3, smul_add, smul_smul,
       div_eq_mul_inv, mul_comm, ne_of_gt hr2, add_assoc] using h
@@ -132,8 +138,8 @@ lemma midpoint_encloses_of_two_faces (V : Config)
     dsimp [a, b]
     simp only [add_smul]
     calc
-      _ = (q 0 / q 3 • V 0 + q 1 / q 3 • V 1 + V 3) +
-        (r 0 / r 2 • V 0 + r 1 / r 2 • V 1 + V 2) := by abel
+      _ = ((q 0 / q 3) • V 0 + (q 1 / q 3) • V 1 + V 3) +
+        ((r 0 / r 2) • V 0 + (r 1 / r 2) • V 1 + V 2) := by abel
       _ = 0 := by rw [hqrel, hrrel, add_zero]
   exact zero_mem_triangleHull_of_relation (V 0) (V 1) _ a b 2
     ha hb (by norm_num) (by linarith) hrel
@@ -193,7 +199,8 @@ lemma closed_bound_of_two_ordered_faces (V : Config)
   have hmidnorm : 2 * ‖E‖ = ‖V 2 + V 3‖ := by
     dsimp [E]
     rw [midpoint_eq_smul_add, norm_smul]
-    norm_num
+    norm_num [Real.norm_eq_abs]
+    ring
   have hmidle : 2 * ‖E‖ ≤ ‖V 2‖ + ‖V 3‖ := by rw [hmidnorm]; exact norm_add_le _ _
   have hR : vertexSum V 0 = ‖V 0‖ + ‖V 1‖ + ‖V 2‖ + ‖V 3‖ := by
     simp [vertexSum, Fin.sum_univ_succ] <;> ring

@@ -1,9 +1,6 @@
-# Supporting-plane Lean draft status
+# Supporting-plane proof map
 
-Source-only draft. No Lean compiler, Lake build, test, CI run, or theorem
-elaboration has been executed.
-
-## Explicit proof scripts
+## Modules
 
 - `PlanesAlgebra.lean`: determinant form of two-dimensional Cauchy; the
   circumcenter scalar comparison; the complete two-support selection
@@ -37,24 +34,7 @@ elaboration has been executed.
 - `PlanesTwoSupport.lean`: antipodality of the two-point support, the intrinsic
   orthonormal coordinate frame, exchange of the two remaining vertices,
   circumcircle coordinates, and exact apex numerator/altitude identities.
-- `PlanesCoordinates.lean` (written by the parent agent): construction of
+- `PlanesCoordinates.lean`: construction of
   the oriented plane model from affine-basis coordinates and Riesz duality.
 
-## Current status
-
-All thirteen `Planes*.lean` modules contain complete proof scripts, with no
-`sorry`, `admit`, custom axioms, opaque proof assumptions, or native decision
-procedures. The previously isolated coordinate obligations P01–P04 have been
-replaced by explicit scripts.
-
-`RepairGeometry`, `RadialGeometry`, and the coordinate structures contain
-geometric data and incidence/coordinate identities. Their constructors are
-provided; none assumes the target supporting-plane inequality or a good apex
-margin.
-
-The public unrestricted statements are `supporting_plane_strict` and
-`supporting_plane_bound`. This is an uncompiled formalization draft, not a
-kernel-checked formalization. Source review has checked the mathematical
-dependencies and several API names against the pinned Mathlib source; that
-does not establish elaboration or tactic success. The first authorized build
-may require syntax, API, coercion, or tactic repairs.
+The entry points are [`supporting_plane_strict` and `supporting_plane_bound`](../ShieldsKazarinoff/Planes.lean).

@@ -1,14 +1,17 @@
-import ShieldsKazarinoff.DeficitGram
-import ShieldsKazarinoff.DeficitSymmetry
+module
+
+public import ShieldsKazarinoff.DeficitGram
+public import ShieldsKazarinoff.DeficitSymmetry
 
 /-!
 # Nonpositive untruncated caps
 
-The scalar estimate below handles the exceptional coefficient range directly.
-It gives the uniform strict bound `‖repair‖² ≤ 17/18`. The sorting adapter
-uses a permutation, scale invariance, and the explicit symmetric formula for
-the coefficients. All proofs are uncompiled source drafts.
+The scalar estimate for a nonpositive untruncated cap gives the uniform
+bound `‖repair‖² ≤ 17/18`. Sorting uses a permutation, scale invariance,
+and the symmetric formula for the coefficients.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -21,7 +24,6 @@ lemma ratio_sum_ge_two (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     2 ≤ a / b + b / a := by
   have hid : a / b + b / a = (a ^ 2 + b ^ 2) / (a * b) := by
     field_simp [ne_of_gt ha, ne_of_gt hb]
-    <;> ring
   rw [hid]
   apply (le_div_iff₀ (mul_pos ha hb)).2
   nlinarith [sq_nonneg (a - b)]
@@ -44,11 +46,11 @@ lemma two_caps_square_bound (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
       (show 0 ≤ a + b - 1 / 3 by linarith)
     nlinarith only [hprod, hsum]
 
-def capLeft (r b : ℝ) : ℝ := max 0 (kappa - (b + 1 / b))
+def capLeft (_r b : ℝ) : ℝ := max 0 (kappa - (b + 1 / b))
 def capRight (r b : ℝ) : ℝ := max 0 (kappa - (r / b + b / r))
 
 lemma sorted_cap_sum_lt (r b : ℝ) (hr : 1 ≤ r) (hb : 1 ≤ b)
-    (hbr : b ≤ r) (hinactive : kappa ≤ r + 1 / r) :
+    (_hbr : b ≤ r) (hinactive : kappa ≤ r + 1 / r) :
     capLeft r b + capRight r b < (4 : ℝ) / 3 := by
   have hrpos : 0 < r := by linarith
   have hbpos : 0 < b := by linarith
@@ -66,13 +68,13 @@ lemma sorted_cap_sum_lt (r b : ℝ) (hr : 1 ≤ r) (hb : 1 ≤ b)
       have hpq : p * q = r + 2 + 1 / r := by
         dsimp [p, q]
         field_simp [ne_of_gt hrpos, ne_of_gt hbpos]
-        <;> ring
+        ring
       have hprod : kappa + 2 ≤ p * q := by rw [hpq]; linarith
       have hsum : capLeft r b + capRight r b = 2 * kappa - (p + q) := by
         rw [capLeft, capRight, max_eq_right (le_of_lt hL), max_eq_right (le_of_lt hR)]
         dsimp [p, q]
         field_simp [ne_of_gt hrpos, ne_of_gt hbpos]
-        <;> ring
+        ring
       have hgap : (2 * kappa - (4 : ℝ) / 3) ^ 2 < 4 * (kappa + 2) := by
         dsimp [kappa]
         nlinarith [sqrt_two_sq, sqrt_two_gt_seven_fifths]
@@ -120,7 +122,7 @@ theorem exceptional_cap_geometry (d : DeficitData)
     (h : ∃ i, triCap d.beta i ≤ 0) :
     (∑ i, d.cap i) < (4 : ℝ) / 3 ∧
     (∑ i, d.cap i ^ 2) ≤ (17 : ℝ) / 18 ∧
-    (∀ i j, i ≠ j → 0 < d.cap i → 0 < d.cap j → ⟪d.v i, d.v j⟫_ℝ ≤ 0) := by
+    (∀ i j, i ≠ j → 0 < d.cap i → 0 < d.cap j → ⟪d.v i, d.v j⟫ ≤ 0) := by
   classical
   let e : Equiv.Perm (Fin 3) := Tuple.sortDesc d.beta
   have hsort : Antitone (d.beta ∘ e) := Tuple.antitone_sortDesc d.beta
@@ -142,7 +144,6 @@ theorem exceptional_cap_geometry (d : DeficitData)
     change d.beta (e 1) / m + m / d.beta (e 1) = b + 1 / b
     dsimp [b]
     field_simp [hm0, ne_of_gt (d.beta_pos (e 1))]
-    ring
   have hT1 : triCoefficient d.beta (e 1) = r + 1 / r := by
     rw [← DeficitSymmetry.coefficient_perm d.beta d.beta_pos e 1]
     change m / d.beta (e 0) + d.beta (e 0) / m = r + 1 / r
@@ -154,14 +155,16 @@ theorem exceptional_cap_geometry (d : DeficitData)
     change d.beta (e 0) / d.beta (e 1) + d.beta (e 1) / d.beta (e 0) = r / b + b / r
     dsimp [r, b]
     field_simp [hm0, ne_of_gt (d.beta_pos (e 0)), ne_of_gt (d.beta_pos (e 1))]
-    ring
   have hTmax : ∀ k, triCoefficient d.beta (e k) ≤ r + 1 / r := by
     intro k
     fin_cases k
-    · rw [hT0]
+    · change triCoefficient d.beta (e 0) ≤ _
+      rw [hT0]
       exact DeficitSymmetry.ratio_monotone r b hr hb hbr
-    · rw [hT1]
-    · rw [hT2]
+    · change triCoefficient d.beta (e 1) ≤ _
+      rw [hT1]
+    · change triCoefficient d.beta (e 2) ≤ _
+      rw [hT2]
       exact DeficitSymmetry.inner_ratio_le_outer r b hr hb hbr
   have hinactive : kappa ≤ r + 1 / r := by
     obtain ⟨i, hi⟩ := h
@@ -197,15 +200,15 @@ theorem exceptional_cap_geometry (d : DeficitData)
       rw [← Equiv.sum_comp e (fun i => d.beta i ^ 2)]
       simp [Fin.sum_univ_succ, add_assoc]
     have hne02 : e 0 ≠ e 2 := e.injective.ne (by decide)
-    have hinner : ⟪d.v (e 0), d.v (e 2)⟫_ℝ = (b ^ 2 - r ^ 2 - 1) / (2 * r) := by
-      rw [d.inner_eq_triGram, triGram, if_neg hne02, hsumβ]
+    have hinner : ⟪d.v (e 0), d.v (e 2)⟫ = (b ^ 2 - r ^ 2 - 1) / (2 * r) := by
+      rw [d.inner_eq_triGram, triGram, ite_eq_right hne02, hsumβ]
       dsimp [r, b, m]
       field_simp [ne_of_gt (d.beta_pos (e 0)), ne_of_gt (d.beta_pos (e 2))]
       ring
-    have houter : ⟪d.v (e 0), d.v (e 2)⟫_ℝ ≤ 0 := by
+    have houter : ⟪d.v (e 0), d.v (e 2)⟫ ≤ 0 := by
       rw [hinner]
       exact (sorted_outer_cross_negative r b hr hb hbr).le
-    have hreverse : ⟪d.v (e 2), d.v (e 0)⟫_ℝ ≤ 0 := by
+    have hreverse : ⟪d.v (e 2), d.v (e 0)⟫ ≤ 0 := by
       simpa only [real_inner_comm] using houter
     intro i j hij hi hj
     obtain ⟨a, rfl⟩ := e.surjective i
@@ -216,20 +219,20 @@ theorem exceptional_cap_geometry (d : DeficitData)
       | exact (hac rfl).elim
       | exact houter
       | exact hreverse
-      | (rw [hcap1] at hi; linarith)
-      | (rw [hcap1] at hj; linarith)
+      | exact ((ne_of_gt hi : d.cap (e 1) ≠ 0) hcap1).elim
+      | exact ((ne_of_gt hj : d.cap (e 1) ≠ 0) hcap1).elim
 
 theorem horizontal_norm_sq_le_sum_sq (d : DeficitData)
     (hcross : ∀ i j, i ≠ j → 0 < d.cap i → 0 < d.cap j →
-      ⟪d.v i, d.v j⟫_ℝ ≤ 0) :
+      ⟪d.v i, d.v j⟫ ≤ 0) :
     ‖d.horizontalVector‖ ^ 2 ≤ ∑ i, d.horizontal i ^ 2 := by
   have hterm (i j : Fin 3) :
-      d.horizontal i * d.horizontal j * ⟪d.v i, d.v j⟫_ℝ ≤
+      d.horizontal i * d.horizontal j * ⟪d.v i, d.v j⟫ ≤
         if i = j then d.horizontal i ^ 2 else 0 := by
     by_cases hij : i = j
     · subst j
-      simp [real_inner_self_eq_norm_sq, d.v_norm, pow_two]
-    · simp only [if_neg hij]
+      simp [d.v_norm, pow_two]
+    · simp only [ite_eq_right hij]
       by_cases hi : d.horizontal i = 0
       · simp [hi]
       by_cases hj : d.horizontal j = 0
@@ -245,10 +248,12 @@ theorem horizontal_norm_sq_le_sum_sq (d : DeficitData)
         (hcross i j hij hi' hj')
   calc
     ‖d.horizontalVector‖ ^ 2 =
-        ∑ i, ∑ j, d.horizontal i * d.horizontal j * ⟪d.v i, d.v j⟫_ℝ := by
+        ∑ i, ∑ j, d.horizontal i * d.horizontal j * ⟪d.v i, d.v j⟫ := by
       rw [← real_inner_self_eq_norm_sq]
       simp only [DeficitData.horizontalVector, sum_inner, inner_sum,
         real_inner_smul_left, real_inner_smul_right, mul_assoc]
+      exact Finset.sum_congr rfl fun i _ =>
+        Finset.sum_congr rfl fun j _ => by rw [real_inner_comm (d.v i) (d.v j)]
     _ ≤ ∑ i, ∑ j, if i = j then d.horizontal i ^ 2 else 0 :=
       Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hterm i j
     _ = _ := by simp
@@ -256,22 +261,24 @@ theorem horizontal_norm_sq_le_sum_sq (d : DeficitData)
 theorem exceptional_norm_sq_bound (d : DeficitData)
     (h : ∃ i, triCap d.beta i ≤ 0) : ‖d.repair‖ ^ 2 ≤ (17 : ℝ) / 18 := by
   obtain ⟨hA, hsquares, hcross⟩ := exceptional_cap_geometry d h
-  have hλ : d.capSum / Real.sqrt 2 ≤ 1 := by
+  have hlam : d.capSum / Real.sqrt 2 ≤ 1 := by
     apply (div_le_iff₀ sqrt_two_pos).2
     dsimp [DeficitData.capSum]
     linarith [sqrt_two_gt_seven_fifths]
   have hterm (i : Fin 3) :
       d.horizontal i ^ 2 + (d.capSum / Real.sqrt 2) *
         d.horizontal i * (d.cap i - d.horizontal i) ≤ d.cap i ^ 2 := by
-    have hp := mul_le_mul_of_nonneg_right hλ (d.variance_nonneg i)
+    have hp := mul_le_mul_of_nonneg_right hlam (d.variance_nonneg i)
     have hcap := mul_nonneg (d.cap_nonneg i)
       (sub_nonneg.mpr (d.horizontal_le_cap i))
     nlinarith only [hp, hcap]
   calc
     ‖d.repair‖ ^ 2 ≤ d.liftedValue := d.norm_sq_le_liftedValue
     _ ≤ (∑ i, d.horizontal i ^ 2) + (d.capSum / Real.sqrt 2) *
-        ∑ i, d.horizontal i * (d.cap i - d.horizontal i) :=
-      add_le_add_right (horizontal_norm_sq_le_sum_sq d hcross) _
+        ∑ i, d.horizontal i * (d.cap i - d.horizontal i) := by
+      unfold DeficitData.liftedValue
+      gcongr
+      exact horizontal_norm_sq_le_sum_sq d hcross
     _ = ∑ i, (d.horizontal i ^ 2 + (d.capSum / Real.sqrt 2) *
         d.horizontal i * (d.cap i - d.horizontal i)) := by
       rw [Finset.sum_add_distrib]

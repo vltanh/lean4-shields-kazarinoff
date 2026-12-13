@@ -1,11 +1,12 @@
-import ShieldsKazarinoff.Common
+module
+
+public import ShieldsKazarinoff.Common
 
 /-!
-# Data and elementary identities for the deficit lemma
-
-Uncompiled draft. Every hypothesis below is geometric data; no bound on the
-deficit vector or quadratic box is included as a structure field.
+# Geometric data and elementary identities for the deficit lemma
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -42,7 +43,7 @@ structure DeficitData where
   balance : ∑ i, beta i • v i = 0
   axis : E3
   axis_norm : ‖axis‖ = 1
-  orthogonal : ∀ i, ⟪v i, axis⟫_ℝ = 0
+  orthogonal : ∀ i, ⟪v i, axis⟫ = 0
   scale : Triple
   scale_pos : ∀ i, 0 < scale i
   scale_le_one : ∀ i, scale i ≤ 1
@@ -98,7 +99,7 @@ lemma repair_decomposition (d : DeficitData) :
     horizontalVector, horizontal, height, Finset.sum_smul]
 
 lemma horizontalVector_orthogonal (d : DeficitData) :
-    ⟪d.horizontalVector, d.axis⟫_ℝ = 0 := by
+    ⟪d.horizontalVector, d.axis⟫ = 0 := by
   simp [horizontalVector, sum_inner, real_inner_smul_left, d.orthogonal]
 
 lemma repair_norm_sq (d : DeficitData) :

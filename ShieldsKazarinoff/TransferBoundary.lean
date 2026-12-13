@@ -1,16 +1,16 @@
-import ShieldsKazarinoff.TransferProjection
-import ShieldsKazarinoff.TransferTriangle
+module
+
+public import ShieldsKazarinoff.TransferProjection
+public import ShieldsKazarinoff.TransferTriangle
 
 /-!
-# Boundary and degeneracy ingredients
+# Edge estimates and the boundary Gram obstruction
 
-Uncompiled source draft. The geometric coordinate reduction to the scalar
-Gram obstruction is written out below. T02 is in `TransferTriangle`; T03 is in
-`TransferCoplanar`; the edge estimates formerly labelled T04 also have
-explicit proof scripts.
-
-All statements use actual convex hulls, segments, and metric distances.
+The edge gap controls a quantitative remainder. Orthogonal projection
+along an edge puts the first-variation obstruction in scalar Gram form.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -18,10 +18,6 @@ open Set Finset
 open scoped BigOperators RealInnerProductSpace
 
 namespace ShieldsKazarinoff
-
-def InteriorAtZero (V : Config) : Prop :=
-  ∃ w : Fin 4 → ℝ, (∀ i, 0 < w i) ∧ (∑ i, w i) = 1 ∧
-    (∑ i, w i • V i) = 0
 
 def FacetAtZero (V : Config) : Prop :=
   ∃ i : Fin 4, ∃ w : Fin 4 → ℝ, w i = 0 ∧
@@ -31,25 +27,6 @@ def FacetAtZero (V : Config) : Prop :=
 /-- A permutation records an ordered edge and its two opposite vertices. -/
 def EdgeAtZero (V : Config) : Prop :=
   ∃ e : Equiv.Perm (Fin 4), (0 : E3) ∈ segment ℝ (V (e 0)) (V (e 1))
-
-def reindex (V : Config) (e : Equiv.Perm (Fin 4)) : Config := V ∘ e
-
-lemma faceVertices_reindex (V : Config) (e : Equiv.Perm (Fin 4)) (i : Fin 4) :
-    faceVertices (reindex V e) i = faceVertices V (e i) := by
-  ext X
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    exact ⟨e j, fun h => hj (e.injective h), rfl⟩
-  · rintro ⟨j, hj, rfl⟩
-    refine ⟨e.symm j, ?_, ?_⟩
-    · intro h
-      apply hj
-      simpa using congrArg e h
-    · simp [reindex]
-
-lemma closedFace_reindex (V : Config) (e : Equiv.Perm (Fin 4)) (i : Fin 4) :
-    closedFace (reindex V e) i = closedFace V (e i) := by
-  simp only [closedFace, faceVertices_reindex]
 
 lemma vertexSum_reindex (V : Config) (e : Equiv.Perm (Fin 4)) (P : E3) :
     vertexSum (reindex V e) P = vertexSum V P := by
@@ -152,7 +129,8 @@ theorem edge_deficit_max (V : Config)
   have hmidnorm : 2 * ‖E‖ = ‖V 2 + V 3‖ := by
     dsimp [E]
     rw [midpoint_eq_smul_add, norm_smul]
-    norm_num
+    norm_num [Real.norm_eq_abs]
+    ring
   have hrad : (‖V 2‖ + ‖V 3‖) ^ 2 - ‖V 2 - V 3‖ ^ 2 +
       |‖V 2‖ - ‖V 3‖| ^ 2 = ‖V 2 + V 3‖ ^ 2 := by
     rw [sq_abs]
@@ -197,7 +175,17 @@ theorem edge_closed_strict (V : Config) (hV : Nondegenerate V)
 lemma.  These are necessary geometric equations, not a transfer conclusion.
 -/
 structure GramObstructionData where
-  g11 g12 g22 L v1 v2 y1 y2 z1 z2 τ : ℝ
+  g11 : ℝ
+  g12 : ℝ
+  g22 : ℝ
+  L : ℝ
+  v1 : ℝ
+  v2 : ℝ
+  y1 : ℝ
+  y2 : ℝ
+  z1 : ℝ
+  z2 : ℝ
+  τ : ℝ
   det_pos : 0 < g11 * g22 - g12 ^ 2
   L_pos : 0 < L
   v1_pos : 0 < v1
@@ -238,7 +226,7 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
     (w : Fin 4 → ℝ) (hw : ∀ j, 0 ≤ w j) (hws : (∑ j, w j) = 1)
     (hwV : (∑ j, w j • V j) = 0) (hw01 : 0 < w 0 + w 1)
     (p0 : FaceProjection V 0) (p2 : FaceProjection V 2) (p3 : FaceProjection V 3)
-    (hline : ⟪V 1, V 0 - V 1⟫_ℝ = 0)
+    (hline : ⟪V 1, V 0 - V 1⟫ = 0)
     (h01 : p0.coeff 1 = 0) (h02 : 0 < p0.coeff 2) (h03 : 0 < p0.coeff 3)
     (hfull2 : ∀ j, j ≠ 2 → 0 < p2.coeff j)
     (hfull3 : ∀ j, j ≠ 3 → 0 < p3.coeff j) :
@@ -251,12 +239,12 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
   let d : E3 := (V 3 - V 1) + t • a
   let L : ℝ := ‖a‖ ^ 2
   let g11 : ℝ := ‖b‖ ^ 2
-  let g12 : ℝ := ⟪b, d⟫_ℝ
+  let g12 : ℝ := ⟪b, d⟫
   let g22 : ℝ := ‖d‖ ^ 2
   let y : ℝ := p0.coeff 2
   let z : ℝ := p0.coeff 3
   let σ : ℝ := s * y + t * z
-  let τ : ℝ := ⟪p0.foot, V 1⟫_ℝ - p0.height ^ 2
+  let τ : ℝ := ⟪p0.foot, V 1⟫ - p0.height ^ 2
   have hs : 0 < s := div_pos (hfull3 0 (by decide)) (hfull3 2 (by decide))
   have ht : 0 < t := div_pos (hfull2 0 (by decide)) (hfull2 3 (by decide))
   have hγ : 0 < p3.coeff 2 := hfull3 2 (by decide)
@@ -281,7 +269,7 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
     calc
       p3.foot = V 1 + p3.coeff 0 • a + p3.coeff 2 • (V 2 - V 1) := by
         dsimp [FaceProjection.foot, a]
-        simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, p3.diagonal, zero_smul, add_zero]
+        simp only [Fin.sum_univ_four, p3.diagonal, zero_smul, add_zero]
         rw [show p3.coeff 1 = 1 - p3.coeff 0 - p3.coeff 2 by linarith]
         module
       _ = V 1 + p3.coeff 2 • b := by
@@ -292,54 +280,54 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
     calc
       p2.foot = V 1 + p2.coeff 0 • a + p2.coeff 3 • (V 3 - V 1) := by
         dsimp [FaceProjection.foot, a]
-        simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, p2.diagonal, zero_smul, zero_add, add_zero]
+        simp only [Fin.sum_univ_four, p2.diagonal, zero_smul, zero_add, add_zero]
         rw [show p2.coeff 1 = 1 - p2.coeff 0 - p2.coeff 3 by linarith]
         module
       _ = V 1 + p2.coeff 3 • d := by
         dsimp [d]
         rw [smul_add, smul_smul, ht_eq]
         module
-  change ⟪V 1, a⟫_ℝ = 0 at hline
-  have hpa : ⟪p, a⟫_ℝ = 0 := by
+  change ⟪V 1, a⟫ = 0 at hline
+  have hpa : ⟪p, a⟫ = 0 := by
     dsimp [p]
     rw [inner_neg_left, hline, neg_zero]
-  have h3a : ⟪p3.foot, a⟫_ℝ = 0 := by
+  have h3a : ⟪p3.foot, a⟫ = 0 := by
     dsimp [a]
     rw [inner_sub_right, p3.inner_eq_of_pos (hfull3 0 (by decide)),
       p3.inner_eq_of_pos (hfull3 1 (by decide)), sub_self]
-  have h2a : ⟪p2.foot, a⟫_ℝ = 0 := by
+  have h2a : ⟪p2.foot, a⟫ = 0 := by
     dsimp [a]
     rw [inner_sub_right, p2.inner_eq_of_pos (hfull2 0 (by decide)),
       p2.inner_eq_of_pos (hfull2 1 (by decide)), sub_self]
-  have hba : ⟪b, a⟫_ℝ = 0 := by
+  have hba : ⟪b, a⟫ = 0 := by
     have h := h3a
     rw [hf3, inner_add_left, real_inner_smul_left, hline, zero_add] at h
     exact (mul_eq_zero.mp h).resolve_left (ne_of_gt hγ)
-  have hda : ⟪d, a⟫_ℝ = 0 := by
+  have hda : ⟪d, a⟫ = 0 := by
     have h := h2a
     rw [hf2, inner_add_left, real_inner_smul_left, hline, zero_add] at h
     exact (mul_eq_zero.mp h).resolve_left (ne_of_gt hδ)
-  have hab : ⟪a, b⟫_ℝ = 0 := (real_inner_comm b a).trans hba
-  have had : ⟪a, d⟫_ℝ = 0 := (real_inner_comm d a).trans hda
-  have hdb : ⟪d, b⟫_ℝ = g12 := real_inner_comm b d
-  have h3b : ⟪p3.foot, b⟫_ℝ = 0 := by
+  have hab : ⟪a, b⟫ = 0 := (real_inner_comm b a).trans hba
+  have had : ⟪a, d⟫ = 0 := (real_inner_comm d a).trans hda
+  have hdb : ⟪d, b⟫ = g12 := real_inner_comm b d
+  have h3b : ⟪p3.foot, b⟫ = 0 := by
     dsimp [b]
     rw [inner_add_right, inner_sub_right, real_inner_smul_right,
       p3.inner_eq_of_pos (hfull3 2 (by decide)),
       p3.inner_eq_of_pos (hfull3 1 (by decide)), h3a]
     ring
-  have h2d : ⟪p2.foot, d⟫_ℝ = 0 := by
+  have h2d : ⟪p2.foot, d⟫ = 0 := by
     dsimp [d]
     rw [inner_add_right, inner_sub_right, real_inner_smul_right,
       p2.inner_eq_of_pos (hfull2 3 (by decide)),
       p2.inner_eq_of_pos (hfull2 1 (by decide)), h2a]
     ring
-  have hpb3 : ⟪p, b⟫_ℝ = p3.coeff 2 * g11 := by
+  have hpb3 : ⟪p, b⟫ = p3.coeff 2 * g11 := by
     rw [hf3, inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq] at h3b
     dsimp [p, g11]
     rw [inner_neg_left]
     linarith only [h3b]
-  have hpd2 : ⟪p, d⟫_ℝ = p2.coeff 3 * g22 := by
+  have hpd2 : ⟪p, d⟫ = p2.coeff 3 * g22 := by
     rw [hf2, inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq] at h2d
     dsimp [p, g22]
     rw [inner_neg_left]
@@ -351,9 +339,7 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
     have hfv : (∑ i, f i • V i) = 0 := by
       calc
         _ = R • a + S • b + T • d := by
-          dsimp [f, a, b, d]
-          simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero,
-            Matrix.cons_val_zero, Matrix.cons_val_succ]
+          simp [f, a, b, d, Fin.sum_univ_four]
           module
         _ = 0 := h
     have hf := (nondegenerate_iff V).mp hV f hfs hfv
@@ -391,7 +377,7 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
       rw [norm_sub_sq_real]
       simp only [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
         real_inner_smul_left, real_inner_smul_right, hdb]
-      change g11 ^ 2 * g22 - 2 * (g11 * (g12 * g12)) + g12 ^ 2 * g11 = _
+      change g11 ^ 2 * g22 - 2 * (g12 * (g11 * g12)) + g12 ^ 2 * g11 = _
       ring
     rw [hid] at hnorm
     exact (mul_pos_iff_of_pos_left hg11).mp hnorm
@@ -401,25 +387,25 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
   have hpdecomp : p = χ • a + w 2 • b + w 3 • d := by
     have hcomb : χ • a + w 2 • b + w 3 • d = p + ∑ i, w i • V i := by
       dsimp [χ, p, a, b, d]
-      simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+      simp only [Fin.sum_univ_four, add_zero]
       rw [show w 1 = 1 - w 0 - w 2 - w 3 by linarith]
       module
     rw [hwV, add_zero] at hcomb
     exact hcomb.symm
   have hχ : χ = 0 := by
-    have h := congrArg (fun u : E3 => ⟪u, a⟫_ℝ) hpdecomp
+    have h := congrArg (fun u : E3 => ⟪u, a⟫) hpdecomp
     simp only [inner_add_left, real_inner_smul_left, hpa, hba, hda,
       real_inner_self_eq_norm_sq, mul_zero, add_zero] at h
     have hp : χ * L = 0 := by dsimp [L]; linarith only [h]
     exact (mul_eq_zero.mp hp).resolve_right (ne_of_gt hL)
   have hpvec : p = w 2 • b + w 3 • d := by
     simpa [hχ] using hpdecomp
-  have hpb : ⟪p, b⟫_ℝ = g11 * w 2 + g12 * w 3 := by
+  have hpb : ⟪p, b⟫ = g11 * w 2 + g12 * w 3 := by
     rw [hpvec, inner_add_left, real_inner_smul_left, real_inner_smul_left,
       real_inner_self_eq_norm_sq, hdb]
     dsimp [g11]
     ring
-  have hpd : ⟪p, d⟫_ℝ = g12 * w 2 + g22 * w 3 := by
+  have hpd : ⟪p, d⟫ = g12 * w 2 + g22 * w 3 := by
     rw [hpvec, inner_add_left, real_inner_smul_left, real_inner_smul_left,
       real_inner_self_eq_norm_sq]
     dsimp [g12, g22]
@@ -429,25 +415,25 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
     simpa [Fin.sum_univ_succ, p0.diagonal, h01, y, z] using h
   have hf0 : p0.foot = -p + y • b + z • d - σ • a := by
     dsimp [FaceProjection.foot]
-    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, p0.diagonal, h01,
+    simp only [Fin.sum_univ_four, p0.diagonal, h01,
       zero_smul, zero_add, add_zero]
     change y • V 2 + z • V 3 = _
     dsimp [p, b, d, σ, a]
     rw [show z = 1 - y by linarith]
     module
-  have hfa : ⟪p0.foot, a⟫_ℝ = -σ * L := by
+  have hfa : ⟪p0.foot, a⟫ = -σ * L := by
     rw [hf0]
     simp only [inner_sub_left, inner_add_left, inner_neg_left, real_inner_smul_left,
       hpa, hba, hda, real_inner_self_eq_norm_sq, neg_zero, mul_zero, zero_add, zero_sub]
     dsimp [L]
     ring
-  have hfb : ⟪p0.foot, b⟫_ℝ = -⟪p, b⟫_ℝ + g11 * y + g12 * z := by
+  have hfb : ⟪p0.foot, b⟫ = -⟪p, b⟫ + g11 * y + g12 * z := by
     rw [hf0]
     simp only [inner_sub_left, inner_add_left, inner_neg_left, real_inner_smul_left,
       hab, real_inner_self_eq_norm_sq, hdb, mul_zero, sub_zero]
     dsimp [g11]
     ring
-  have hfd : ⟪p0.foot, d⟫_ℝ = -⟪p, d⟫_ℝ + g12 * y + g22 * z := by
+  have hfd : ⟪p0.foot, d⟫ = -⟪p, d⟫ + g12 * y + g22 * z := by
     rw [hf0]
     simp only [inner_sub_left, inner_add_left, inner_neg_left, real_inner_smul_left,
       had, real_inner_self_eq_norm_sq, mul_zero, sub_zero]
@@ -455,7 +441,7 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
     ring
   have hτ : 0 ≤ τ := sub_nonneg.mpr (p0.inner_lower (by decide : (1 : Fin 4) ≠ 0))
   have hrow1 : g11 * w 2 + g12 * w 3 = g11 * y + g12 * z + L * s * σ + τ := by
-    have hC : ⟪p0.foot, V 2 - V 1⟫_ℝ = -τ := by
+    have hC : ⟪p0.foot, V 2 - V 1⟫ = -τ := by
       rw [inner_sub_right, p0.inner_eq_of_pos h02]
       dsimp [τ]
       ring
@@ -463,7 +449,7 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
       inner_sub_right, real_inner_smul_right, hfb, hfa, hpb] at hC
     nlinarith only [hC]
   have hrow2 : g12 * w 2 + g22 * w 3 = g12 * y + g22 * z + L * t * σ + τ := by
-    have hD : ⟪p0.foot, V 3 - V 1⟫_ℝ = -τ := by
+    have hD : ⟪p0.foot, V 3 - V 1⟫ = -τ := by
       rw [inner_sub_right, p0.inner_eq_of_pos h03]
       dsimp [τ]
       ring
@@ -472,10 +458,10 @@ theorem boundary_gram_reduction (V : Config) (hV : Nondegenerate V)
     nlinarith only [hD]
   have hbound1 : g11 * w 2 + g12 * w 3 < g11 := by
     rw [← hpb, hpb3]
-    nlinarith [mul_pos (sub_pos.mpr hγlt) hg11]
+    simpa only [one_mul] using mul_lt_mul_of_pos_right hγlt hg11
   have hbound2 : g12 * w 2 + g22 * w 3 < g22 := by
     rw [← hpd, hpd2]
-    nlinarith [mul_pos (sub_pos.mpr hδlt) hg22]
+    simpa only [one_mul] using mul_lt_mul_of_pos_right hδlt hg22
   refine ⟨{
     g11 := g11, g12 := g12, g22 := g22, L := L, v1 := s, v2 := t,
     y1 := y, y2 := z, z1 := w 2, z2 := w 3, τ := τ,
@@ -488,7 +474,7 @@ theorem boundary_gram_obstruction (V : Config) (hV : Nondegenerate V)
     (w : Fin 4 → ℝ) (hw : ∀ j, 0 ≤ w j) (hws : (∑ j, w j) = 1)
     (hwV : (∑ j, w j • V j) = 0) (hw01 : 0 < w 0 + w 1)
     (p0 : FaceProjection V 0) (p2 : FaceProjection V 2) (p3 : FaceProjection V 3)
-    (hline : ⟪V 1, V 0 - V 1⟫_ℝ = 0)
+    (hline : ⟪V 1, V 0 - V 1⟫ = 0)
     (h01 : p0.coeff 1 = 0) (h02 : 0 < p0.coeff 2) (h03 : 0 < p0.coeff 3)
     (hfull2 : ∀ j, j ≠ 2 → 0 < p2.coeff j)
     (hfull3 : ∀ j, j ≠ 3 → 0 < p3.coeff j) : False := by

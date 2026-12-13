@@ -1,13 +1,15 @@
-import ShieldsKazarinoff.TransferBoundary
+module
+
+public import ShieldsKazarinoff.TransferBoundary
 
 /-!
-# Exhaustion of the barycentric strata
+# Barycentric strata of a tetrahedron
 
-Two zero coefficients put the point on an edge. With exactly one zero it
-is in the relative interior of a facet; with none it is in the interior.
-The permutation is constructed as two transpositions, not enumerated.
-Uncompiled draft with explicit proof scripts.
+The zero coefficients identify the face containing the observation
+point in its relative interior.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -59,12 +61,12 @@ theorem zero_strata_of_mem (V : Config) (h0 : (0 : E3) ∈ carrier V) :
   obtain ⟨w, hw, hs, hcomb⟩ := carrier_barycentric h0
   by_cases hpos : ∀ i, 0 < w i
   · exact Or.inr (Or.inr ⟨w, hpos, hs, hcomb⟩)
-  · push_neg at hpos
+  · push Not at hpos
     obtain ⟨i, hi⟩ := hpos
     have hwi : w i = 0 := le_antisymm hi (hw i)
     by_cases hrest : ∀ j, j ≠ i → 0 < w j
     · exact Or.inr (Or.inl ⟨i, w, hwi, hrest, hs, hcomb⟩)
-    · push_neg at hrest
+    · push Not at hrest
       obtain ⟨j, hji, hj⟩ := hrest
       have hwj : w j = 0 := le_antisymm hj (hw j)
       exact Or.inl (edgeAtZero_of_two_zero_coefficients V w hw hs hcomb

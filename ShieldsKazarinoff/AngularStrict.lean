@@ -1,14 +1,16 @@
-import ShieldsKazarinoff.Angular
-import ShieldsKazarinoff.FinitePairs
+module
+
+public import ShieldsKazarinoff.Angular
+public import ShieldsKazarinoff.FinitePairs
 
 /-!
-# Strict angular inequality with zero weights
+# Strict tetrahedral angular inequality with zero weights
 
-The positive-weight result extends by a direct three-variable square
-completion when one coefficient vanishes. No Perron--Frobenius theorem,
-spectral computation, or limiting strictness argument is needed.
-Uncompiled source draft.
+A three-variable square completion gives strictness when a coefficient
+vanishes.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -25,12 +27,9 @@ lemma triple_kernel_lt (x y z a b c : ℝ)
   have hxz := mul_le_mul_of_nonneg_left hb.le (mul_nonneg hx hz)
   have hyz := mul_le_mul_of_nonneg_left hc.le (mul_nonneg hy hz)
   by_cases hsame : x = y ∧ y = z
-  · have hxz' : x = z := hsame.1.trans hsame.2
-    have hyz' : y = z := hsame.2
-    have hzpos : 0 < z := by rw [hxz', hyz'] at hs; nlinarith
-    have hstrict := mul_lt_mul_of_pos_left ha (mul_pos hzpos hzpos)
-    rw [hxz', hyz'] at hxy hxz hyz ⊢
-    nlinarith
+  · rcases hsame with ⟨rfl, rfl⟩
+    have hxpos : 0 < x := by nlinarith
+    nlinarith only [mul_lt_mul_of_pos_left ha (mul_pos hxpos hxpos), hxz, hyz]
   · have hdiff : 0 < (x - y) ^ 2 + (y - z) ^ 2 + (x - z) ^ 2 := by
       by_cases hxy' : x = y
       · have hyz' : y ≠ z := fun hh => hsame ⟨hxy', hh⟩
@@ -60,24 +59,28 @@ lemma tetra_energy_lt_of_zero_weight (u : Config) (hu : ∀ i, ‖u i‖ = 1)
     FiniteGeometry.pairSum_fin_four _ (fun i j => by rw [cosine_symm]; ring)
   rw [he, Fin.sum_univ_four]
   fin_cases k
-  · have hs : 0 < x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2 := by
+  · change x 0 = 0 at hk
+    have hs : 0 < x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2 := by
       simpa only [Fin.sum_univ_four, hk, zero_pow (by decide : 2 ≠ 0), zero_add] using hsum
     simpa only [hk, zero_mul, zero_add, zero_pow (by decide : 2 ≠ 0)] using
       triple_kernel_lt (x 1) (x 2) (x 3) _ _ _ (hx 1) (hx 2) (hx 3)
         (hc 1 2 (by decide)) (hc 1 3 (by decide)) (hc 2 3 (by decide)) hs
-  · have hs : 0 < x 0 ^ 2 + x 2 ^ 2 + x 3 ^ 2 := by
+  · change x 1 = 0 at hk
+    have hs : 0 < x 0 ^ 2 + x 2 ^ 2 + x 3 ^ 2 := by
       simpa only [Fin.sum_univ_four, hk, zero_pow (by decide : 2 ≠ 0), add_zero] using hsum
     simpa only [hk, zero_mul, mul_zero, zero_add, add_zero,
       zero_pow (by decide : 2 ≠ 0)] using
       triple_kernel_lt (x 0) (x 2) (x 3) _ _ _ (hx 0) (hx 2) (hx 3)
         (hc 0 2 (by decide)) (hc 0 3 (by decide)) (hc 2 3 (by decide)) hs
-  · have hs : 0 < x 0 ^ 2 + x 1 ^ 2 + x 3 ^ 2 := by
+  · change x 2 = 0 at hk
+    have hs : 0 < x 0 ^ 2 + x 1 ^ 2 + x 3 ^ 2 := by
       simpa only [Fin.sum_univ_four, hk, zero_pow (by decide : 2 ≠ 0), add_zero] using hsum
     simpa only [hk, zero_mul, mul_zero, zero_add, add_zero,
       zero_pow (by decide : 2 ≠ 0)] using
       triple_kernel_lt (x 0) (x 1) (x 3) _ _ _ (hx 0) (hx 1) (hx 3)
         (hc 0 1 (by decide)) (hc 0 3 (by decide)) (hc 1 3 (by decide)) hs
-  · have hs : 0 < x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
+  · change x 3 = 0 at hk
+    have hs : 0 < x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
       simpa only [Fin.sum_univ_four, hk, zero_pow (by decide : 2 ≠ 0), add_zero] using hsum
     simpa only [hk, zero_mul, mul_zero, zero_add, add_zero,
       zero_pow (by decide : 2 ≠ 0)] using

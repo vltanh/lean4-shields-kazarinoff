@@ -1,12 +1,14 @@
-import ShieldsKazarinoff.FiniteGeometry
+module
+
+public import ShieldsKazarinoff.FiniteGeometry
 
 /-!
-# Unordered pairs and actual closed edges
+# Unordered pairs and closed edges
 
-The factor `1/2` removes the two orientations of each indexed edge. The
-fiber argument below identifies this notation with the powerset definition
-of the sum over all two-vertex closed faces. Uncompiled source draft.
+Dividing the ordered pair sum by two gives the sum over two-element subsets.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -28,7 +30,7 @@ lemma pairSum_mono {f g : ι → ι → ℝ}
   intro j _
   by_cases hij : i = j
   · simp [hij]
-  · simp only [if_pos hij]
+  · simp only [ite_eq_left hij]
     exact h i j hij
 
 lemma pairSum_lt {f g : ι → ι → ℝ}
@@ -42,14 +44,14 @@ lemma pairSum_lt {f g : ι → ι → ℝ}
     intro b _
     by_cases hab : a = b
     · simp [hab]
-    · simpa only [if_pos hab] using h a b hab
+    · simpa only [ite_eq_left hab] using h a b hab
   · refine ⟨i, mem_univ i, ?_⟩
     apply Finset.sum_lt_sum
     · intro b _
       by_cases hib : i = b
       · simp [hib]
-      · simpa only [if_pos hib] using h i b hib
-    · exact ⟨j, mem_univ j, by simpa only [if_pos hij] using hij'⟩
+      · simpa only [ite_eq_left hib] using h i b hib
+    · exact ⟨j, mem_univ j, by simpa only [ite_eq_left hij] using hij'⟩
 
 lemma pairSum_nonneg {f : ι → ι → ℝ}
     (h : ∀ i j, i ≠ j → 0 ≤ f i j) : 0 ≤ pairSum f := by
@@ -76,15 +78,14 @@ lemma sum_offDiagonal (f : ι → ι → ℝ) :
           · simp [h, Ne.symm h]
     linarith
   simp_rw [hrow]
-  exact Finset.sum_sub_distrib
+  rw [Finset.sum_sub_distrib]
 
 lemma pairSum_endpoint_average (r : ι → ℝ) :
     pairSum (fun i j => (r i + r j) / 2) =
       ((Fintype.card ι : ℝ) - 1) / 2 * ∑ i, r i := by
   rw [pairSum, sum_offDiagonal]
-  simp_rw [add_div, Finset.sum_add_distrib, Finset.sum_div]
-  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-    ← Finset.mul_sum]
+  simp_rw [← Finset.sum_div, Finset.sum_add_distrib]
+  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum]
   ring
 
 lemma pairSum_eq_subset_sum (f : Finset ι → ℝ) :
@@ -124,7 +125,7 @@ lemma pairSum_eq_subset_sum (f : Finset ι → ℝ) :
     calc
       _ = ∑ S ∈ U, 2 * f S := Finset.sum_congr rfl (fun S hS => hfiber S hS)
       _ = _ := (Finset.mul_sum _ _ _).symm
-  have hT : T = (univ ×ˢ univ).filter (fun p : ι × ι => p.1 ≠ p.2) := by
+  have hT : T = ((univ : Finset ι) ×ˢ (univ : Finset ι)).filter (fun p : ι × ι => p.1 ≠ p.2) := by
     ext p
     simp [T]
   rw [hT, Finset.sum_filter, Finset.sum_product] at hsum

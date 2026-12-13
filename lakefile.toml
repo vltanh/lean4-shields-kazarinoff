@@ -1,11 +1,16 @@
 name = "shields_kazarinoff"
 version = "0.1.0"
-defaultTargets = ["ShieldsKazarinoff"]
+defaultTargets = ["ShieldsKazarinoff", "Palomar"]
 
 [[require]]
 name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "52aa05ef6593d24ba15f7b297b0d20ca83bafcc4"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.0-rc2"
 
 [[lean_lib]]
 name = "ShieldsKazarinoff"
+
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+globs = ["ShieldsKazarinoff.Challenge", "ShieldsKazarinoff.Solution"]

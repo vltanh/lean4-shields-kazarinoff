@@ -1,12 +1,16 @@
-import ShieldsKazarinoff.PlanesRadial
-import ShieldsKazarinoff.PlanesSelection
-import ShieldsKazarinoff.PlanesBall
+module
 
-/-! # Intrinsic coordinates for an antipodal minimum-ball support
+public import ShieldsKazarinoff.PlanesRadial
+public import ShieldsKazarinoff.PlanesSelection
+public import ShieldsKazarinoff.PlanesBall
 
-Uncompiled draft.  Coordinates are inner products with an orthonormal frame;
-no existential Euclidean isometry is used.
+/-!
+# Coordinates for antipodal minimum-ball support
+
+Inner products with an orthonormal frame give the intrinsic coordinates.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset Module
@@ -29,7 +33,7 @@ namespace TwoSupportAxisData
 def point {V : Config} (b : TwoSupportAxisData V) (i : Fin 4) : E3 :=
   b.radius⁻¹ • (V i - b.center)
 def longitudinal {V : Config} (b : TwoSupportAxisData V) (i : Fin 4) : ℝ :=
-  ⟪b.point i, b.axis⟫_ℝ
+  ⟪b.point i, b.axis⟫
 def transverse {V : Config} (b : TwoSupportAxisData V) (i : Fin 4) : E3 :=
   b.point i - b.longitudinal i • b.axis
 def transverseRadius {V : Config} (b : TwoSupportAxisData V) (i : Fin 4) : ℝ :=
@@ -51,7 +55,7 @@ lemma norm_point_le_one {V : Config} (b : TwoSupportAxisData V) (i : Fin 4) :
     _ = 1 := inv_mul_cancel₀ (ne_of_gt b.radius_pos)
 
 lemma transverse_orthogonal {V : Config} (b : TwoSupportAxisData V) (i : Fin 4) :
-    ⟪b.transverse i, b.axis⟫_ℝ = 0 := by
+    ⟪b.transverse i, b.axis⟫ = 0 := by
   simp [transverse, longitudinal, inner_sub_left, real_inner_smul_left,
     real_inner_self_eq_norm_sq, b.axis_norm]
 
@@ -66,13 +70,13 @@ lemma longitudinal_sq_add_transverse_sq {V : Config} (b : TwoSupportAxisData V) 
 
 lemma face_axis {V : Config} (b : TwoSupportAxisData V) (m : PlaneModel V)
     (i : Fin 4) (hi0 : i ≠ 0) (hi1 : i ≠ 1) :
-    ⟪m.normal i, b.axis⟫_ℝ = 0 ∧ ⟪m.normal i, b.center⟫_ℝ = m.level i := by
+    ⟪m.normal i, b.axis⟫ = 0 ∧ ⟪m.normal i, b.center⟫ = m.level i := by
   have h0 := m.facet_eq i 0 (Ne.symm hi0)
   have h1 := m.facet_eq i 1 (Ne.symm hi1)
   rw [b.first, inner_sub_right, real_inner_smul_right] at h0
   rw [b.second, inner_add_right, real_inner_smul_right] at h1
-  have hmul : b.radius * ⟪m.normal i, b.axis⟫_ℝ = 0 := by linarith
-  have he : ⟪m.normal i, b.axis⟫_ℝ = 0 :=
+  have hmul : b.radius * ⟪m.normal i, b.axis⟫ = 0 := by linarith
+  have he : ⟪m.normal i, b.axis⟫ = 0 :=
     (mul_eq_zero.mp hmul).resolve_left (ne_of_gt b.radius_pos)
   exact ⟨he, by linarith⟩
 
@@ -84,7 +88,7 @@ lemma transverseRadius_pos {V : Config} (b : TwoSupportAxisData V) (m : PlaneMod
   obtain ⟨he, hC⟩ := b.face_axis m i hi0 hi1
   have hvi := b.radius_smul_point i
   rw [hpoint, smul_smul] at hvi
-  have hinner := congrArg (fun X : E3 => ⟪m.normal i, X⟫_ℝ) hvi
+  have hinner := congrArg (fun X : E3 => ⟪m.normal i, X⟫) hvi
   simp only [real_inner_smul_right, inner_sub_right, he, mul_zero, hC] at hinner
   have hstrict := m.opposite_strict i
   linarith
@@ -132,32 +136,33 @@ theorem ordered_coordinates {V : Config} (hV : Nondegenerate V) (b : TwoSupportA
   let N := g.data.axis
   have hE : ‖E‖ = 1 := b.axis_norm
   have hM : ‖M‖ = 1 := by
-    simp [M, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hp),
-      show ‖b.transverse 2‖ = p from rfl, ne_of_gt hp]
+    dsimp only [M]
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hp),
+      show ‖b.transverse 2‖ = p from rfl]
+    exact inv_mul_cancel₀ hp.ne'
   have hN : ‖N‖ = 1 := g.data.axis_norm
-  have hME : ⟪M, E⟫_ℝ = 0 := by
+  have hME : ⟪M, E⟫ = 0 := by
     simp [M, E, real_inner_smul_left, b.transverse_orthogonal]
-  have hEN : ⟪E, N⟫_ℝ = 0 := by
+  have hEN : ⟪E, N⟫ = 0 := by
     obtain ⟨h, _⟩ := b.face_axis m 3 (by decide) (by decide)
-    change ⟪b.axis, g.data.axis⟫_ℝ = 0
+    change ⟪b.axis, g.data.axis⟫ = 0
     rw [g.axis_base_normal, real_inner_comm (m.normal (Fin.last 3)) b.axis]
     exact h
-  have hCN : ⟪N, b.center⟫_ℝ = m.level (Fin.last 3) := by
+  have hCN : ⟪N, b.center⟫ = m.level (Fin.last 3) := by
     obtain ⟨_, h⟩ := b.face_axis m 3 (by decide) (by decide)
     simpa [N, g.axis_base_normal] using h
-  have hXN : ⟪b.point 2, N⟫_ℝ = 0 := by
+  have hXN : ⟪b.point 2, N⟫ = 0 := by
     have hbase := m.facet_eq (Fin.last 3) 2 (by decide)
     rw [← g.axis_base_normal] at hbase
     simp only [TwoSupportAxisData.point, real_inner_smul_left, inner_sub_left]
     rw [real_inner_comm N (V 2), real_inner_comm N b.center, hbase, hCN]
     ring
-  have hMN : ⟪M, N⟫_ℝ = 0 := by
+  have hMN : ⟪M, N⟫ = 0 := by
     simp only [M, TwoSupportAxisData.transverse, real_inner_smul_left, inner_sub_left]
-    rw [real_inner_smul_left, hXN, hEN]
-    ring
-  have hEN' : ⟪N, E⟫_ℝ = 0 := (real_inner_comm E N).trans hEN
-  have hEM : ⟪E, M⟫_ℝ = 0 := (real_inner_comm M E).trans hME
-  have hNM : ⟪N, M⟫_ℝ = 0 := (real_inner_comm M N).trans hMN
+    rw [hXN, show ⟪b.axis, N⟫ = 0 from hEN, mul_zero, sub_zero, mul_zero]
+  have hEN' : ⟪N, E⟫ = 0 := (real_inner_comm E N).trans hEN
+  have hEM : ⟪E, M⟫ = 0 := (real_inner_comm M E).trans hME
+  have hNM : ⟪N, M⟫ = 0 := (real_inner_comm M N).trans hMN
   have hon : Orthonormal ℝ (![E, M, N] : Fin 3 → E3) := by
     rw [orthonormal_iff_ite]
     intro i j
@@ -166,16 +171,16 @@ theorem ordered_coordinates {V : Config} (hV : Nondegenerate V) (b : TwoSupportA
   let B : OrthonormalBasis (Fin 3) ℝ E3 := OrthonormalBasis.mk hon
     (hon.linearIndependent.span_eq_top_of_card_eq_finrank (by simp [E3])).ge
   have hparseval (X : E3) : ‖X‖ ^ 2 =
-      ⟪X, E⟫_ℝ ^ 2 + ⟪X, M⟫_ℝ ^ 2 + ⟪X, N⟫_ℝ ^ 2 := by
+      ⟪X, E⟫ ^ 2 + ⟪X, M⟫ ^ 2 + ⟪X, N⟫ ^ 2 := by
     have h := B.sum_inner_mul_inner X X
     simpa [B, Fin.sum_univ_three, real_inner_comm E X, real_inner_comm M X,
       real_inner_comm N X, real_inner_self_eq_norm_sq, pow_two] using h.symm
-  let x := ⟪b.point 3, M⟫_ℝ / q
-  let y := -⟪b.point 3, N⟫_ℝ / q
+  let x := ⟪b.point 3, M⟫ / q
+  let y := -⟪b.point 3, N⟫ / q
   have hxy : x ^ 2 + y ^ 2 = 1 := by
     have hpv := hparseval (b.point 3)
     have hsplit := b.longitudinal_sq_add_transverse_sq 3
-    change ‖b.point 3‖ ^ 2 = d ^ 2 + ⟪b.point 3, M⟫_ℝ ^ 2 + ⟪b.point 3, N⟫_ℝ ^ 2 at hpv
+    change ‖b.point 3‖ ^ 2 = d ^ 2 + ⟪b.point 3, M⟫ ^ 2 + ⟪b.point 3, N⟫ ^ 2 at hpv
     dsimp [x, y]
     field_simp [ne_of_gt hq]
     nlinarith only [hpv, hsplit]
@@ -189,9 +194,10 @@ theorem ordered_coordinates {V : Config} (hV : Nondegenerate V) (b : TwoSupportA
   have hρ : 0 < ρ := mul_pos b.radius_pos (Real.sqrt_pos.mpr (by positivity))
   have hQplane : Q ∈ (supportingPlane V (Fin.last 3) : Set E3) := by
     rw [m.plane_eq]
-    change ⟪m.normal (Fin.last 3), Q⟫_ℝ = m.level (Fin.last 3)
+    change ⟪m.normal (Fin.last 3), Q⟫ = m.level (Fin.last 3)
     rw [← g.axis_base_normal]
-    simp [Q, inner_sub_right, real_inner_smul_right, hNM, hCN]
+    change ⟪N, b.center - (b.radius * t) • M⟫ = m.level (Fin.last 3)
+    rw [inner_sub_right, real_inner_smul_right, hNM, mul_zero, sub_zero, hCN]
   have hQ0 : Q - V 0 = b.radius • (E - t • M) := by rw [b.first]; dsimp [Q, E]; module
   have hQ1 : Q - V 1 = b.radius • (-E - t • M) := by rw [b.second]; dsimp [Q, E]; module
   have hV2 : V 2 = b.center + b.radius • (c • E + p • M) := by
@@ -210,19 +216,22 @@ theorem ordered_coordinates {V : Config} (hV : Nondegenerate V) (b : TwoSupportA
     intro i
     have hsq : dist Q (V i.castSucc) ^ 2 = ρ ^ 2 := by
       fin_cases i
-      · rw [dist_eq_norm, hQ0, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
+      · change dist Q (V 0) ^ 2 = ρ ^ 2
+        rw [dist_eq_norm, hQ0, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
           norm_sub_sq_real]
         simp only [norm_smul, hE, hM, Real.norm_eq_abs, sq_abs,
           real_inner_smul_right, hEM, mul_zero, zero_mul, mul_one]
         rw [hρsq]
         ring
-      · rw [dist_eq_norm, hQ1, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
+      · change dist Q (V 1) ^ 2 = ρ ^ 2
+        rw [dist_eq_norm, hQ1, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
           norm_sub_sq_real]
         simp only [norm_neg, norm_smul, hE, hM, Real.norm_eq_abs, sq_abs,
           inner_neg_left, real_inner_smul_right, hEM, mul_zero, neg_zero, zero_mul, mul_one]
         rw [hρsq]
         ring
-      · rw [dist_eq_norm, hQ2, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
+      · change dist Q (V 2) ^ 2 = ρ ^ 2
+        rw [dist_eq_norm, hQ2, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
           norm_sub_sq_real]
         simp only [norm_smul, hE, hM, Real.norm_eq_abs, sq_abs,
           real_inner_smul_left, real_inner_smul_right, hEM, mul_zero, zero_mul, mul_one]
@@ -231,31 +240,38 @@ theorem ordered_coordinates {V : Config} (hV : Nondegenerate V) (b : TwoSupportA
     nlinarith [dist_nonneg (x := Q) (y := V i.castSucc)]
   obtain ⟨hQ, hRadius⟩ := RepairGeometry.circle_identification hV g hQplane hQc
   have hheight : m.slack (Fin.last 3) (V (Fin.last 3)) = b.radius * q * y := by
-    have hYN := congrArg (fun X : E3 => ⟪N, X⟫_ℝ) (b.radius_smul_point 3)
+    have hYN := congrArg (fun X : E3 => ⟪N, X⟫) (b.radius_smul_point 3)
     simp only [real_inner_smul_right, inner_sub_right, hCN] at hYN
     rw [real_inner_comm (b.point 3) N] at hYN
-    change m.level (Fin.last 3) - ⟪m.normal (Fin.last 3), V 3⟫_ℝ = _
+    change m.level (Fin.last 3) - ⟪m.normal (Fin.last 3), V 3⟫ = _
     rw [← g.axis_base_normal]
-    dsimp [y]
-    field_simp [ne_of_gt hq]
-    nlinarith only [hYN]
-  have hDx : ⟪b.point 3, M⟫_ℝ = q * x := by dsimp [x]; field_simp [ne_of_gt hq]
-  have hDd : ⟪b.point 3, E⟫_ℝ = d := rfl
+    change m.level (Fin.last 3) - ⟪N, V 3⟫ = b.radius * q * y
+    calc
+      _ = -(b.radius * ⟪b.point 3, N⟫) := by linarith only [hYN]
+      _ = _ := by
+        change -(b.radius * ⟪b.point 3, N⟫) = b.radius * q * (-⟪b.point 3, N⟫ / q)
+        field_simp [hq.ne']
+  have hDx : ⟪b.point 3, M⟫ = q * x := by dsimp [x]; field_simp [ne_of_gt hq]
+  have hDd : ⟪b.point 3, E⟫ = d := rfl
   have hD : V 3 = b.center + b.radius • b.point 3 := by
     have h := b.radius_smul_point 3
     rw [eq_sub_iff_add_eq] at h
     simpa [add_comm] using h.symm
   have hnum : g.radialRadius *
-      (∑ i, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫_ℝ) =
+      (∑ i, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫) =
       b.radius ^ 2 * (3 - p * t - c * d - (p + 3 * t) * q * x) := by
     have heq : g.radialRadius *
-        (∑ i, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫_ℝ) =
-        ∑ i : Fin 3, ⟪V 3 - V i.castSucc, Q - V i.castSucc⟫_ℝ := by
+        (∑ i, ⟪V (Fin.last 3) - V i.castSucc, g.data.baseUnit i⟫) =
+        ∑ i : Fin 3, ⟪V 3 - V i.castSucc, Q - V i.castSucc⟫ := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro i _
       rw [← real_inner_smul_right, ← g.radial_identity, hQ]
-    rw [heq, Fin.sum_univ_three, hQ0, hQ1, hQ2]
+      rfl
+    rw [heq, Fin.sum_univ_three]
+    change ⟪V 3 - V 0, Q - V 0⟫ + ⟪V 3 - V 1, Q - V 1⟫ +
+      ⟪V 3 - V 2, Q - V 2⟫ = _
+    rw [hQ0, hQ1, hQ2]
     have hD0 : V 3 - V 0 = b.radius • (b.point 3 + E) := by
       rw [hD, b.first]
       dsimp [E]
@@ -273,11 +289,25 @@ theorem ordered_coordinates {V : Config} (hV : Nondegenerate V) (b : TwoSupportA
       inner_neg_left, hDd, hDx, real_inner_self_eq_norm_sq, hE, hM, hEM, hME,
       mul_zero, zero_mul, neg_zero, one_pow]
     nlinarith only [congrArg (fun z : ℝ => b.radius ^ 2 * z) hcircle]
-  refine ⟨g, r, ⟨{ scale := b.radius, scale_pos := b.radius_pos,
-    c := c, p := p, t := t, d := d, q := q, x := x, y := y,
-    p_pos := hp, q_nonneg := hq.le, t_nonneg := ht,
-    base_circle := hcircle, apex_circle := hDcircle, unit_angle := hxy,
-    radius_eq := hRadius, altitude_eq := hheight, numerator_eq := hnum }⟩⟩
+  exact ⟨g, r, ⟨{
+    scale := b.radius
+    scale_pos := b.radius_pos
+    c := c
+    p := p
+    t := t
+    d := d
+    q := q
+    x := x
+    y := y
+    p_pos := hp
+    q_nonneg := hq.le
+    t_nonneg := ht
+    base_circle := hcircle
+    apex_circle := hDcircle
+    unit_angle := hxy
+    radius_eq := hRadius
+    altitude_eq := hheight
+    numerator_eq := hnum }⟩⟩
 
 def swapLastTwo {V : Config} (b : TwoSupportAxisData V) :
     TwoSupportAxisData (V ∘ Equiv.swap 2 3) where
@@ -286,8 +316,16 @@ def swapLastTwo {V : Config} (b : TwoSupportAxisData V) :
   radius_pos := b.radius_pos
   axis := b.axis
   axis_norm := b.axis_norm
-  first := by simpa using b.first
-  second := by simpa using b.second
+  first := by
+    change V (Equiv.swap (2 : Fin 4) 3 0) = _
+    rw [Equiv.swap_apply_of_ne_of_ne (by decide : (0 : Fin 4) ≠ 2)
+      (by decide : (0 : Fin 4) ≠ 3)]
+    exact b.first
+  second := by
+    change V (Equiv.swap (2 : Fin 4) 3 1) = _
+    rw [Equiv.swap_apply_of_ne_of_ne (by decide : (1 : Fin 4) ≠ 2)
+      (by decide : (1 : Fin 4) ≠ 3)]
+    exact b.second
   contains := fun i => b.contains (Equiv.swap 2 3 i)
 
 theorem coordinates_after_exchange {V : Config} (hV : Nondegenerate V)
@@ -364,17 +402,23 @@ theorem two_support_axis_data (V : Config) (hV : Nondegenerate V)
     change (∑ j, w j • U j) = s.center at h
     simpa [Fin.sum_univ_succ, hw2, hw3] using h
   have hA : ‖U 0 - s.center‖ = R := by
-    have h := s.boundary (e 0) hw0
-    simpa [dist_eq_norm, norm_sub_rev] using h
+    change ‖V (e 0) - s.center‖ = enclosingRadius V s.center
+    rw [norm_sub_rev, ← dist_eq_norm]
+    exact s.boundary (e 0) hw0
   have hB : ‖U 1 - s.center‖ = R := by
-    have h := s.boundary (e 1) hw1
-    simpa [dist_eq_norm, norm_sub_rev] using h
+    change ‖V (e 1) - s.center‖ = enclosingRadius V s.center
+    rw [norm_sub_rev, ← dist_eq_norm]
+    exact s.boundary (e 1) hw1
   let u₀ := R⁻¹ • (U 0 - s.center)
   let u₁ := R⁻¹ • (U 1 - s.center)
   have hu0 : ‖u₀‖ = 1 := by
-    simp [u₀, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hR), hA, ne_of_gt hR]
+    dsimp only [u₀]
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hR), hA]
+    exact inv_mul_cancel₀ hR.ne'
   have hu1 : ‖u₁‖ = 1 := by
-    simp [u₁, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hR), hB, ne_of_gt hR]
+    dsimp only [u₁]
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hR), hB]
+    exact inv_mul_cancel₀ hR.ne'
   have hbalance : w 0 • u₀ + w 1 • u₁ = 0 := by
     have hraw : w 0 • (U 0 - s.center) + w 1 • (U 1 - s.center) = 0 := by
       rw [smul_sub, smul_sub]
@@ -395,9 +439,18 @@ theorem two_support_axis_data (V : Config) (hV : Nondegenerate V)
       U 0 = s.center + (U 0 - s.center) := by abel
       _ = s.center - R • u₁ := by rw [← hRu0]; abel
   have hsecond : U 1 = s.center + R • u₁ := by rw [hRu1]; abel
-  refine ⟨e, ⟨{ center := s.center, radius := R, radius_pos := hR, axis := u₁,
-    axis_norm := hu1, first := hfirst, second := hsecond, contains := ?_ }⟩⟩
+  refine ⟨e, ⟨{
+    center := s.center
+    radius := R
+    radius_pos := hR
+    axis := u₁
+    axis_norm := hu1
+    first := hfirst
+    second := hsecond
+    contains := ?_ }⟩⟩
   intro j
-  simpa [dist_eq_norm, norm_sub_rev] using dist_le_enclosingRadius V s.center (e j)
+  change ‖V (e j) - s.center‖ ≤ enclosingRadius V s.center
+  rw [norm_sub_rev, ← dist_eq_norm]
+  exact dist_le_enclosingRadius V s.center (e j)
 
 end ShieldsKazarinoff

@@ -1,6 +1,10 @@
-import ShieldsKazarinoff.DeficitLift
+module
+
+public import ShieldsKazarinoff.DeficitLift
 
 /-! # The Gram matrix forced by a positive three-vector relation -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -11,7 +15,7 @@ namespace ShieldsKazarinoff
 lemma balanced_pair_inner {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
     {u v w : E3} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (hw : ‖w‖ = 1)
     (hbal : a • u + b • v + c • w = 0) :
-    ⟪u, v⟫_ℝ = (c ^ 2 - a ^ 2 - b ^ 2) / (2 * a * b) := by
+    ⟪u, v⟫ = (c ^ 2 - a ^ 2 - b ^ 2) / (2 * a * b) := by
   have he : a • u + b • v = -(c • w) :=
     eq_neg_of_add_eq_zero_left hbal
   have hn := congrArg (fun z : E3 => ‖z‖ ^ 2) he
@@ -24,7 +28,7 @@ lemma balanced_pair_inner {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
 namespace DeficitData
 
 lemma inner_eq_triGram (d : DeficitData) (i j : Fin 3) :
-    ⟪d.v i, d.v j⟫_ℝ = triGram d.beta i j := by
+    ⟪d.v i, d.v j⟫ = triGram d.beta i j := by
   have hbal : d.beta 0 • d.v 0 + d.beta 1 • d.v 1 + d.beta 2 • d.v 2 = 0 := by
     simpa [Fin.sum_univ_succ, add_assoc] using d.balance
   have h01 := balanced_pair_inner (d.beta_pos 0) (d.beta_pos 1)
@@ -71,10 +75,15 @@ lemma horizontal_norm_sq (d : DeficitData) (x : Triple) :
   rw [← real_inner_self_eq_norm_sq]
   simp only [sum_inner, inner_sum, real_inner_smul_left,
     real_inner_smul_right, d.inner_eq_triGram, mul_assoc]
+  congr 1
+  funext i
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [← d.inner_eq_triGram, real_inner_comm, d.inner_eq_triGram]
 
 lemma gram_kernel (d : DeficitData) (i : Fin 3) :
     ∑ j, triGram d.beta i j * d.beta j = 0 := by
-  have h := congrArg (fun z : E3 => ⟪d.v i, z⟫_ℝ) d.balance
+  have h := congrArg (fun z : E3 => ⟪d.v i, z⟫) d.balance
   simpa only [inner_sum, real_inner_smul_right, inner_zero_right,
     d.inner_eq_triGram, mul_comm] using h
 

@@ -1,14 +1,16 @@
-import ShieldsKazarinoff.SimplexGeneralCoordinates
-import ShieldsKazarinoff.AngularBasic
+module
+
+public import ShieldsKazarinoff.SimplexGeneralCoordinates
+public import ShieldsKazarinoff.AngularBasic
 
 /-!
-# Projection normals of closed simplex facets in arbitrary dimension
+# Projection normals of closed simplex facets
 
-The closest point belongs to the actual closed facet. At height zero the
-outward affine-coordinate normal supplies its direction. All projection
-inequalities below are consequences of nearest-point optimality.
-This is an uncompiled source draft.
+The closest point supplies the normal direction at positive distance.
+At zero distance use the outward affine-coordinate normal.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -36,7 +38,7 @@ lemma exists_foot (V : Fin N → E) (hN : 3 ≤ N) (i : Fin N) :
     ∃ X ∈ closedFacet V i, height V i = ‖X‖ := by
   obtain ⟨X, hX, hmin⟩ := (indexedFace_compact V (univ.erase i)).exists_infDist_eq_dist
     (facet_nonempty V hN i) 0
-  exact ⟨X, hX, by simpa only [dist_zero_left] using hmin⟩
+  exact ⟨X, hX, by simpa only [height, faceDistance, dist_zero_left] using hmin⟩
 
 def foot (V : Fin N → E) (hN : 3 ≤ N) (i : Fin N) : E :=
   Classical.choose (exists_foot V hN i)
@@ -51,7 +53,7 @@ lemma height_eq_norm_foot (V : Fin N → E) (hN : 3 ≤ N) (i : Fin N) :
 theorem closest_point_inner
     {K : Set E} (hK : Convex ℝ K) {X : E} (hX : X ∈ K)
     (hmin : Metric.infDist 0 K = ‖X‖) {Y : E} (hY : Y ∈ K) :
-    ‖X‖ ^ 2 ≤ ⟪X, Y⟫_ℝ := by
+    ‖X‖ ^ 2 ≤ ⟪X, Y⟫ := by
   have hnorm : ‖(0 : E) - X‖ = ⨅ w : K, ‖(0 : E) - w‖ := by
     simpa only [Metric.infDist_eq_iInf, dist_zero_left, zero_sub, norm_neg]
       using hmin.symm
@@ -74,7 +76,7 @@ lemma closest_point_unique
 
 lemma foot_inner_lower (V : Fin N → E) (hN : 3 ≤ N) (i : Fin N)
     {Y : E} (hY : Y ∈ closedFacet V i) :
-    height V i ^ 2 ≤ ⟪foot V hN i, Y⟫_ℝ := by
+    height V i ^ 2 ≤ ⟪foot V hN i, Y⟫ := by
   rw [height_eq_norm_foot V hN i]
   exact closest_point_inner (convex_convexHull ℝ _) (foot_mem V hN i)
     (height_eq_norm_foot V hN i) hY
@@ -130,56 +132,56 @@ lemma normal_unit (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (hN : 3 ≤ N) (i : Fin N) :
     ‖normal V hV hd hN i‖ = 1 := by
   by_cases hi : height V i = 0
-  · simp only [normal, if_pos hi]
+  · simp only [normal, ite_eq_left hi]
     exact coordNormal_norm V hV hd hN i
   · have hp : 0 < height V i := lt_of_le_of_ne (height_nonneg V i) (Ne.symm hi)
-    rw [normal, if_neg hi, norm_smul, Real.norm_eq_abs,
+    rw [normal, ite_eq_right hi, norm_smul, Real.norm_eq_abs,
       abs_of_pos (inv_pos.mpr hp), ← height_eq_norm_foot V hN i]
     exact inv_mul_cancel₀ hi
 
 lemma zero_height_inner_vertex (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (hN : 3 ≤ N)
     (hP : Encloses V 0) (i j : Fin N) (hi : height V i = 0) (hji : j ≠ i) :
-    ⟪normal V hV hd hN i, V j⟫_ℝ = 0 := by
+    ⟪normal V hV hd hN i, V j⟫ = 0 := by
   have hc := (height_zero_iff_coord_zero V hV hd hN hP i).mp hi
   have hs := coord_slack V hV hd i (V j)
   rw [coord_vertex_other V hV hd i j hji, coordLevel, hc, zero_div] at hs
-  simp only [normal, if_pos hi]
+  simp only [normal, ite_eq_left hi]
   linarith
 
 lemma zero_height_inner_opposite (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (hN : 3 ≤ N)
     (hP : Encloses V 0) (i : Fin N) (hi : height V i = 0) :
-    ⟪normal V hV hd hN i, V i⟫_ℝ < 0 := by
+    ⟪normal V hV hd hN i, V i⟫ < 0 := by
   have hc := (height_zero_iff_coord_zero V hV hd hN hP i).mp hi
   have hs := coord_slack V hV hd i (V i)
   rw [coord_vertex_same, coordLevel, hc, zero_div] at hs
   have hn : 0 < ‖coordGradient V hV hd i‖ :=
     norm_pos_iff.mpr (coordGradient_ne_zero V hV hd hN i)
   have hp := one_div_pos.mpr hn
-  simp only [normal, if_pos hi]
+  simp only [normal, ite_eq_left hi]
   linarith
 
 /-- Every point of the closed facet satisfies the constructed supporting bound. -/
 lemma normal_face_lower (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (hN : 3 ≤ N)
     (hP : Encloses V 0) (i : Fin N) {Y : E} (hY : Y ∈ closedFacet V i) :
-    height V i ≤ ⟪normal V hV hd hN i, Y⟫_ℝ := by
+    height V i ≤ ⟪normal V hV hd hN i, Y⟫ := by
   by_cases hi : height V i = 0
   · have hc := (height_zero_iff_coord_zero V hV hd hN hP i).mp hi
     have hs := coord_slack V hV hd i Y
     rw [coord_zero_on_facet V hV hd i hY, coordLevel, hc, zero_div] at hs
-    rw [normal, if_pos hi, hi]
+    rw [normal, ite_eq_left hi, hi]
     linarith
   · have hp : 0 < height V i := lt_of_le_of_ne (height_nonneg V i) (Ne.symm hi)
-    rw [normal, if_neg hi, real_inner_smul_left, inv_mul_eq_div]
+    rw [normal, ite_eq_right hi, real_inner_smul_left, inv_mul_eq_div]
     apply (le_div_iff₀ hp).mpr
     simpa only [pow_two] using foot_inner_lower V hN i hY
 
 lemma normal_vertex_lower (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (hN : 3 ≤ N)
     (hP : Encloses V 0) (i j : Fin N) (hji : j ≠ i) :
-    height V i ≤ ⟪normal V hV hd hN i, V j⟫_ℝ :=
+    height V i ≤ ⟪normal V hV hd hN i, V j⟫ :=
   normal_face_lower V hV hd hN hP i (vertex_mem_indexedFace V (by simp [hji]))
 
 lemma sum_height (V : Fin N → E) : (∑ i, height V i) = facetDistanceSum V 0 := rfl

@@ -1,12 +1,16 @@
-import ShieldsKazarinoff.Common
+module
+
+public import ShieldsKazarinoff.Common
 
 /-!
-# Minimum enclosing balls and their active supports
+# Minimum enclosing balls and their supports
 
-Uncompiled draft.  The minimizer is obtained on an explicit compact ball.  The
-center-in-active-hull statement is proved by projecting onto that hull and
-moving a sufficiently small positive distance towards the projection.
+Compactness supplies a minimizer. Projecting the center onto the convex
+hull of the active vertices gives a direction of strict descent if the
+center lies outside that hull.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -107,10 +111,10 @@ theorem minimumBall_center_mem_activeHull {V : Config} {C : E3}
   have hKcompact : IsCompact K := (activeVertices_finite V C).isCompact_convexHull ℝ
   obtain ⟨Q, hQ, hQmin⟩ := exists_norm_eq_iInf_of_complete_convex
     hKne hKcompact.isComplete (convex_convexHull ℝ _) C
-  have hproject : ∀ X ∈ K, ⟪C - Q, X - Q⟫_ℝ ≤ 0 :=
-    (norm_eq_iInf_iff_real_inner_le_zero (convex_convexHull ℝ _) hQ).mp hQmin
+  have hproject : ∀ X ∈ K, ⟪C - Q, X - Q⟫ ≤ 0 :=
+    (norm_eq_iInf_iff_real_inner_le_zero (show Convex ℝ K from convex_convexHull ℝ _) hQ).mp hQmin
   by_contra hC
-  have hCQ : C ≠ Q := fun h => hC (h.symm ▸ hQ)
+  have hCQ : C ≠ Q := fun h => hC ((congrArg (· ∈ K) h).mpr hQ)
   let r := enclosingRadius V C
   let δ := dist C Q
   have hδ : 0 < δ := dist_pos.mpr hCQ
@@ -122,7 +126,7 @@ theorem minimumBall_center_mem_activeHull {V : Config} {C : E3}
     have hn := norm_sub_sq_real (C - Q) (V i - Q)
     have heq : (C - Q) - (V i - Q) = C - V i := by abel
     rw [heq] at hn
-    have hrad : ‖C - V i‖ = r := by simpa [dist_eq_norm, r] using hi
+    have hrad : ‖C - V i‖ = r := by simpa [activeIndices, dist_eq_norm, r] using hi
     have hdel : ‖C - Q‖ = δ := by simp [δ, dist_eq_norm]
     have hdist : ‖V i - Q‖ = dist Q (V i) := by rw [dist_eq_norm, norm_sub_rev]
     rw [hrad, hdel, hdist] at hn
@@ -243,8 +247,8 @@ lemma card_indices_ge_two {V : Config} (hV : Nondegenerate V) (s : BallSupport V
   have hC : s.center = V i := s.combination.symm.trans hcomb
   have hboundary := s.boundary i (by rw [hwi]; norm_num)
   have hr := enclosingRadius_pos V hV s.center
-  rw [hC, dist_self] at hboundary
-  linarith
+  rw [show dist s.center (V i) = 0 by rw [hC, dist_self]] at hboundary
+  exact hr.ne' hboundary.symm
 
 theorem cardinal_cases {V : Config} (hV : Nondegenerate V) (s : BallSupport V) :
     s.indices.card = 2 ∨ s.indices.card = 3 ∨ s.indices.card = 4 := by

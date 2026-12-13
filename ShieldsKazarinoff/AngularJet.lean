@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.AngularBasic
+module
 
-/-! # Explicit second-order differentiation
+public import ShieldsKazarinoff.AngularBasic
 
-`Jet2` records ordinary derivatives at zero together with differentiability
-in a neighborhood. Its algebraic rules are proved from Mathlib's derivative
-rules. They will be applied to the explicit normalized-shift formula, not
-assumed of the angular energy. Uncompiled source draft.
+/-!
+# Explicit second-order differentiation
+
+`Jet2` records ordinary derivatives at zero and differentiability nearby.
+The rules combine the scalar functions in the normalized-shift formula.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Filter
@@ -66,7 +69,7 @@ lemma mul {f g : ℝ → ℝ} {a b c A B C : ℝ}
     filter_upwards [hf.smooth, hg.smooth] with t ht hu
     exact deriv_mul ht hu
   refine ⟨by rw [hf.value, hg.value], ?_, ?_, ?_⟩
-  · simpa only [hf.value, hg.value] using hf.first.mul hg.first
+  · simpa only [hf.value, hg.value] using hf.first.fun_mul hg.first
   · have hs := (hf.second.mul hg.first).add (hf.first.mul hg.second)
     rw [hf.value, hg.value, hf.first.deriv, hg.first.deriv] at hs
     have hc : c * A + b * B + (b * B + a * C) = c * A + 2 * b * B + a * C := by ring
@@ -94,19 +97,17 @@ lemma inv {f : ℝ → ℝ} {a b c : ℝ} (hf : Jet2 f a b c) (ha : a ≠ 0) :
   have hderiv : deriv (fun t => (f t)⁻¹) =ᶠ[𝓝 (0 : ℝ)]
       (fun t => -(deriv f t) / (f t) ^ 2) := by
     filter_upwards [hf.smooth, hne] with t ht hn
-    simpa [neg_div] using deriv_inv'' ht hn
+    exact deriv_fun_inv'' ht hn
   refine ⟨by rw [hf.value], ?_, ?_, ?_⟩
-  · simpa [hf.value, neg_div] using hf.first.inv hf0
-  · have hs := hf.second.neg.div (hf.first.pow 2) (pow_ne_zero 2 hf0)
+  · simpa [hf.value, neg_div] using hf.first.fun_inv hf0
+  · have hs := hf.second.fun_neg.fun_div (hf.first.fun_pow 2) (pow_ne_zero 2 hf0)
     rw [hf.value, hf.first.deriv] at hs
     have hcalc : (-c * a ^ 2 - -b * (2 * a ^ (2 - 1) * b)) / (a ^ 2) ^ 2 =
         2 * b ^ 2 / a ^ 3 - c / a ^ 2 := by
       norm_num
       field_simp [ha]
       ring
-    convert hs.congr_of_eventuallyEq hderiv using 1
-    field_simp [ha]
-    ring
+    simpa only [Nat.cast_ofNat, hcalc] using hs.congr_of_eventuallyEq hderiv
   · filter_upwards [hf.smooth, hne] with t ht hn
     exact ht.inv hn
 

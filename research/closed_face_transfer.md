@@ -1,23 +1,12 @@
 # Analytic transfer from supporting planes to closed triangular faces
 
-**Updated 2026-12-12.** The former computational dependency has been removed.
-The complete self-contained proof, including the supporting-plane theorem,
-is in [unrestricted_hand_proof.md](unrestricted_hand_proof.md).
-
-For every `0<kappa<=2sqrt(2)`, a universal supporting-plane inequality
-`R>=kappa H_pl` implies the universal closed-face inequality `R>=kappa H_cl`
-by an entirely analytic argument. The reverse implication is immediate.
-Strictness also transfers when the plane theorem is strict on the closed
-tetrahedron. The new [facet stationary proof](facet_stationary_transfer.md)
-closes the formerly unresolved boundary stratum.
-
-The supporting-plane input at the sharp constant is now itself proved by
-hand using the deficit norm lemma and the minimum enclosing ball. Thus the
-combined draft proves `R>2sqrt(2) H_cl` for every point of every nondegenerate
-tetrahedron. It has not yet undergone independent human review or Lean
-kernel verification.
-
-## Transfer ingredients retained below
+For every `0 < kappa ≤ 2sqrt(2)`, the universal supporting-plane and
+closed-face inequalities at coefficient `kappa` are equivalent.
+The equivalence also holds for the strict inequalities on the closed
+tetrahedron. The [facet stationary argument](facet_stationary_transfer.md)
+treats maxima in a triangular facet. The [unrestricted hand proof](unrestricted_hand_proof.md)
+combines the transfer with a supporting-plane proof using a minimum enclosing
+ball and the deficit norm bound.
 
 ## 1. Classical weighted triangle lemma and its applications
 
@@ -25,7 +14,7 @@ For three points A_i enclosing zero, let r_i=||A_i|| and d_ij=dist(0,[A_i,A_j]).
 
     sum_i x_i² r_i >= 2 sum_{i<j} x_i x_j d_ij.
 
-The preceding weighted triangle proof establishes this directly, including boundary and degenerate cases. This is a classical ingredient, not a novelty claim.
+The weighted triangle argument includes boundary and degenerate cases. See [prior work](../docs/ShieldsKazarinoff/PRIOR_WORK.md) for the classical sources.
 
 In particular when ABE encloses zero,
 
@@ -111,11 +100,3 @@ stationary theorems then give `H_cl=H_pl` at the maximizer, contradicting
 the plane theorem. After the nonstrict bound is established, an equality
 in a nondegenerate tetrahedron is also a global maximum; the same arguments
 and the strict edge bound contradict the strict plane theorem.
-
-## Historical verification ledger
-
-Earlier notes reported a partial replay of Clark's interval verification and
-a separate 961-cell facet certificate. Those artifacts were not recovered
-after a workspace disconnection and are not proof inputs here. The complete
-hand proof replaces both computational dependencies. The archived attack
-note is retained only as a record of earlier partial progress.

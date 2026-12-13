@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.MedianRegular
+module
+
+public import ShieldsKazarinoff.MedianRegular
 
 /-!
 # Finite equality lemmas for the median hierarchy
 
-These are elementary equality arguments for finite sums. They will be applied
-to equality in the actual closed-face inequality, not assumed as certificates.
-Uncompiled source draft; no Lean, Lake, or evaluator has been run.
+The lemmas give equality conditions for fixed-cardinality sums, finite
+moments, and the arithmetic-harmonic mean bound.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -16,6 +19,7 @@ namespace ShieldsKazarinoff.Median
 
 variable {ι : Type*} [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma term_eq_of_sum_eq {S : Finset ι} {f g : ι → ℝ}
     (hle : ∀ i ∈ S, f i ≤ g i)
     (heq : (∑ i ∈ S, f i) = ∑ i ∈ S, g i) :
@@ -52,8 +56,8 @@ lemma eq_zero_of_fixed_card_sums (T : Finset ι) (f : ι → ℝ)
     ∀ i ∈ T, f i = 0 := by
   have hsame (i j : ι) (hi : i ∈ T) (hj : j ∈ T) : f i = f j := by
     by_cases hij : i = j
-    · simpa only [hij]
-    have hj' : j ∈ T.erase i := by simp [hi, hj, hij.symm]
+    · simp [hij]
+    have hj' : j ∈ T.erase i := by simp [hj, Ne.symm hij]
     have hcard : ((T.erase i).erase j).card = T.card - 2 := by
       rw [Finset.card_erase_of_mem hj', Finset.card_erase_of_mem hi]
       omega
@@ -85,8 +89,9 @@ lemma eq_zero_of_fixed_card_sums (T : Finset ι) (f : ι → ℝ)
   rw [hconst] at hs
   exact (mul_eq_zero.mp hs).resolve_left (by exact_mod_cast (show k ≠ 0 by omega))
 
-/-- Equality of the first moment with the quadratic upper bound forces zero
-variance. This is the only Cauchy equality argument needed below. -/
+omit [DecidableEq ι] in
+/-- A first moment that saturates the quadratic upper bound forces zero
+variance. -/
 lemma constant_of_first_second_moments (S : Finset ι) (a : ι → ℝ) (t : ℝ)
     (hfirst : (∑ i ∈ S, a i) = (S.card : ℝ) * t)
     (hsecond : (∑ i ∈ S, (a i) ^ 2) ≤ (S.card : ℝ) * t ^ 2) :
@@ -112,6 +117,7 @@ lemma constant_of_first_second_moments (S : Finset ι) (a : ι → ℝ) (t : ℝ
   intro i hi
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp (hterm i hi))
 
+omit [DecidableEq ι] in
 /-- The equality case of the arithmetic-harmonic mean inequality, proved by
 the sum of the pairwise nonnegative squared differences. -/
 lemma radii_eq_of_inverse_mean_equality (S : Finset ι) (r : ι → ℝ)

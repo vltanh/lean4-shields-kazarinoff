@@ -1,14 +1,16 @@
-import ShieldsKazarinoff.HalfspaceBounds
+module
+
+public import ShieldsKazarinoff.HalfspaceBounds
 
 /-!
 # The height-spread lemma for the 2.03 refinement
 
-Only square-root chords and rational arithmetic are used.  In particular,
-there is no enumeration of polytope vertices and no optimization certificate.
 The three larger heights lie between `L` and `U`, with mean `(L+U)/2`.
-Two endpoint estimates for a concave square-root sum then force the least
-normalized height below `1/75`.  Source-only, uncompiled draft.
+Square-root chord bounds and rational endpoint estimates force the least
+normalized height below `1/75`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped RealInnerProductSpace
@@ -65,8 +67,8 @@ private lemma second_endpoint_root_lower :
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 71 / 150), Real.sqrt_nonneg (71 / 150 : ℝ)]
   linarith
 
-/-- The narrow first interval is handled by concavity at two rational
-endpoints.  Every numerical comparison is reduced to an exact square. -/
+/-- Concavity bounds the square-root sum by interpolation at the rational
+endpoints. -/
 private lemma concave_root_lower (m : ℝ) (hm : 1 / 75 ≤ m) (hm' : m ≤ 3 / 25) :
     (73323 / 40000 : ℝ) < Real.sqrt m +
       (3 / 2) * (Real.sqrt ((47 / 50 - 5 * m) / 3) +
@@ -129,7 +131,7 @@ theorem minimum_height_lt (m b c d : ℝ)
     have hden : 0 < Real.sqrt L + Real.sqrt U := add_pos (Real.sqrt_pos.mpr hL) (Real.sqrt_pos.mpr hU)
     have hcore : (3 / 2) * (Real.sqrt L + Real.sqrt U) ≤
         Real.sqrt b + Real.sqrt c + Real.sqrt d := by
-      apply (mul_le_mul_left hden).mp
+      apply (mul_le_mul_iff_right₀ hden).mp
       nlinarith [Real.sq_sqrt hL.le, Real.sq_sqrt hU.le]
     have hconc := concave_root_lower m hma hlow
     change (73323 / 40000 : ℝ) < Real.sqrt m + (3 / 2) * (Real.sqrt L + Real.sqrt U) at hconc
@@ -150,7 +152,7 @@ theorem minimum_height_lt (m b c d : ℝ)
       nlinarith [Real.sq_sqrt ha, Real.sqrt_nonneg (3 / 25 : ℝ)]
     have hden : 0 < Real.sqrt (3 / 25 : ℝ) + 4 / 5 := by positivity
     have hbound : 3 * Real.sqrt (3 / 25 : ℝ) + 4 / 5 ≤ T := by
-      apply (mul_le_mul_left hden).mp
+      apply (mul_le_mul_iff_right₀ hden).mp
       rw [hsqrt] at hmch hbch hcch hdch
       dsimp [T]
       nlinarith [Real.sq_sqrt ha]

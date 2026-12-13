@@ -1,13 +1,15 @@
-import ShieldsKazarinoff.FiniteGeometry
+module
+
+public import ShieldsKazarinoff.FiniteGeometry
 
 /-!
 # Affine coordinates for full-dimensional simplices
 
-The vertices and their affine independence are the input. Cardinality equal
-to dimension plus one supplies an actual affine basis. Its coordinate
-gradients and outward normals are constructed by the real Riesz isometry.
-This is an uncompiled source draft.
+Dimension and affine independence give an affine basis. The real
+Riesz isometry identifies coordinate gradients with vectors.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -90,12 +92,12 @@ def coordGradient (V : Fin N → E) (hV : AffineIndependent ℝ V)
 
 lemma inner_coordGradient (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (i : Fin N) (X : E) :
-    ⟪coordGradient V hV hd i, X⟫_ℝ = (coord V hV hd i).linear X :=
+    ⟪coordGradient V hV hd i, X⟫ = (coord V hV hd i).linear X :=
   InnerProductSpace.toDual_symm_apply
 
 lemma coord_decomposition (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (i : Fin N) (X : E) :
-    coord V hV hd i X = ⟪coordGradient V hV hd i, X⟫_ℝ + coord V hV hd i 0 := by
+    coord V hV hd i X = ⟪coordGradient V hV hd i, X⟫ + coord V hV hd i 0 := by
   rw [inner_coordGradient]
   exact congrFun (coord V hV hd i).decomp X
 
@@ -127,7 +129,7 @@ lemma coordNormal_norm (V : Fin N → E) (hV : AffineIndependent ℝ V)
 
 lemma coord_slack (V : Fin N → E) (hV : AffineIndependent ℝ V)
     (hd : N = Module.finrank ℝ E + 1) (i : Fin N) (X : E) :
-    coordLevel V hV hd i - ⟪coordNormal V hV hd i, X⟫_ℝ =
+    coordLevel V hV hd i - ⟪coordNormal V hV hd i, X⟫ =
       coord V hV hd i X / ‖coordGradient V hV hd i‖ := by
   rw [coordLevel, coordNormal, real_inner_smul_left, coord_decomposition V hV hd i X]
   ring
@@ -152,6 +154,7 @@ lemma coordinate_linear_reconstruct (V : Fin N → E) (hV : AffineIndependent �
   have h (i : Fin N) : (coord V hV hd i).linear v =
       coord V hV hd i v - coord V hV hd i 0 := by
     have ht := congrFun (coord V hV hd i).decomp v
+    simp only [Pi.add_apply] at ht
     linarith
   simp_rw [h, sub_smul]
   rw [Finset.sum_sub_distrib]
@@ -175,7 +178,7 @@ lemma affineIndependent_translate (V : Fin N → E) (hV : AffineIndependent ℝ 
   apply (affineIndependent_iff_weights _).mpr
   intro w hs hv
   have hv' : (∑ i, w i • V i) = 0 := by
-    simpa only [translate, smul_sub, Finset.sum_sub_distrib,
+    simpa only [FiniteGeometry.translate, smul_sub, Finset.sum_sub_distrib,
       ← Finset.sum_smul, hs, zero_smul, sub_zero] using hv
   exact (affineIndependent_iff_weights V).mp hV w hs hv'
 

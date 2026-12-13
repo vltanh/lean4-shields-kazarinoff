@@ -1,16 +1,17 @@
-import ShieldsKazarinoff.MedianEqualityFaces
+module
+
+public import ShieldsKazarinoff.MedianEqualityFaces
 
 /-!
 # Converse classification of equality in the geometric-median hierarchy
 
-For every `N ≥ 3` and `2 ≤ m < N`, positive-radius equality in the actual
-sum of distances to all closed `m`-vertex faces is equivalent to the regular
-simplex Gram matrix, centered at the genuine geometric median. No affine
-independence, noncoincidence, or equality certificate is a hypothesis.
-
-The zero-radius case is separately classified as the all-coincident family.
-All source is an uncompiled draft; no build or evaluator has been run.
+For `N ≥ 3` and `2 ≤ m < N`, positive-radius equality in the sum of distances
+to closed `m`-vertex faces is equivalent to the regular-simplex Gram matrix
+centered at the geometric median. At zero total radius all vertices coincide
+with the median.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -22,17 +23,17 @@ open FiniteGeometry
 variable {ι E : Type*} [Fintype ι] [DecidableEq ι]
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- For faces of size at least three, the closest-centroid equations force
-all off-diagonal entries in a Gram column to agree. This includes `m=N-1`.
-Constant subset norms alone would not prove that endpoint case. -/
+omit [FiniteDimensional ℝ E] in
+/-- Closest-centroid orthogonality forces all off-diagonal entries in a Gram
+column to agree when `3 ≤ m < N`. -/
 lemma gram_row_difference_zero (u : ι → E) (hu : ∀ i, ‖u i‖ = 1)
     (hN : 3 ≤ Fintype.card ι) (m : ℕ) (hm : 3 ≤ m) (hmN : m < Fintype.card ι)
     (horth : ∀ S ∈ (Finset.univ : Finset ι).powersetCard m,
-      ∀ i ∈ S, ∀ j ∈ S, (∑ k ∈ S, ⟪u i - u j, u k⟫_ℝ) = 0)
+      ∀ i ∈ S, ∀ j ∈ S, (∑ k ∈ S, ⟪u i - u j, u k⟫) = 0)
     (i j k : ι) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
-    ⟪u i, u k⟫_ℝ = ⟪u j, u k⟫_ℝ := by
+    ⟪u i, u k⟫ = ⟪u j, u k⟫ := by
   let T : Finset ι := (Finset.univ.erase i).erase j
-  let f : ι → ℝ := fun l => ⟪u i - u j, u l⟫_ℝ
+  let f : ι → ℝ := fun l => ⟪u i - u j, u l⟫
   have hjT : j ∈ (Finset.univ : Finset ι).erase i := by simp [hij.symm]
   have hTcard : T.card = Fintype.card ι - 2 := by
     dsimp [T]
@@ -67,6 +68,7 @@ lemma gram_row_difference_zero (u : ι → E) (hu : ∀ i, ‖u i‖ = 1)
     (by rw [hTcard]; omega) hsub k hkT
   simpa only [f, inner_sub_left, sub_eq_zero] using hz
 
+omit [FiniteDimensional ℝ E] in
 /-- An elementary Gram reconstruction from the exact equality consequences.
 The two-point subset case uses the constant norm of pair sums; all larger
 subsets use closest-centroid orthogonality and subset exchange. -/
@@ -76,8 +78,8 @@ lemma unit_gram_of_subset_equalities (u : ι → E) (hu : ∀ i, ‖u i‖ = 1)
     (hnorm : ∀ S ∈ (Finset.univ : Finset ι).powersetCard m,
       ‖∑ k ∈ S, u k‖ = medianSampleNorm (Fintype.card ι) m)
     (horth : ∀ S ∈ (Finset.univ : Finset ι).powersetCard m,
-      ∀ i ∈ S, ∀ j ∈ S, (∑ k ∈ S, ⟪u i - u j, u k⟫_ℝ) = 0) :
-    ∀ i j, i ≠ j → ⟪u i, u j⟫_ℝ = -1 / ((Fintype.card ι : ℝ) - 1) := by
+      ∀ i ∈ S, ∀ j ∈ S, (∑ k ∈ S, ⟪u i - u j, u k⟫) = 0) :
+    ∀ i j, i ≠ j → ⟪u i, u j⟫ = -1 / ((Fintype.card ι : ℝ) - 1) := by
   have hNr : (3 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hN
   have hden : (Fintype.card ι : ℝ) - 1 ≠ 0 := by linarith
   intro i j hij
@@ -96,27 +98,26 @@ lemma unit_gram_of_subset_equalities (u : ι → E) (hu : ∀ i, ‖u i‖ = 1)
     apply (eq_div_iff hden).mpr
     nlinarith only [hmul]
   · have hm3 : 3 ≤ m := by omega
-    have hcol (k : ι) (hkj : k ≠ j) : ⟪u k, u j⟫_ℝ = ⟪u i, u j⟫_ℝ := by
+    have hcol (k : ι) (hkj : k ≠ j) : ⟪u k, u j⟫ = ⟪u i, u j⟫ := by
       by_cases hki : k = i
-      · simpa only [hki]
+      · simp [hki]
       · exact gram_row_difference_zero u hu hN m hm3 hmN horth k i j hki hkj hij
-    have hsum : (∑ k, ⟪u k, u j⟫_ℝ) = 0 := by
+    have hsum : (∑ k, ⟪u k, u j⟫) = 0 := by
       rw [← sum_inner, hbal, inner_zero_left]
-    have hentry (k : ι) : ⟪u k, u j⟫_ℝ =
-        if k = j then 1 else ⟪u i, u j⟫_ℝ := by
+    have hentry (k : ι) : ⟪u k, u j⟫ =
+        if k = j then 1 else ⟪u i, u j⟫ := by
       by_cases hkj : k = j
       · subst k
-        simp only [if_pos rfl, real_inner_self_eq_norm_sq, hu j, one_pow]
-      · rw [if_neg hkj, hcol k hkj]
+        simp [hu j]
+      · rw [ite_eq_right hkj, hcol k hkj]
     rw [Finset.sum_congr rfl (fun k _ => hentry k),
-      sum_ite_one Finset.univ j (Finset.mem_univ j) 1 ⟪u i, u j⟫_ℝ,
+      sum_ite_one Finset.univ j (Finset.mem_univ j) 1 ⟪u i, u j⟫,
       Finset.card_univ] at hsum
     apply (eq_div_iff hden).mpr
     nlinarith only [hsum]
 
-/-- The complete necessity direction, derived from equality in the original
-closed-face distance sum. Coincident or zero-radius vertices are not excluded
-by a hypothesis; the proof rules them out when the total radius is positive. -/
+/-- Positive-radius equality forces the regular Gram matrix of circumradius
+`R/N`. -/
 theorem regularGram_of_hierarchy_equality {V : ι → E} {P : E}
     (d : BalancedDirections V P) (hN : 3 ≤ Fintype.card ι)
     (m : ℕ) (hm : 2 ≤ m) (hmN : m < Fintype.card ι)
@@ -130,7 +131,7 @@ theorem regularGram_of_hierarchy_equality {V : ι → E} {P : E}
     apply d.unit_of_ne
     intro h
     have hh := hradii i
-    simpa [h] using hh
+    simp [h] at hh
   have hnorm : ∀ S ∈ (Finset.univ : Finset ι).powersetCard m,
       ‖∑ k ∈ S, d.direction k‖ = medianSampleNorm (Fintype.card ι) m := by
     intro S hS
@@ -139,7 +140,7 @@ theorem regularGram_of_hierarchy_equality {V : ι → E} {P : E}
     exact subset_norm_of_hierarchy_equality d hN m hm hmN heq i (hradii i) S hS hi
   have horth : ∀ S ∈ (Finset.univ : Finset ι).powersetCard m,
       ∀ i ∈ S, ∀ j ∈ S,
-        (∑ k ∈ S, ⟪d.direction i - d.direction j, d.direction k⟫_ℝ) = 0 := by
+        (∑ k ∈ S, ⟪d.direction i - d.direction j, d.direction k⟫) = 0 := by
     intro S hS i hi j hj
     exact subset_inner_difference_of_hierarchy_equality d hN m hm hmN hR heq S hS i j hi hj
   have hgram := unit_gram_of_subset_equalities d.direction hu d.balance hN m hm hmN hnorm horth
@@ -151,10 +152,10 @@ theorem regularGram_of_hierarchy_equality {V : ι → E} {P : E}
   rw [hvec i, hvec j, real_inner_smul_left, real_inner_smul_right]
   by_cases hij : i = j
   · subst j
-    rw [if_pos rfl, real_inner_self_eq_norm_sq, hu i]
+    rw [ite_eq_left rfl, real_inner_self_eq_norm_sq, hu i]
     dsimp [r]
     ring
-  · rw [if_neg hij, hgram i j hij]
+  · rw [ite_eq_right hij, hgram i j hij]
     dsimp [r]
     ring
 
@@ -175,6 +176,7 @@ theorem geometricMedian_equality_iff_regular (V : ι → E) (P : E)
     exact regular_hierarchy_equality V P (radiusSum V P / (Fintype.card ι : ℝ))
       (div_nonneg hR.le (Nat.cast_nonneg _)) hregular hN m hm hmN
 
+omit [DecidableEq ι] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 lemma radiusSum_eq_zero_iff (V : ι → E) (P : E) :
     radiusSum V P = 0 ↔ ∀ i, V i = P := by
   constructor
@@ -217,8 +219,8 @@ theorem geometricMedian_equality_iff_coincident_or_regular (V : ι → E) (P : E
         (radiusSum_eq_zero_iff V P).mpr hcoincident, mul_zero]
     · exact (geometricMedian_equality_iff_regular V P hP hN m hm hmN hR).mpr hregular
 
-/-- Equality at one nontrivial face size forces equality at every other
-nontrivial face size. This is a consequence of the converse, not a hypothesis. -/
+/-- Equality at one admissible face size forces equality at every admissible
+face size. -/
 theorem geometricMedian_equality_all_levels (V : ι → E) (P : E)
     (hP : IsGeometricMedian V P) (hN : 3 ≤ Fintype.card ι)
     (m : ℕ) (hm : 2 ≤ m) (hmN : m < Fintype.card ι)

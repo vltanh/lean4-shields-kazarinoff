@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.TransferGramSupport
+module
+
+public import ShieldsKazarinoff.TransferGramSupport
 
 /-!
 # Stationary support classification
 
-Source-only draft with no admitted goals.  Both interior and facet cases
-use the same acyclic support graph and the same boundary-valid Gram
-obstruction.  Only the stress positivity argument differs.
+The interior and facet cases use the acyclic support graph and the
+boundary Gram obstruction. The stress positivity arguments differ.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset

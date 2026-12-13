@@ -1,14 +1,36 @@
 # Shields and Kazarinoff inequalities
 
-Distance inequalities for tetrahedra, simplices, and finite point configurations. For a simplex and a point (P) in its closed convex hull, (D_k(P)) is the sum of distances to its closed (k)-dimensional faces.
+Let $P$ belong to the closed convex hull of a Euclidean simplex with
+affinely independent vertices. Write $D_k$ for the sum of distances from $P$
+to the closed $k$-dimensional faces.
 
-| Topic | Statements and arguments |
+| Result | Statement and scope |
 |---|---|
-| Klee K18 and the tetrahedral inequalities | [Tetrahedral statements](ShieldsKazarinoff/Shields.lean), [analytic argument](research/closed_face_transfer.md) |
-| Higher-dimensional Shields inequalities | [Simplex statements](ShieldsKazarinoff/ShieldsGeneral.lean), [angular estimates](research/analytic_core.md) |
-| Sharpness and related inequalities | [Proof inventory](FORMALIZATION_STATUS.md), [boundary and quantitative estimates](proofs/edge-facet.md), [distinguished points and edge estimates](proofs/simplex-generalizations.md) |
-| Kazarinoff transfer and its development | [Closed-face transfer](research/closed_face_transfer.md), [certificate-based approach](proofs/kazarinoff-transfer.md), [research archive](research/archive/closed_face_unrestricted_attack.md) |
+| Kazarinoff inequality | $D_0>2\sqrt{2}\,D_2$ for tetrahedra. The coefficient is optimal with $P$ strictly interior. [Hand proof](research/unrestricted_hand_proof.md), [Lean statements](ShieldsKazarinoff/Main.lean) |
+| Shields vertex-to-edge inequality | $D_1<\tfrac{n-1}{2}D_0$ for an $n$-simplex with $n\ge3$. The coefficient is optimal with $P$ strictly interior. The finite-configuration version includes a signed-weight bound. [Lean statements](ShieldsKazarinoff/ShieldsVertexGeneral.lean), [sharpness](ShieldsKazarinoff/ShieldsVertexGeneralSharpness.lean) |
+| Shields and Kazarinoff edge-to-facet inequality | $D_1>\tfrac{203}{100}D_2$ for tetrahedra. In dimension $n\ge3$, $D_{n-2}>\tfrac{n+1}{2}D_{n-1}$. The barycentric support gives a boundary refinement. [Tetrahedral refinement](ShieldsKazarinoff/ShieldsFacetRefinement.lean), [simplex theorem](ShieldsKazarinoff/ShieldsFacetGeneralBoundary.lean) |
+| Geometric-median hierarchy | For a geometric median of $N$ indexed points and $2\le m<N$, the sum of distances to the closed convex hulls of the $m$-element subsets is at most $\tfrac{\binom Nm}{N}\sqrt{\tfrac{N-m}{m(N-1)}}$ times the sum of vertex distances. Positive-radius equality characterizes a centered regular simplex. [Bound](ShieldsKazarinoff/MedianHierarchy.lean), [equality](ShieldsKazarinoff/MedianEquality.lean) |
+| Centroid and barycentric bounds | The centroid edge estimate includes an exact radius-variance remainder. The facet estimates use barycentric witnesses. [Edges](ShieldsKazarinoff/CentroidEdges.lean), [facets](ShieldsKazarinoff/CentroidFacets.lean) |
 
-The [prior work](docs/ShieldsKazarinoff/PRIOR_WORK.md) records the formulation of Klee K18, the supporting-plane literature, and related work on higher-dimensional simplices.
+The [proof map](FORMALIZATION_STATUS.md) lists the formal statements and
+research arguments. [Prior work](docs/ShieldsKazarinoff/PRIOR_WORK.md)
+traces Klee K18, Kazarinoff's special cases, Clark's computer-assisted
+supporting-plane result, and related simplex and median inequalities.
+The closed-face proof uses a minimum enclosing ball and an analytic transfer
+from supporting planes. [Transfer argument](research/closed_face_transfer.md),
+[Lean proof map](research/lean_transfer_status.md).
 
-Run `lake build` from the repository root.
+## Verification
+
+Run from the repository root.
+
+```sh
+lake build
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/ShieldsKazarinoff/comparator.json
+```
+
+The [Challenge](palomar/ShieldsKazarinoff/Challenge.lean) states the inequalities
+using Mathlib's metric infimum distance and convex hulls. The
+[Solution](palomar/ShieldsKazarinoff/Solution.lean) supplies the proofs.
+[Palomar metadata](palomar/ShieldsKazarinoff/formalization.yaml).

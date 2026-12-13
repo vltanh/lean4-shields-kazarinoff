@@ -1,10 +1,13 @@
-import ShieldsKazarinoff.DeficitData
+module
 
-/-! # Permutation and scale identities for the three deficit coefficients
+public import ShieldsKazarinoff.DeficitData
 
-Uncompiled source draft. The symmetric formula makes the permutation
-invariance independent of the cyclic indexing used in the definition.
+/-! # Permutation and scale identities for the deficit coefficients
+
+A symmetric formula for the cyclic coefficients gives permutation invariance.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -33,7 +36,6 @@ lemma coefficient_smul (β : Triple) (hβ : ∀ i, 0 < β i)
     triCoefficient (fun j => c * β j) i = triCoefficient β i := by
   unfold triCoefficient
   field_simp [hc, ne_of_gt (hβ (i + 1)), ne_of_gt (hβ (i + 2))]
-  ring
 
 lemma gram_perm (β : Triple) (e : Equiv.Perm (Fin 3)) (i j : Fin 3) :
     triGram (β ∘ e) i j = triGram β (e i) (e j) := by

@@ -1,13 +1,15 @@
-import ShieldsKazarinoff.MedianEqualityFinite
+module
+
+public import ShieldsKazarinoff.MedianEqualityFinite
 
 /-!
 # What equality in the median hierarchy forces
 
-The conclusions in this module are derived from the equality of the actual
-sum of distances to closed faces. In particular, zero-radius vertices are
-excluded by the equality argument itself when the total radius is positive.
-Uncompiled source draft.
+Equality in the distance sum forces equality for each face. If the total
+radius is positive, each individual vertex radius is positive.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -38,8 +40,8 @@ lemma medianSampleNorm_sq (N m : ℕ) (hN : 3 ≤ N) (hm : 2 ≤ m)
   have hmNr : (m : ℝ) < N := by exact_mod_cast hmN
   exact Real.sq_sqrt (div_nonneg (mul_nonneg (by linarith) (by linarith)) (by linarith))
 
-/-- Equality forces every face bound and every weighted conditional bound in
-the proof of the hierarchy to be an equality. No equality data are assumed. -/
+/-- Equality in the hierarchy forces equality in each face bound and each
+weighted conditional bound. -/
 lemma hierarchy_equality_saturates {V : ι → E} {P : E}
     (d : BalancedDirections V P) (hN : 3 ≤ Fintype.card ι)
     (m : ℕ) (hm : 2 ≤ m) (hmN : m < Fintype.card ι)
@@ -132,7 +134,7 @@ lemma subset_norm_of_hierarchy_equality {V : ι → E} {P : E}
     exact (mul_left_cancel₀ (ne_of_gt hi)) hweighted
   have hVi : V i ≠ P := by
     intro h
-    simpa [h] using hi
+    simp [h] at hi
   have hsecond : (∑ S ∈ F, ‖∑ j ∈ S, d.direction j‖ ^ 2) ≤
       (F.card : ℝ) * (medianSampleNorm (Fintype.card ι) m) ^ 2 := by
     rw [hcard, medianSampleNorm_sq (Fintype.card ι) m hN hm hmN]

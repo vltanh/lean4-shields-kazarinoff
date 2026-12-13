@@ -1,16 +1,11 @@
 # Sharp face-distance hierarchy at a geometric median
 
-Research draft, 2026-12-12. This extension is independent of Clark's supporting-plane claim and uses no exhaustive computation. Historical priority has not been established.
+The hierarchy concerns closed convex hulls of indexed vertex subsets.
+At positive total radius, equality identifies a centered regular simplex.
+The nearest-centroid equations cover the endpoint face size `m=N-1`.
+The [proof map](higher_dimensional_formalization.md) gives the Lean statements.
 
 ## Theorem
-
-**Lean source update:** the hierarchy, regular attainment, and full converse
-equality classification now have uncompiled source proofs. The converse
-includes the all-coincident case, affine independence, exact affine
-dimension, and strictness below dimension `N-1`. The nearest-centroid
-equations handle the endpoint `m=N-1`; constant subset norms alone would
-not suffice. See the [formalization proof map](higher_dimensional_formalization.md),
-section 5, and `MedianEqualityDimension.lean`. No compiler or build was run.
 
 Let V_1,...,V_N be a finite indexed family in a real Euclidean space, N>=3, and let P be a geometric median (a minimizer of sum_i ||P-V_i||). For 2<=m<=N-1, define R=sum_i ||V_i-P|| and
 
@@ -96,6 +91,4 @@ Indeed sum_i (R-r_i)=(N-1)R, and sum_i (R-r_i)||U-u_i||²
 
 A separate elementary certificate for an enclosing simplex with barycentric weights lambda_i: the point -lambda_i V_i/(1-lambda_i) belongs to the opposite closed facet (translate P=0). Thus h_i<=r_i lambda_i/(1-lambda_i). In particular max lambda_i<=1/(1+K) implies R>=K H_closed; for K=2sqrt(2) this covers a neighborhood of the centroid in every tetrahedron.
 
-## Research significance and scope
-
-This sharp hierarchy at a geometric median extends the edge-only distinguished-point bound from the earlier work to every face dimension and arbitrary indexed point sets. The proof uses elementary convexity and sampling identities, rather than numerical optimization. A targeted literature search for simplex face distances at geometric medians found no matching all-face hierarchy, but this is not a comprehensive novelty certificate. Related historical context is Klee K18, Kazarinoff (1957), and the weighted triangle literature. No Lean build, formal verification, or external peer review has been performed.
+See [prior work on distinguished points and equality](../docs/ShieldsKazarinoff/PRIOR_WORK.md#distinguished-points-and-equality).

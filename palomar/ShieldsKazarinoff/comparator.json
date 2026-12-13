@@ -1,0 +1,15 @@
+{
+  "challenge_module": "ShieldsKazarinoff.Challenge",
+  "solution_module": "ShieldsKazarinoff.Solution",
+  "theorem_names": [
+    "ShieldsKazarinoffChallenge.tetrahedron_inequalities",
+    "ShieldsKazarinoffChallenge.tetrahedron_vertex_facet_sharpness",
+    "ShieldsKazarinoffChallenge.simplex_shields",
+    "ShieldsKazarinoffChallenge.simplex_vertex_edge_sharpness",
+    "ShieldsKazarinoffChallenge.median_face_bound",
+    "ShieldsKazarinoffChallenge.median_face_equality"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

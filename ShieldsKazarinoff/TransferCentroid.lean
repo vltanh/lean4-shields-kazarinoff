@@ -1,13 +1,15 @@
-import ShieldsKazarinoff.TransferProjection
+module
+
+public import ShieldsKazarinoff.TransferProjection
 
 /-!
 # A strict upper bound on the closed-face ratio
 
-Two distinct points of a convex set give a strict average-distance bound.
-Different radii are handled by the endpoint bounds; equal radii are handled
-by the midpoint identity. Thus no equality theorem for a triangle norm is
-needed. All scripts are uncompiled.
+Different radii admit an endpoint estimate. Equal radii of distinct
+points admit a strict midpoint estimate.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -60,7 +62,7 @@ lemma three_face_dist_lt_sum (V : Config) (hV : Nondegenerate V) (i : Fin 4) :
   have hlast : Metric.infDist 0 (closedFace V i) ≤ ‖V (i.succAbove 2)‖ := by
     simpa only [dist_zero_left] using
       Metric.infDist_le_dist_of_mem (x := (0 : E3)) h2
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+  rw [Fin.sum_univ_three]
   linarith
 
 /-- The ratio is strictly below one for every nondegenerate configuration,

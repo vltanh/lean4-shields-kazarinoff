@@ -1,4 +1,4 @@
-# Sharp vertex–facet inequality on edges of arbitrary simplices
+# Sharp vertex-to-facet inequality on edges of arbitrary simplices
 
 Research draft, 2026-12-12. The sharp coefficient and supporting-hyperplane theorem are due to Jonathan Clark, version 3 (DOI 10.5281/zenodo.24635832, Section 8). The contribution here is an analytic verification for actual closed faces, including all segment endpoint cases. This note does not claim the coefficient for arbitrary interior P.
 
@@ -50,6 +50,5 @@ Equality would require P the midpoint of V_1V_2 and every V_k (k>=3) at the same
 
 Take V_1=0, V_2=e_1, P=e_1/2, X=e_1/2+h e_2, and V_k=X+epsilon w_k (k>=3) for a centered regular simplex of w_k in the orthogonal (n-2)-space. This is nondegenerate for epsilon>0. Each of F_1,F_2 contains X and the perpendicular foot in the corresponding segment to X, so their closed-facet distances both equal h/[2sqrt(1/4+h²)]. All other distances vanish. As epsilon->0 the ratio tends to (1+(n-1)h)sqrt(1/4+h²)/h, minimized at (2h)^3=2/(n-1), giving c(n-1). The limiting configuration for n=3 is classical (Kazarinoff, 1957, Remark 1). For n>=4 the edge constant is strictly less than (n+1)/sqrt(2), by strict convexity of t^(3/2) or the strict power-mean comparison for unequal n-1 and 2. The counterexamples to the stronger proposed higher-dimensional coefficient are credited to Clark.
 
-## Status
-
-Closed-facet extension of Clark's sharp edge result, not an independent claim to his original theorem. The unrestricted higher-dimensional sharp coefficient remains open in this project.
+The closed-facet extension uses Clark's weighted planar argument and
+sharp coefficient. See [prior work](../docs/ShieldsKazarinoff/PRIOR_WORK.md).

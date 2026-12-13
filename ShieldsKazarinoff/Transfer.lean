@@ -1,17 +1,16 @@
-import ShieldsKazarinoff.TransferSupport
+module
+
+public import ShieldsKazarinoff.TransferSupport
 
 /-!
-# Universal transfer from supporting planes to closed faces
+# Transfer from supporting planes to closed faces
 
-Source-only draft.  This file has no admitted proof steps of its own.
-All modules remain uncompiled drafts; no compilation or elaboration has
-been run.
-
-The statements quantify over all nondegenerate configurations and all
-points of their closed convex hull.  The compact maximum includes collapsed
-and repeated-vertex configurations, which are handled by the separate
-coplanar bound.  Boundary points are not excluded from the target.
+The compact maximum ranges over enclosing configurations and includes
+coplanar and repeated-vertex configurations. The transfer applies to
+observation points on the boundary.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -96,7 +95,7 @@ theorem normalized_closed_strict_of_strict_plane_bound
   have hmax : NormalizedMaximum V := by
     refine ⟨hVN, ?_⟩
     intro W hW
-    apply (mul_le_mul_left hc).mp
+    apply (mul_le_mul_iff_right₀ hc).mp
     rw [heq]
     exact normalized_closed_bound_of_plane_bound c hc hck hweakplane W hW
   have hcritical : vertexSum V 0 ≤ kappa * closedFaceSum V 0 := by

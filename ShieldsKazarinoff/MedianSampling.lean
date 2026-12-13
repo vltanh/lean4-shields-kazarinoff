@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.MedianFaces
+module
+
+public import ShieldsKazarinoff.MedianFaces
 
 /-!
 # Finite subset second moments
 
-All averaging is a finite sum over indexed subsets. Inclusion counts are
-proved from powerset cardinalities. No probability or numerical averaging
-oracle is used. Uncompiled source draft.
+Inclusion counts for the finite average over indexed subsets follow from
+the cardinalities of powersets of a prescribed size.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -17,6 +20,7 @@ namespace ShieldsKazarinoff.Median
 variable {ι E : Type*} [Fintype ι] [DecidableEq ι]
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
+omit [Fintype ι] in
 lemma card_containing_one (S : Finset ι) (k : ℕ) (hk : 1 ≤ k)
     (i : ι) (hi : i ∈ S) :
     ((S.powersetCard k).filter (fun T => i ∈ T)).card =
@@ -25,14 +29,17 @@ lemma card_containing_one (S : Finset ι) (k : ℕ) (hk : 1 ≤ k)
     Finset.card_filter_powersetCard_subset ({i} : Finset ι) S k
       (by simpa using hi) (by simpa using hk)
 
+omit [Fintype ι] in
 lemma card_containing_two (S : Finset ι) (k : ℕ) (hk : 2 ≤ k)
     (i j : ι) (hi : i ∈ S) (hj : j ∈ S) (hij : i ≠ j) :
     ((S.powersetCard k).filter (fun T => i ∈ T ∧ j ∈ T)).card =
       Nat.choose (S.card - 2) (k - 2) := by
-  simpa [Finset.insert_subset, hij] using
+  simpa [Finset.insert_subset_iff, Finset.singleton_subset_iff, hij] using
     Finset.card_filter_powersetCard_subset ({i, j} : Finset ι) S k
-      (by simp [hi, hj]) (by simpa [hij] using hk)
+      (Finset.insert_subset hi (Finset.singleton_subset_iff.mpr hj))
+      (by simpa [hij] using hk)
 
+omit [Fintype ι] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 lemma sum_over_subset_eq_indicator (S T : Finset ι) (hTS : T ⊆ S) (u : ι → E) :
     (∑ i ∈ T, u i) = ∑ i ∈ S, if i ∈ T then u i else 0 := by
   rw [← Finset.sum_filter]
@@ -41,6 +48,7 @@ lemma sum_over_subset_eq_indicator (S T : Finset ι) (hTS : T ⊆ S) (u : ι →
   simp only [Finset.mem_filter]
   exact ⟨fun hi => ⟨hTS hi, hi⟩, fun hi => hi.2⟩
 
+omit [Fintype ι] [FiniteDimensional ℝ E] in
 lemma sum_powersetCard_sum (S : Finset ι) (k : ℕ) (hk : 1 ≤ k) (u : ι → E) :
     (∑ T ∈ S.powersetCard k, ∑ i ∈ T, u i) =
       (Nat.choose (S.card - 1) (k - 1) : ℝ) • ∑ i ∈ S, u i := by
@@ -55,11 +63,13 @@ lemma sum_powersetCard_sum (S : Finset ι) (k : ℕ) (hk : 1 ≤ k) (u : ι → 
   rw [← Finset.sum_filter, Finset.sum_const, card_containing_one S k hk i hi,
     ← Nat.cast_smul_eq_nsmul ℝ]
 
+omit [Fintype ι] [DecidableEq ι] [FiniteDimensional ℝ E] in
 lemma norm_sum_sq (S : Finset ι) (u : ι → E) :
-    ‖∑ i ∈ S, u i‖ ^ 2 = ∑ i ∈ S, ∑ j ∈ S, ⟪u i, u j⟫_ℝ := by
+    ‖∑ i ∈ S, u i‖ ^ 2 = ∑ i ∈ S, ∑ j ∈ S, ⟪u i, u j⟫ := by
   rw [← real_inner_self_eq_norm_sq, sum_inner]
   simp only [inner_sum]
 
+omit [Fintype ι] in
 lemma double_sum_over_subset (S T : Finset ι) (hTS : T ⊆ S) (f : ι → ι → ℝ) :
     (∑ i ∈ T, ∑ j ∈ T, f i j) =
       ∑ i ∈ S, ∑ j ∈ S, if i ∈ T ∧ j ∈ T then f i j else 0 := by
@@ -68,10 +78,11 @@ lemma double_sum_over_subset (S T : Finset ι) (hTS : T ⊆ S) (f : ι → ι �
   apply Finset.sum_congr rfl
   intro i _
   by_cases hit : i ∈ T
-  · simp only [hit, if_true, true_and]
+  · simp only [hit, ite_true, true_and]
     exact sum_over_subset_eq_indicator (E := ℝ) S T hTS (f i)
   · simp [hit]
 
+omit [FiniteDimensional ℝ E] in
 lemma sum_powersetCard_norm_sq (S : Finset ι) (k : ℕ) (hk : 2 ≤ k) (u : ι → E) :
     (∑ T ∈ S.powersetCard k, ‖∑ i ∈ T, u i‖ ^ 2) =
       (Nat.choose (S.card - 2) (k - 2) : ℝ) * ‖∑ i ∈ S, u i‖ ^ 2 +
@@ -81,10 +92,10 @@ lemma sum_powersetCard_norm_sq (S : Finset ι) (k : ℕ) (hk : 2 ≤ k) (u : ι 
   let B : ℝ := Nat.choose (S.card - 2) (k - 2)
   have hexpand : (∑ T ∈ S.powersetCard k, ‖∑ i ∈ T, u i‖ ^ 2) =
       ∑ i ∈ S, ∑ j ∈ S,
-        ∑ T ∈ S.powersetCard k, if i ∈ T ∧ j ∈ T then ⟪u i, u j⟫_ℝ else 0 := by
+        ∑ T ∈ S.powersetCard k, if i ∈ T ∧ j ∈ T then ⟪u i, u j⟫ else 0 := by
     calc
       _ = ∑ T ∈ S.powersetCard k, ∑ i ∈ S, ∑ j ∈ S,
-          if i ∈ T ∧ j ∈ T then ⟪u i, u j⟫_ℝ else 0 := by
+          if i ∈ T ∧ j ∈ T then ⟪u i, u j⟫ else 0 := by
         apply Finset.sum_congr rfl
         intro T hT
         rw [norm_sum_sq]
@@ -95,32 +106,32 @@ lemma sum_powersetCard_norm_sq (S : Finset ι) (k : ℕ) (hk : 2 ≤ k) (u : ι 
         intro i _
         rw [Finset.sum_comm]
   have hcount (i j : ι) (hi : i ∈ S) (hj : j ∈ S) :
-      (∑ T ∈ S.powersetCard k, if i ∈ T ∧ j ∈ T then ⟪u i, u j⟫_ℝ else 0) =
-      B * ⟪u i, u j⟫_ℝ + if i = j then (A - B) * ‖u i‖ ^ 2 else 0 := by
+      (∑ T ∈ S.powersetCard k, if i ∈ T ∧ j ∈ T then ⟪u i, u j⟫ else 0) =
+      B * ⟪u i, u j⟫ + if i = j then (A - B) * ‖u i‖ ^ 2 else 0 := by
     rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
     by_cases hij : i = j
     · subst j
       simp only [and_self, card_containing_one S k (by omega) i hi,
-        if_true, real_inner_self_eq_norm_sq]
+        ite_true, real_inner_self_eq_norm_sq]
       dsimp [A]
       ring
-    · rw [card_containing_two S k hk i j hi hj hij, if_neg hij, add_zero]
-      rfl
+    · rw [card_containing_two S k hk i j hi hj hij, ite_eq_right hij, add_zero]
   rw [hexpand]
   have hdiag (i : ι) (hi : i ∈ S) :
       (∑ j ∈ S, if i = j then (A - B) * ‖u i‖ ^ 2 else 0) =
       (A - B) * ‖u i‖ ^ 2 := by simp [hi]
   calc
-    _ = ∑ i ∈ S, (B * (∑ j ∈ S, ⟪u i, u j⟫_ℝ) + (A - B) * ‖u i‖ ^ 2) := by
+    _ = ∑ i ∈ S, (B * (∑ j ∈ S, ⟪u i, u j⟫) + (A - B) * ‖u i‖ ^ 2) := by
       apply Finset.sum_congr rfl
       intro i hi
       rw [Finset.sum_congr rfl (fun j hj => hcount i j hi hj),
         Finset.sum_add_distrib, ← Finset.mul_sum, hdiag i hi]
-    _ = B * (∑ i ∈ S, ∑ j ∈ S, ⟪u i, u j⟫_ℝ) +
+    _ = B * (∑ i ∈ S, ∑ j ∈ S, ⟪u i, u j⟫) +
           (A - B) * ∑ i ∈ S, ‖u i‖ ^ 2 := by
       simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-    _ = _ := by rw [← norm_sum_sq]; rfl
+    _ = _ := by rw [← norm_sum_sq]
 
+omit [Fintype ι] [DecidableEq ι] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 lemma sum_powersetCard_one_norm_sq (S : Finset ι) (u : ι → E) :
     (∑ T ∈ S.powersetCard 1, ‖∑ i ∈ T, u i‖ ^ 2) = ∑ i ∈ S, ‖u i‖ ^ 2 := by
   rw [Finset.powersetCard_one, Finset.sum_map]
@@ -161,7 +172,7 @@ lemma samples_containing_sum (m : ℕ) (hm : 1 ≤ m) (i : ι)
     refine ⟨insert i T, ?_, by simp [hiT]⟩
     apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, ?_⟩, by simp⟩
-    rw [Finset.card_insert_of_not_mem hiT, hcard]
+    rw [Finset.card_insert_of_notMem hiT, hcard]
     omega
   · intro S hS
     rw [Finset.insert_erase (Finset.mem_filter.mp hS).2]
@@ -214,7 +225,7 @@ theorem conditional_norm_sq_bound (u : ι → E)
       C - 2 * A + ∑ T ∈ S.powersetCard k, ‖∑ j ∈ T, u j‖ ^ 2 := by
     have hpoint (T : Finset ι) (hT : T ∈ S.powersetCard k) :
         ‖∑ j ∈ insert i T, u j‖ ^ 2 =
-          1 + 2 * ⟪u i, ∑ j ∈ T, u j⟫_ℝ + ‖∑ j ∈ T, u j‖ ^ 2 := by
+          1 + 2 * ⟪u i, ∑ j ∈ T, u j⟫ + ‖∑ j ∈ T, u j‖ ^ 2 := by
       have hiT : i ∉ T := fun h => (Finset.mem_erase.mp ((Finset.mem_powersetCard.mp hT).1 h)).1 rfl
       rw [Finset.sum_insert hiT, norm_add_sq_real, hui]
       ring
@@ -254,7 +265,7 @@ theorem conditional_norm_sq_bound (u : ι → E)
         have h : (k : ℝ) ≤ L := by exact_mod_cast Nat.le_of_lt hkL
         linarith
       have hmul : 0 ≤ ((L : ℝ) - 1) * (A - B) := by nlinarith only [hprod, hsecond]
-      apply nonneg_of_mul_nonneg_left hmul
+      apply nonneg_of_mul_nonneg_right hmul
       have h : (2 : ℝ) ≤ L := by exact_mod_cast hL
       linarith
     rw [sum_powersetCard_norm_sq S k hk2, hScard, hsum, norm_neg, hui]

@@ -1,12 +1,16 @@
-import ShieldsKazarinoff.PlanesFrame
-import ShieldsKazarinoff.DeficitGram
+module
+
+public import ShieldsKazarinoff.PlanesFrame
+public import ShieldsKazarinoff.DeficitGram
 
 /-!
-# Recovering the circle radial vectors from projected facet normals
+# Circle directions from projected facet normals
 
-Uncompiled draft.  The positive factor in the difference identity is the
-Heron polynomial of the balancing coefficients divided by `2β₀β₁β₂`.
+The factor in the difference identity is the Heron polynomial of the
+balancing coefficients divided by `2β₀β₁β₂`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset Module
@@ -22,7 +26,7 @@ lemma faceVertices_last_eq_range (V : Config) :
     obtain ⟨j, rfl⟩ := Fin.eq_castSucc_of_ne_last hi
     exact ⟨j, rfl⟩
   · rintro ⟨i, rfl⟩
-    exact ⟨i.castSucc, by simp, rfl⟩
+    exact ⟨i.castSucc, Fin.castSucc_ne_last i, rfl⟩
 
 namespace DeficitData
 
@@ -34,14 +38,14 @@ def radialFactor (d : DeficitData) : ℝ :=
 
 lemma radialFactor_gram (d : DeficitData) :
     d.radialFactor = (2 * d.beta 0 * d.beta 1 / d.beta 2) *
-      (1 - ⟪d.v 0, d.v 1⟫_ℝ ^ 2) := by
+      (1 - ⟪d.v 0, d.v 1⟫ ^ 2) := by
   rw [d.inner_eq_triGram 0 1]
   norm_num [radialFactor, triGram, Fin.sum_univ_three]
   field_simp [ne_of_gt (d.beta_pos 0), ne_of_gt (d.beta_pos 1), ne_of_gt (d.beta_pos 2)]
   <;> ring
 
 lemma baseUnit_difference_inner (d : DeficitData) (i j k : Fin 3) :
-    ⟪d.baseUnit i - d.baseUnit j, d.v k⟫_ℝ = d.radialFactor *
+    ⟪d.baseUnit i - d.baseUnit j, d.v k⟫ = d.radialFactor *
       ((if i = k then (1 : ℝ) else 0) - (if j = k then (1 : ℝ) else 0)) / d.beta k := by
   have h0 := ne_of_gt (d.beta_pos 0)
   have h1 := ne_of_gt (d.beta_pos 1)
@@ -59,7 +63,7 @@ namespace RepairGeometry
 
 lemma base_inner {V : Config} {m : PlaneModel V} (g : RepairGeometry V m)
     (i j : Fin 3) :
-    ⟪V j.castSucc, g.data.v i⟫_ℝ = g.sideLevel i -
+    ⟪V j.castSucc, g.data.v i⟫ = g.sideLevel i -
       (if j = i then (g.data.beta i)⁻¹ else 0) := by
   by_cases hji : j = i
   · subst j
@@ -69,10 +73,10 @@ lemma base_inner {V : Config} {m : PlaneModel V} (g : RepairGeometry V m)
     have hscale := g.data.scale_pos i
     have hβ := g.data.beta_pos i
     have hmul : g.data.beta i *
-        (g.sideLevel i - ⟪V i.castSucc, g.data.v i⟫_ℝ) = 1 := by
+        (g.sideLevel i - ⟪V i.castSucc, g.data.v i⟫) = 1 := by
       have hscaled := congrArg (fun t : ℝ => g.data.beta i * t) hs
       have heq : g.data.scale i *
-          (g.data.beta i * (g.sideLevel i - ⟪V i.castSucc, g.data.v i⟫_ℝ) - 1) = 0 := by
+          (g.data.beta i * (g.sideLevel i - ⟪V i.castSucc, g.data.v i⟫) - 1) = 0 := by
         nlinarith only [hscaled, hb]
       have hz := (mul_eq_zero.mp heq).resolve_left (ne_of_gt hscale)
       linarith
@@ -82,31 +86,37 @@ lemma base_inner {V : Config} {m : PlaneModel V} (g : RepairGeometry V m)
 
 lemma base_edge_inner {V : Config} {m : PlaneModel V} (g : RepairGeometry V m)
     (i j k : Fin 3) :
-    ⟪V j.castSucc - V i.castSucc, g.data.v k⟫_ℝ =
+    ⟪V j.castSucc - V i.castSucc, g.data.v k⟫ =
       ((if i = k then (1 : ℝ) else 0) - (if j = k then (1 : ℝ) else 0)) / g.data.beta k := by
   rw [inner_sub_left, g.base_inner k j, g.base_inner k i]
   split_ifs <;> ring
 
 lemma base_edge_orthogonal {V : Config} {m : PlaneModel V} (g : RepairGeometry V m)
     (i j : Fin 3) :
-    ⟪V j.castSucc - V i.castSucc, g.data.axis⟫_ℝ = 0 := by
+    ⟪V j.castSucc - V i.castSucc, g.data.axis⟫ = 0 := by
   rw [inner_sub_left, g.axis_base_normal]
   rw [real_inner_comm (m.normal (Fin.last 3)) (V j.castSucc),
     real_inner_comm (m.normal (Fin.last 3)) (V i.castSucc),
-    m.facet_eq (Fin.last 3) j.castSucc (by simp),
-    m.facet_eq (Fin.last 3) i.castSucc (by simp), sub_self]
+    m.facet_eq (Fin.last 3) j.castSucc (Fin.castSucc_ne_last j),
+    m.facet_eq (Fin.last 3) i.castSucc (Fin.castSucc_ne_last i), sub_self]
 
 lemma frame_independent {V : Config} {m : PlaneModel V} (g : RepairGeometry V m) :
     LinearIndependent ℝ ![g.data.v 0, g.data.v 1, g.data.axis] := by
   rw [Fintype.linearIndependent_iff]
   intro c hsum i
-  have h0 := congrArg (fun X : E3 => ⟪V (0 : Fin 3).castSucc - V (2 : Fin 3).castSucc, X⟫_ℝ) hsum
-  have h1 := congrArg (fun X : E3 => ⟪V (1 : Fin 3).castSucc - V (2 : Fin 3).castSucc, X⟫_ℝ) hsum
-  have h2 := congrArg (fun X : E3 => ⟪g.data.axis, X⟫_ℝ) hsum
+  have h0 := congrArg (fun X : E3 => ⟪V (0 : Fin 3).castSucc - V (2 : Fin 3).castSucc, X⟫) hsum
+  have h1 := congrArg (fun X : E3 => ⟪V (1 : Fin 3).castSucc - V (2 : Fin 3).castSucc, X⟫) hsum
+  have h2 := congrArg (fun X : E3 => ⟪g.data.axis, X⟫) hsum
   simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, inner_add_right, real_inner_smul_right,
-    g.base_edge_inner, g.base_edge_orthogonal, inner_zero_right] at h0 h1
+    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, inner_add_right, real_inner_smul_right,
+    g.base_edge_inner, inner_zero_right] at h0 h1
   norm_num at h0 h1
+  have hp0 := g.base_edge_orthogonal 2 0
+  have hp1 := g.base_edge_orthogonal 2 1
+  change ⟪V 0 - V 2, g.data.axis⟫ = 0 at hp0
+  change ⟪V 1 - V 2, g.data.axis⟫ = 0 at hp1
+  rw [hp0, mul_zero, add_zero] at h0
+  rw [hp1, mul_zero, add_zero] at h1
   have hc0 : c 0 = 0 := by
     have := ne_of_gt (g.data.beta_pos 0)
     field_simp [this] at h0
@@ -116,27 +126,27 @@ lemma frame_independent {V : Config} {m : PlaneModel V} (g : RepairGeometry V m)
     field_simp [this] at h1
     linarith
   simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, inner_add_right, real_inner_smul_right, hc0, hc1,
+    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, inner_add_right, real_inner_smul_right, hc0, hc1,
     zero_mul, zero_add, real_inner_self_eq_norm_sq, g.data.axis_norm,
     one_pow, mul_one, inner_zero_right] at h2
   fin_cases i <;> assumption
 
 lemma eq_zero_of_frame_inner {V : Config} {m : PlaneModel V} (g : RepairGeometry V m)
-    {X : E3} (h0 : ⟪X, g.data.v 0⟫_ℝ = 0) (h1 : ⟪X, g.data.v 1⟫_ℝ = 0)
-    (haxis : ⟪X, g.data.axis⟫_ℝ = 0) : X = 0 := by
+    {X : E3} (h0 : ⟪X, g.data.v 0⟫ = 0) (h1 : ⟪X, g.data.v 1⟫ = 0)
+    (haxis : ⟪X, g.data.axis⟫ = 0) : X = 0 := by
   let b : Basis (Fin 3) ℝ E3 :=
     basisOfLinearIndependentOfCardEqFinrank g.frame_independent (by simp [E3])
   have hrepr : (∑ i, b.repr X i • (![g.data.v 0, g.data.v 1, g.data.axis] : Fin 3 → E3) i) = X := by
     simpa only [b, coe_basisOfLinearIndependentOfCardEqFinrank] using b.sum_repr X
-  have h := congrArg (fun Y : E3 => ⟪X, Y⟫_ℝ) hrepr
+  have h := congrArg (fun Y : E3 => ⟪X, Y⟫) hrepr
   simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, inner_add_right, real_inner_smul_right, h0, h1, haxis,
+    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, inner_add_right, real_inner_smul_right, h0, h1, haxis,
     mul_zero, zero_add, real_inner_self_eq_norm_sq] at h
   exact norm_eq_zero.mp (eq_zero_of_pow_eq_zero h.symm)
 
 lemma normal_gram_strict {V : Config} {m : PlaneModel V} (g : RepairGeometry V m) :
-    0 < 1 - ⟪g.data.v 0, g.data.v 1⟫_ℝ ^ 2 := by
-  let z := ⟪g.data.v 0, g.data.v 1⟫_ℝ
+    0 < 1 - ⟪g.data.v 0, g.data.v 1⟫ ^ 2 := by
+  let z := ⟪g.data.v 0, g.data.v 1⟫
   have hcs := abs_real_inner_le_norm (g.data.v 0) (g.data.v 1)
   rw [g.data.v_norm 0, g.data.v_norm 1, mul_one] at hcs
   have hzbound : z ^ 2 ≤ 1 := by
@@ -152,12 +162,12 @@ lemma normal_gram_strict {V : Config} {m : PlaneModel V} (g : RepairGeometry V m
       nlinarith [norm_nonneg (g.data.v 1 - z • g.data.v 0)]
     exact norm_eq_zero.mp hnorm
   have hrel : g.data.v 1 = z • g.data.v 0 := sub_eq_zero.mp hvec
-  have he := congrArg (fun X : E3 => ⟪V (0 : Fin 3).castSucc - V (2 : Fin 3).castSucc, X⟫_ℝ) hrel
+  have he := congrArg (fun X : E3 => ⟪V (0 : Fin 3).castSucc - V (2 : Fin 3).castSucc, X⟫) hrel
   simp only [real_inner_smul_right, g.base_edge_inner] at he
   norm_num at he
   have hβ := ne_of_gt (g.data.beta_pos 0)
   field_simp [hβ] at he
-  have hz0 : z = 0 := by linarith
+  have hz0 : z = 0 := he.resolve_right hβ
   nlinarith
 
 lemma radialFactor_pos {V : Config} {m : PlaneModel V} (g : RepairGeometry V m) :
@@ -198,6 +208,8 @@ theorem radial_identity {V : Config} {m : PlaneModel V} (g : RepairGeometry V m)
   simp only [smul_sub, smul_smul, inv_mul_cancel₀ (ne_of_gt g.radialFactor_pos), one_smul] at h
   dsimp [radialCenter, radialRadius]
   rw [sub_eq_iff_eq_add] at h
+  have h0 : (0 : Fin 3).castSucc = (0 : Fin 4) := rfl
+  rw [h0] at h
   rw [h]
   abel
 
@@ -209,12 +221,15 @@ theorem radial_independent_pair {V : Config} {m : PlaneModel V} (g : RepairGeome
     have h := g.data.baseUnit_norm 0
     rw [hz, norm_zero] at h
     norm_num at h
-  have h10 := hn 1 0
-  have h20 := hn 2 0
-  simp only [linearIndependent_fin2, Matrix.cons_val_zero, Matrix.cons_val_one,
-    hu0, true_and, not_forall, not_not] at h10 h20
-  obtain ⟨a, ha⟩ := h10
-  obtain ⟨b, hb⟩ := h20
+  have hmul (i : Fin 3) : ∃ a : ℝ, a • g.data.baseUnit 0 = g.data.baseUnit i := by
+    by_contra h
+    push Not at h
+    have hi : LinearIndependent ℝ ![g.data.baseUnit i, g.data.baseUnit 0] := by
+      rw [linearIndependent_fin2]
+      exact ⟨hu0, h⟩
+    exact hn i 0 hi
+  obtain ⟨a, ha⟩ := hmul 1
+  obtain ⟨b, hb⟩ := hmul 2
   let c₀ := g.radialRadius * (b - 1)
   let c₁ := g.radialRadius * (b - a)
   have he0 : V (0 : Fin 3).castSucc - V (2 : Fin 3).castSucc =
@@ -243,22 +258,22 @@ theorem radial_independent_pair {V : Config} {m : PlaneModel V} (g : RepairGeome
     have hβ0 := ne_of_gt (g.data.beta_pos 0)
     field_simp [hβ0] at h00
     norm_num at h00
-  have hperp : ⟪g.data.baseUnit 0, g.data.v 1⟫_ℝ = 0 :=
-    (mul_eq_zero.mp h01).resolve_left hc0
+  have hperp : ⟪g.data.baseUnit 0, g.data.v 1⟫ = 0 :=
+    h01.resolve_left hc0
   rw [hperp, mul_zero] at h11
   have hβ1 := ne_of_gt (g.data.beta_pos 1)
   field_simp [hβ1] at h11
   norm_num at h11
 
 lemma radialCenter_inner_axis {V : Config} {m : PlaneModel V} (g : RepairGeometry V m) :
-    ⟪g.radialCenter, g.data.axis⟫_ℝ = m.level (Fin.last 3) := by
+    ⟪g.radialCenter, g.data.axis⟫ = m.level (Fin.last 3) := by
   simp only [radialCenter, inner_add_left, real_inner_smul_left,
     g.data.baseUnit_orthogonal, mul_zero, add_zero]
   rw [g.axis_base_normal, real_inner_comm (m.normal (Fin.last 3)) (V (0 : Fin 3).castSucc)]
   exact m.facet_eq (Fin.last 3) (0 : Fin 3).castSucc (by simp)
 
 lemma radial_apex_height_ne {V : Config} {m : PlaneModel V} (g : RepairGeometry V m) :
-    ⟪g.radialCenter - V (Fin.last 3), g.data.axis⟫_ℝ ≠ 0 := by
+    ⟪g.radialCenter - V (Fin.last 3), g.data.axis⟫ ≠ 0 := by
   rw [inner_sub_left, g.radialCenter_inner_axis, g.axis_base_normal,
     real_inner_comm (m.normal (Fin.last 3)) (V (Fin.last 3))]
   exact ne_of_gt (sub_pos.mpr (m.opposite_strict (Fin.last 3)))
@@ -275,7 +290,7 @@ def radialGeometry {V : Config} {m : PlaneModel V} (g : RepairGeometry V m) :
 lemma radialCenter_mem_plane {V : Config} {m : PlaneModel V} (g : RepairGeometry V m) :
     g.radialCenter ∈ (supportingPlane V (Fin.last 3) : Set E3) := by
   rw [m.plane_eq]
-  change ⟪m.normal (Fin.last 3), g.radialCenter⟫_ℝ = m.level (Fin.last 3)
+  change ⟪m.normal (Fin.last 3), g.radialCenter⟫ = m.level (Fin.last 3)
   rw [← g.axis_base_normal, ← real_inner_comm g.data.axis g.radialCenter]
   exact g.radialCenter_inner_axis
 
@@ -296,10 +311,10 @@ theorem circle_identification {V : Config} (hV : Nondegenerate V) {m : PlaneMode
       affineSpan ℝ (Set.range T.points) := by
     simp only [supportingPlane, faceVertices_last_eq_range, T]
   have hQ' : Q = T.circumcenter := T.eq_circumcenter_of_dist_eq
-    (by simpa [hspan] using hQ)
+    (by simpa only [hspan, AffineSubspace.mem_coe] using hQ)
     (fun i => by simpa [T, dist_comm] using hcircle i)
   have hC' : g.radialCenter = T.circumcenter := T.eq_circumcenter_of_dist_eq
-    (by simpa [hspan] using g.radialCenter_mem_plane)
+    (by simpa only [hspan, AffineSubspace.mem_coe] using g.radialCenter_mem_plane)
     (fun i => by simpa [T, dist_comm] using g.radialCenter_dist i)
   have hCQ : g.radialCenter = Q := hC'.trans hQ'.symm
   refine ⟨hCQ, ?_⟩

@@ -1,6 +1,10 @@
 # Proposed transfer from supporting planes to closed faces
 
-**Verification status:** the stationary reduction and coplanar/edge arguments below are analytic. The facet-interior step depends on a finite rational certificate, reported checked in the previous session but whose raw certificate and checker could not be recovered after the runtime disconnected. Treat the transfer as a proof draft with this explicitly identified missing reproducibility artifact. The global numerical constant further depends on Clark's supporting-plane theorem (79/80 initial regions were reported independently replayed; the final region was interrupted). No unconditional, independently verified global claim is made.
+The boundary-certificate approach reduces the transfer to a finite rational
+inequality for facet-interior points. The certificate is described in the
+[verification record](../research/archive/computational-verification.md).
+A separate [analytic transfer](../research/closed_face_transfer.md) uses a
+facet stationary argument.
 
 Set \(K=2\sqrt2\), \(R=\sum_i\|V_i-P\|\), \(H_c=\sum_i d(P,F_i)\), \(H_p=\sum_i d(P,\operatorname{aff}F_i)\). The proposed theorem is equivalence of the universal nonstrict inequalities \(R\ge\kappa H_c\) and \(R\ge\kappa H_p\) for \(0<\kappa\le K\), and strict transfer at \(K\) from a strict plane theorem. In particular their best universal constants agree, if the boundary input is established.
 

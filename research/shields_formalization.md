@@ -1,9 +1,5 @@
 # The Shields extension: statements and proof map
 
-This document accompanies the uncompiled Lean draft. It explains the common
-analytic argument and the exact scope of the public statements. The source
-has not been elaborated or checked by the Lean kernel.
-
 ## 1. Geometric statements
 
 Let $V_0,V_1,V_2,V_3$ be affinely independent points in three-dimensional
@@ -310,11 +306,6 @@ and the facet bound $\sum_i\operatorname{dist}(P,F_i)\le R/(N-1)$.
 There is also a facet certificate from upper bounds on the actual
 barycentric coordinates.
 
-The converse classification of every median equality case and both
-unrestricted higher-dimensional Shields analogues now have uncompiled
-source proofs. The extension also supplies vertex–edge sharpness in the
-actual dimension, the boundary lower hierarchy, and the dimension
-obstruction to median equality. See the
-[higher-dimensional formalization](higher_dimensional_formalization.md).
-The exact weighted angular maximum and boundary sharpness constructions
-remain separate research arguments.
+See the [higher-dimensional proof map](higher_dimensional_formalization.md)
+for the simplex extension, vertex-to-edge sharpness, and the dimension
+consequences of median equality.

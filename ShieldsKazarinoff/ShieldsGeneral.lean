@@ -1,16 +1,18 @@
-import ShieldsKazarinoff.ShieldsVertexGeneralSharpness
-import ShieldsKazarinoff.ShieldsFacetGeneralBoundary
-import ShieldsKazarinoff.MedianEqualityDimension
+module
+
+public import ShieldsKazarinoff.ShieldsVertexGeneralSharpness
+public import ShieldsKazarinoff.ShieldsFacetGeneralBoundary
+public import ShieldsKazarinoff.MedianEqualityDimension
 
 /-!
-# Higher-dimensional Shields and the median equality classification
+# Higher-dimensional Shields inequalities and median equality
 
-The public entry point for the new general theorems. Face sums are indexed
-by their number of vertices: `2` means edges, `n` means facets of an
-`n`-simplex, and `n-1` means its codimension-two faces.
-
-Every result remains an uncompiled source draft.
+Face sums are indexed by the number of vertices in a face. In an
+`n`-simplex, edges have size `2`, facets have size `n`, and
+codimension-two faces have size `n - 1`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set

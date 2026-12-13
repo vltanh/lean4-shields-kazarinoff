@@ -1,12 +1,14 @@
-import ShieldsKazarinoff.DeficitData
+module
+
+public import ShieldsKazarinoff.DeficitData
 
 /-!
-# Compact-box maximizers and their elementary first variations
+# Maximizers and first variations on the deficit box
 
-The slope tests are proved directly for quadratics. They require no
-differentiation tactic, numerical optimizer, or external certificate.
-Uncompiled draft with explicit proof scripts.
+The slope tests follow from the quadratic expansion along a feasible direction.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -33,10 +35,10 @@ lemma quadratic_slope_nonpos {a b R : ℝ} (hR : 0 < R)
 
 lemma quadratic_slope_nonneg {a b R : ℝ} (hR : 0 < R)
     (hmax : ∀ t : ℝ, -R ≤ t → t ≤ 0 → a * t + b * t ^ 2 ≤ 0) : 0 ≤ a := by
-  have h : -a ≤ 0 := quadratic_slope_nonpos hR (by
+  have h : -a ≤ 0 := quadratic_slope_nonpos (b := b) hR (by
     intro t ht htR
     have hm := hmax (-t) (by linarith) (by linarith)
-    nlinarith)
+    nlinarith only [hm])
   linarith
 
 def boxGradient (β x : Triple) (i : Fin 3) : ℝ :=
@@ -86,13 +88,13 @@ lemma box_direction_identity (β x v : Triple) (t : ℝ) :
 lemma boxGradient_nonpos_of_lt_cap (β x : Triple) (hx : InDeficitBox β x)
     (hmax : ∀ y, InDeficitBox β y → boxValue β y ≤ boxValue β x)
     (i : Fin 3) (hi : x i < triCap β i) : boxGradient β x i ≤ 0 := by
-  apply quadratic_slope_nonpos (sub_pos.mpr hi)
+  apply quadratic_slope_nonpos (b := 1 - boxLambda β) (sub_pos.mpr hi)
   intro t ht hti
   have hy : InDeficitBox β (Function.update x i (x i + t)) := by
     intro j
     by_cases hji : j = i
     · subst j
-      simp only [Function.update_same]
+      simp only [Function.update_self]
       constructor <;> linarith [(hx i).1]
     · simpa [Function.update_of_ne hji] using hx j
   have hm := hmax _ hy
@@ -102,13 +104,13 @@ lemma boxGradient_nonpos_of_lt_cap (β x : Triple) (hx : InDeficitBox β x)
 lemma boxGradient_nonneg_of_pos (β x : Triple) (hx : InDeficitBox β x)
     (hmax : ∀ y, InDeficitBox β y → boxValue β y ≤ boxValue β x)
     (i : Fin 3) (hi : 0 < x i) : 0 ≤ boxGradient β x i := by
-  apply quadratic_slope_nonneg hi
+  apply quadratic_slope_nonneg (b := 1 - boxLambda β) hi
   intro t ht hti
   have hy : InDeficitBox β (Function.update x i (x i + t)) := by
     intro j
     by_cases hji : j = i
     · subst j
-      simp only [Function.update_same]
+      simp only [Function.update_self]
       constructor <;> linarith [(hx i).2]
     · simpa [Function.update_of_ne hji] using hx j
   have hm := hmax _ hy
@@ -134,6 +136,6 @@ lemma boxHomogeneous_nonpos_of_feasible_direction (β x v : Triple)
   have hm := hmax _ hfeasible
   rw [box_direction_identity, hstationary, mul_zero, add_zero] at hm
   have hprod : t ^ 2 * boxHomogeneous β v ≤ t ^ 2 * 0 := by linarith
-  exact (mul_le_mul_left (sq_pos_of_ne_zero ht)).mp hprod
+  exact (mul_le_mul_iff_right₀ (sq_pos_of_ne_zero ht)).mp hprod
 
 end ShieldsKazarinoff

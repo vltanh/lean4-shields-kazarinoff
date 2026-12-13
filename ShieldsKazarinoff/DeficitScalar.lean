@@ -1,11 +1,14 @@
-import ShieldsKazarinoff.DeficitData
+module
+
+public import ShieldsKazarinoff.DeficitData
 
 /-!
-# Exact scalar algebra for the deficit proof
+# Scalar estimates for the deficit proof
 
-This file is an uncompiled draft.  The estimates use rational arithmetic,
-the identity `(sqrt 2)^2 = 2`, and ordinary ordered-field reasoning.
+The estimates follow from rational arithmetic and `(Real.sqrt 2) ^ 2 = 2`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -81,7 +84,7 @@ theorem ellipse_bound {T x y : ℝ} (hT : 2 ≤ T)
       _ ≤ (2 * (kappa - T) * (T + x) ^ 2) *
           (x * (kappa - T - x)) := mul_le_mul_of_nonneg_right hfactor hvar
       _ = _ := by ring
-  have hc := (mul_le_mul_right hD).mp hscaled
+  have hc := (mul_le_mul_iff_left₀ hD).mp hscaled
   have hc' : y ^ 2 * Real.sqrt 2 ≤ (kappa - T) * x * (kappa - T - x) := by
     dsimp [kappa] at hc ⊢
     nlinarith only [hc]
@@ -117,7 +120,7 @@ theorem ellipse_bound_strict {T x y : ℝ} (hT : 2 ≤ T)
       _ < (2 * (kappa - T) * (T + x) ^ 2) *
           (x * (kappa - T - x)) := mul_lt_mul_of_pos_right hfactor hvar
       _ = _ := by ring
-  have hc := (mul_lt_mul_right hD).mp hscaled
+  have hc := (mul_lt_mul_iff_left₀ hD).mp hscaled
   have hc' : y ^ 2 * Real.sqrt 2 < (kappa - T) * x * (kappa - T - x) := by
     dsimp [kappa] at hc ⊢
     nlinarith only [hc]
@@ -166,8 +169,9 @@ lemma interior_g_bound (t : ℝ) (ht : 0 < t) :
       (5 : ℝ) / 2 * Real.sqrt 2 - 15 / 16 := by
   have hrec := reciprocal_lower t ht
   have hsquare := sq_nonneg (t - (2 * Real.sqrt 2 - 1 / 2) / 2)
+  have hcancel : t * (1 / t) = 1 := by field_simp [ht.ne']
   dsimp [kappa]
-  nlinarith [sqrt_two_sq]
+  nlinarith only [hrec, hsquare, hcancel, sqrt_two_sq]
 
 /-- The final one-variable estimate for fully interior critical points. -/
 theorem interior_symmetric_bound (t : ℝ) (ht : 0 < t)

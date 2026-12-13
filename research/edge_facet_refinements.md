@@ -1,17 +1,8 @@
-# Quantitative edge–facet inequalities and sharp boundary hierarchy
+# Quantitative edge-to-facet inequalities and sharp boundary hierarchy
 
-Analytic research draft, 2026-12-12. These are independent of the unrestricted supporting-plane Kazarinoff claim.
-
-**Lean draft update:** the unrestricted `2.03` theorem now has a simpler
-proof in [the Shields formalization overview](shields_formalization.md),
-section 4, and in `ShieldsFacetHeight.lean` / `ShieldsFacetRefinement.lean`.
-That proof uses the basic angular spectral bound and two square-root chords;
-it does not need the exact weighted angular maximum or the height-remainder
-optimization below. The boundary lower hierarchy now also has uncompiled
-source proofs in `ShieldsFacetGeneralBoundary.lean`, including vertex
-strictness and identification of positive barycentric support. Its sharpness
-constructions and the additional quantitative remainder remain research
-arguments. All Lean sources are uncompiled.
+The [Shields proof map](shields_formalization.md) gives the proof of the
+uniform factor `203/100` from the angular estimate and square-root bounds.
+The boundary estimates below include constructions for sharpness.
 
 ## 1. Stronger halfspace lower bound
 
@@ -90,5 +81,5 @@ For tetrahedra on edges m=2,k=2,r=2: D_1>(5/2)D_2, sharply, while the global sha
 
 The exact reciprocal polar-segment identity is q_ij=1/dist(0,[u_i/h_i,u_j/h_j]) for positive h_i, with infinity if the segment contains zero. If d is the positive segment distance and x is its projection point, x/d² is feasible; conversely any feasible z has z·x>=1. Thus the pair-halfspace bound is equivalent to a reciprocal distance inequality, with the classical triangle transformation credited to Oppenheim (1961), not claimed new.
 
-The main open sharp target is Q>=(N+1)/2 H for every enclosing N-tuple; in dimension three the established universal geometric bracket for the infimum is [2.03,2.5]. A hand proof of the unrestricted Kazarinoff vertex–facet inequality remains separate. The sharp n-simplex edge vertex–facet constant (1/2)[(n-1)^(2/3)+2^(2/3)]^(3/2) is due to Clark for supporting planes; the prior manuscript supplies closed-facet endpoint checks. See the source audit and archive for further partial results. No claim of definitive novelty or formal verification.
+The main open sharp target is Q>=(N+1)/2 H for every enclosing N-tuple; in dimension three the established universal geometric bracket for the infimum is [2.03,2.5]. A hand proof of the unrestricted Kazarinoff vertex-to-facet inequality remains separate. The sharp n-simplex edge vertex-to-facet constant (1/2)[(n-1)^(2/3)+2^(2/3)]^(3/2) is due to Clark for supporting planes; the prior manuscript supplies closed-facet endpoint checks. See the source audit and archive for further partial results. No claim of definitive novelty or formal verification.
 

@@ -1,12 +1,15 @@
-import ShieldsKazarinoff.MedianEquality
+module
+
+public import ShieldsKazarinoff.MedianEquality
 
 /-!
 # Affine independence and dimension forced by median equality
 
-The positive regular Gram condition implies that the indexed vertices form
-an actual affinely independent simplex. Consequently equality requires
-ambient dimension at least `N-1`. Uncompiled source draft.
+The positive regular Gram condition implies affine independence and gives
+a lower bound of `N-1` on the ambient dimension.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -18,21 +21,22 @@ open FiniteGeometry
 variable {ι E : Type*} [Fintype ι] [DecidableEq ι]
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
+omit [FiniteDimensional ℝ E] in
 lemma regular_weighted_column (V : ι → E) (P : E) (r : ℝ)
     (hV : RegularGram V P r) (S : Finset ι) (w : ι → ℝ)
     (i : ι) (hi : i ∈ S) :
-    ⟪∑ j ∈ S, w j • (V j - P), V i - P⟫_ℝ =
+    ⟪∑ j ∈ S, w j • (V j - P), V i - P⟫ =
       (∑ j ∈ S, w j) * (-(r ^ 2) / ((Fintype.card ι : ℝ) - 1)) +
         w i * (r ^ 2 - (-(r ^ 2) / ((Fintype.card ι : ℝ) - 1))) := by
   let c : ℝ := -(r ^ 2) / ((Fintype.card ι : ℝ) - 1)
-  have hterm (j : ι) : w j * ⟪V j - P, V i - P⟫_ℝ =
+  have hterm (j : ι) : w j * ⟪V j - P, V i - P⟫ =
       w j * c + if j = i then w i * (r ^ 2 - c) else 0 := by
     rw [hV]
     by_cases hji : j = i
     · subst j
-      rw [if_pos rfl, if_pos rfl]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
       ring
-    · rw [if_neg hji, if_neg hji]
+    · rw [ite_eq_right hji, ite_eq_right hji]
       dsimp [c]
       ring
   rw [sum_inner]
@@ -40,6 +44,7 @@ lemma regular_weighted_column (V : ι → E) (P : E) (r : ℝ)
   rw [Finset.sum_add_distrib, ← Finset.sum_mul]
   simp [c, hi]
 
+omit [FiniteDimensional ℝ E] in
 /-- A positive regular Gram configuration is an affinely independent simplex,
 so the terminology in the equality classification is geometric. -/
 theorem regular_affineIndependent (V : ι → E) (P : E) (r : ℝ)

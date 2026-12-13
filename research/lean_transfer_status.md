@@ -1,4 +1,4 @@
-# Closed-face transfer: source draft
+# Closed-face transfer proof map
 
 The public API is `closed_face_strict_of_plane_strict` in
 `ShieldsKazarinoff/Transfer.lean`. It takes the universal strict
@@ -6,9 +6,9 @@ supporting-plane inequality at `kappa = 2 * Real.sqrt 2` and returns the
 universal strict inequality for distances to the actual closed triangular
 faces. Both statements include observation points on the closed boundary.
 
-The file also drafts nonstrict and strict equivalences for every constant
-`0 < c ≤ kappa`. The final compactness and normalization argument has
-explicit proof scripts, including degenerate maximizing configurations.
+The nonstrict and strict equivalences apply to every constant
+`0 < c ≤ kappa`. The normalization and compactness argument includes
+degenerate maximizing configurations.
 
 ## Proof organization
 
@@ -44,15 +44,3 @@ barycentric relation. This avoids an additional matrix-rank theorem. The
 facet proof includes the full, zero-height base row in the support matrix;
 mixed stress positivity then allows the same graph argument as the interior
 case.
-
-## Verification boundary
-
-These are Lean source drafts. No Lean elaboration, compilation, build,
-kernel check, or automated test was run. Mathematical and source review do
-not establish that the files compile. The absence of an explicit admission
-in a source file is not a claim that its proof has been accepted by Lean.
-
-This note describes the proof organization, not a novelty or priority claim.
-The weighted triangle inequality is a classical ingredient. The proposed
-closed-face transfer and its exact relation to earlier work still require
-independent mathematical review and, separately, eventual Lean checking.

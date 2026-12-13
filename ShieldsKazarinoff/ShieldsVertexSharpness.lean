@@ -1,15 +1,17 @@
-import ShieldsKazarinoff.ShieldsVertexEdge
-import ShieldsKazarinoff.Sharpness
+module
+
+public import ShieldsKazarinoff.ShieldsVertexEdge
+public import ShieldsKazarinoff.Sharpness
 
 /-!
-# Sharpness of Shields' vertex–edge coefficient
+# Sharpness of Shields' tetrahedral vertex–edge coefficient
 
-Three vertices collapse toward `(0,0,1)` while the fourth approaches the
-origin from below. The observation point remains strictly interior. Three
-horizontal edges each have distance at least one, while the vertex sum
-tends to three. Explicit inequalities replace any limiting computation.
-Uncompiled source draft.
+The base vertices converge to `(0,0,1)` as the apex approaches the origin
+from below. The origin is strictly interior. Each base edge stays at
+distance at least one, and the vertex distance sum tends to three.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -50,8 +52,7 @@ def shieldsSharpWeights (ε : ℝ) (X : E3) : Fin 4 → ℝ :=
 
 lemma shieldsSharpWeights_sum (ε : ℝ) (hε : 0 < ε) (X : E3) :
     (∑ i, shieldsSharpWeights ε X i) = 1 := by
-  simp only [shieldsSharpWeights, Fin.sum_univ_four, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
+  simp [shieldsSharpWeights, Fin.sum_univ_succ]
   field_simp [ne_of_gt hε, ne_of_gt (show 0 < 1 + ε by linarith)]
   ring
 
@@ -59,8 +60,10 @@ lemma shieldsSharpWeights_combination (ε : ℝ) (hε : 0 < ε) (X : E3) :
     (∑ i, shieldsSharpWeights ε X i • shieldsSharpConfig ε i) = X := by
   apply PiLp.ext
   intro j
-  fin_cases j <;> simp [shieldsSharpWeights, shieldsSharpConfig, vec3, Fin.sum_univ_four]
-  all_goals field_simp [ne_of_gt hε, ne_of_gt (show 0 < 1 + ε by linarith)] <;> ring
+  fin_cases j <;> simp [shieldsSharpWeights, shieldsSharpConfig, vec3, Fin.sum_univ_succ]
+  all_goals
+    field_simp [ne_of_gt hε, ne_of_gt (show 0 < 1 + ε by linarith)]
+    ring
 
 lemma shieldsSharpWeights_continuous (ε : ℝ) (i : Fin 4) :
     Continuous (fun X : E3 => shieldsSharpWeights ε X i) := by
@@ -121,8 +124,8 @@ lemma shieldsSharp_radius_upper (ε : ℝ) (hε : 0 < ε) :
     nlinarith [vec3_norm_sq (-ε) (-ε) 1, sq_nonneg (‖vec3 (-ε) (-ε) 1‖ - 1)]
   have h3 : ‖vec3 0 0 (-ε)‖ = ε := by
     nlinarith [vec3_norm_sq 0 0 (-ε), norm_nonneg (vec3 0 0 (-ε))]
-  simp only [vertexSum, dist_zero_left, Fin.sum_univ_four, shieldsSharpConfig,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
+  simp only [vertexSum, Fin.sum_univ_succ, shieldsSharpConfig, Matrix.cons_val_zero,
+    Matrix.cons_val_succ, Fin.sum_univ_zero, add_zero, dist_zero_left]
   linarith
 
 /-- The constant one cannot be decreased, even for strictly interior points. -/
@@ -167,6 +170,7 @@ theorem vertex_edge_bound_iff (c : ℝ) : VertexEdgeBound c ↔ 1 ≤ c := by
   · intro hc V hV P hP
     have h := (shields_vertex_edge V hV P hP).le
     have hmul := mul_le_mul_of_nonneg_right hc (vertexSum_nonneg V P)
-    simpa only [one_mul] using h.trans hmul
+    rw [one_mul] at hmul
+    exact h.trans hmul
 
 end ShieldsKazarinoff

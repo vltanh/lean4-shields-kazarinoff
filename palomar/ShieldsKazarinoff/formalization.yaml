@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Shields and Kazarinoff inequalities for closed simplex faces"
+  description: >-
+    Distance inequalities for points of tetrahedra and higher-dimensional simplices,
+    including the observation points on their boundaries. The statements use
+    distances to closed faces and include interior sharpness for the vertex-to-edge
+    and tetrahedral vertex-to-facet coefficients. The geometric-median hierarchy
+    bounds the sum of distances to all faces of a prescribed size and characterizes
+    positive-radius equality by a regular centered Gram matrix.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.MG"]
+  msc2020: ["51M16", "52A40", "52B11"]
+
+sources:
+  - title: "Unsolved Problems in Intuitive Geometry"
+    authors: ["Victor Klee"]
+    type: "book"
+    location: "https://sites.math.washington.edu/~reu/papers/2010/mark/Unsolved_Problems_In_Intuitive_Geometry.pdf#page=54"
+    relationship: "independently-proves"
+    author_endorsement: "not-contacted"
+    note: "K18 supplies the tetrahedral problem statements and the general question for simplices."
+  - title: "D. K. Kazarinoff's inequality for tetrahedra"
+    authors: ["Nicholas D. Kazarinoff"]
+    type: "article"
+    id: "10.1307/mmj/1028988999"
+    relationship: "background"
+    note: "Special cases and the sharp limiting configuration for the vertex-to-facet ratio."
+  - title: "Inequalities for Sums of Distances"
+    authors: ["G. D. Chakerian", "M. S. Klamkin"]
+    type: "article"
+    id: "10.1080/00029890.1973.11993433"
+    relationship: "background"
+    note: "Bound on the sum of enclosing unit vectors used in the angular proof."
+  - title: "Kazarinoff's Tetrahedron Inequality"
+    authors: ["Jonathan Clark"]
+    type: "preprint"
+    id: "10.5281/zenodo.24635832"
+    relationship: "background"
+    note: "The supporting-plane result uses interval arithmetic. The geometric definitions in the Challenge use closed faces."
+
+related_formalizations:
+  - id: "https://doi.org/10.5281/zenodo.23813098"
+    relationship: "independent"
+    note: "Joshua Bald's formalization concerns the planar Erdős–Mordell inequality."
+
+status:
+  scope: >-
+    The compared statements cover the tetrahedral inequalities and vertex-to-facet
+    sharpness, higher-dimensional Shields inequalities and vertex-to-edge sharpness,
+    and the positive-radius median hierarchy and equality criterion. The exact
+    prescribed-weight angular extremum and the proposed unrestricted edge-to-facet
+    sharp coefficient are research topics outside the Challenge.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "Codex"
+      tool_setup: "Lean, Lake, Mathlib, Comparator, and formalize-math-paper"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+  spend_usd: "not tracked"
+  notes: "Lean checks the proof terms. See docs/ShieldsKazarinoff/CREDITS.md for provenance and the verification record."
+
+fidelity:
+  divergences: >-
+    The Challenge uses indexed convex hulls for faces and the ordinary metric
+    infimum distance. The strict tetrahedral edge-to-facet factor 203/100
+    implies the factor 2 posed in K18. The sharpness statements require the
+    observation point to be strictly interior.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["Independent statement and literature review passes"]
+  notes: "The review compared the Challenge against the manuscript, library, and Klee K18."
+
+alignment:
+  namespace: "ShieldsKazarinoffChallenge"
+  statements:
+    - source: "Klee K18 and the edge-to-facet refinement"
+      lean: "ShieldsKazarinoffChallenge.tetrahedron_inequalities"
+      module: "ShieldsKazarinoff.Challenge"
+      status: "proved"
+    - source: "Sharpness of the Kazarinoff vertex-to-facet coefficient"
+      lean: "ShieldsKazarinoffChallenge.tetrahedron_vertex_facet_sharpness"
+      module: "ShieldsKazarinoff.Challenge"
+      status: "proved"
+    - source: "Higher-dimensional Shields inequalities"
+      lean: "ShieldsKazarinoffChallenge.simplex_shields"
+      module: "ShieldsKazarinoff.Challenge"
+      status: "proved"
+    - source: "Interior vertex-to-edge sharpness"
+      lean: "ShieldsKazarinoffChallenge.simplex_vertex_edge_sharpness"
+      module: "ShieldsKazarinoff.Challenge"
+      status: "proved"
+    - source: "Geometric-median hierarchy"
+      lean: "ShieldsKazarinoffChallenge.median_face_bound"
+      module: "ShieldsKazarinoff.Challenge"
+      status: "proved"
+    - source: "Positive-radius equality for geometric medians"
+      lean: "ShieldsKazarinoffChallenge.median_face_equality"
+      module: "ShieldsKazarinoff.Challenge"
+      status: "proved"
+
+acknowledgements: "Lean and Mathlib."

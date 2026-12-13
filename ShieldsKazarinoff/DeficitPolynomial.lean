@@ -1,4 +1,6 @@
-import ShieldsKazarinoff.DeficitScalar
+module
+
+public import ShieldsKazarinoff.DeficitScalar
 
 /-!
 # The degree-ten lower-face comparison polynomial
@@ -7,6 +9,8 @@ The variable in this file is `r = t - 1`; the proof treats the entire interval
 `[0, 5/16]` at once.  The second derivative is negative by two paired monomial
 estimates.  Concavity then reduces positivity to the two exact endpoints.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset Polynomial
@@ -120,10 +124,11 @@ theorem positive (r : ℝ) (hr : r ∈ Icc (0 : ℝ) (5 / 16)) :
   have hrpos : 0 < r := lt_of_le_of_ne hr.1 (Ne.symm hz)
   have ha : 0 ≤ 1 - 16 * r / 5 := by linarith [hr.2]
   have hb : 0 < 16 * r / 5 := by positivity
-  have hc := concave.2
-    (x := (0 : ℝ)) (by constructor <;> norm_num)
-    (y := ((5 : ℝ) / 16)) (by constructor <;> norm_num)
-    (a := 1 - 16 * r / 5) (b := 16 * r / 5) ha (le_of_lt hb) (by ring)
+  have hconc := concave
+  rw [ConcaveOn] at hconc
+  have hleft : (0 : ℝ) ∈ Icc (0 : ℝ) (5 / 16) := by constructor <;> norm_num
+  have hright : (5 / 16 : ℝ) ∈ Icc (0 : ℝ) (5 / 16) := by constructor <;> norm_num
+  have hc := hconc.2 hleft hright ha hb.le (by ring)
   have harg : (1 - 16 * r / 5) * 0 + (16 * r / 5) * (5 / 16) = r := by ring
   simp only [smul_eq_mul, harg] at hc
   have hpos : 0 < (1 - 16 * r / 5) * P.eval 0 +

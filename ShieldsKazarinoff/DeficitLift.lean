@@ -1,4 +1,6 @@
-import ShieldsKazarinoff.DeficitScalar
+module
+
+public import ShieldsKazarinoff.DeficitScalar
 
 /-!
 # Lifting the horizontal box to the three-dimensional deficit vector
@@ -7,6 +9,8 @@ These arguments include the signed vertical components.  Equality forces
 each active component to be horizontal by the strict ellipse estimate;
 the much longer classification of equality in the box is unnecessary here.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -140,7 +144,7 @@ theorem vertical_sum_sq_le (d : DeficitData) :
 theorem norm_sq_le_liftedValue (d : DeficitData) :
     ‖d.repair‖ ^ 2 ≤ d.liftedValue := by
   rw [d.repair_norm_sq]
-  exact add_le_add_left d.vertical_sum_sq_le _
+  exact add_le_add_right d.vertical_sum_sq_le _
 
 /-- Strict lifting for an active tilted component.  All cap positivity is
 only used to divide by the cap in Cauchy's inequality. -/
@@ -180,7 +184,7 @@ theorem norm_sq_lt_liftedValue (d : DeficitData)
         mul_lt_mul_of_pos_left hsum hA
       _ = _ := by rw [← Finset.sum_div]; dsimp [capSum]; ring
   rw [d.repair_norm_sq]
-  exact add_lt_add_left hvertical _
+  exact add_lt_add_right hvertical _
 
 end DeficitData
 end ShieldsKazarinoff

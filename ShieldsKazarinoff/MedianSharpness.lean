@@ -1,13 +1,16 @@
-import ShieldsKazarinoff.MedianRegular
-import ShieldsKazarinoff.Sharpness
+module
+
+public import ShieldsKazarinoff.MedianRegular
+public import ShieldsKazarinoff.Sharpness
 
 /-!
 # Explicit configurations attaining the median hierarchy
 
-The general model is the centered standard simplex in real coordinate
-space. An additional four-point construction lives directly in three
-dimensions. No numerical search is used. Uncompiled source draft.
+The centered standard simplex attains the hierarchy in real coordinate
+space. The explicit regular tetrahedron lives in three-dimensional space.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -22,26 +25,26 @@ def simplexModel (N : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin N) :=
 def simplexModelRadius (N : ℕ) : ℝ := Real.sqrt (((N : ℝ) - 1) / (N : ℝ))
 
 lemma simplexModel_inner (N : ℕ) (hN : 0 < N) (i j : Fin N) :
-    ⟪simplexModel N i, simplexModel N j⟫_ℝ =
+    ⟪simplexModel N i, simplexModel N j⟫ =
       if i = j then 1 - (N : ℝ)⁻¹ else -(N : ℝ)⁻¹ := by
   let e : Fin N → EuclideanSpace ℝ (Fin N) := fun k => EuclideanSpace.single k 1
   let T : EuclideanSpace ℝ (Fin N) := ∑ k, e k
   have hn : (N : ℝ) ≠ 0 := by exact_mod_cast ne_of_gt hN
-  have hbase (a b : Fin N) : ⟪e a, e b⟫_ℝ = if a = b then 1 else 0 := by
-    simp [e, EuclideanSpace.inner_single_left, PiLp.single_apply, eq_comm]
-  have hleft (a : Fin N) : ⟪e a, T⟫_ℝ = 1 := by
+  have hbase (a b : Fin N) : ⟪e a, e b⟫ = if a = b then 1 else 0 := by
+    simp [e, EuclideanSpace.inner_single_left, PiLp.single_apply]
+  have hleft (a : Fin N) : ⟪e a, T⟫ = 1 := by
     dsimp [T]
     rw [inner_sum]
     simp [hbase]
-  have hright (a : Fin N) : ⟪T, e a⟫_ℝ = 1 := by
+  have hright (a : Fin N) : ⟪T, e a⟫ = 1 := by
     rw [real_inner_comm (e a) T]
     exact hleft a
-  have hTT : ⟪T, T⟫_ℝ = (N : ℝ) := by
-    change ⟪∑ k, e k, T⟫_ℝ = _
+  have hTT : ⟪T, T⟫ = (N : ℝ) := by
+    change ⟪∑ k, e k, T⟫ = _
     rw [sum_inner]
     simp only [hleft, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul, mul_one]
-  change ⟪e i - (N : ℝ)⁻¹ • T, e j - (N : ℝ)⁻¹ • T⟫_ℝ = _
+  change ⟪e i - (N : ℝ)⁻¹ • T, e j - (N : ℝ)⁻¹ • T⟫ = _
   simp only [inner_sub_left, inner_sub_right, real_inner_smul_left,
     real_inner_smul_right, hbase, hleft, hright, hTT]
   split_ifs <;> field_simp [hn] <;> ring
@@ -59,7 +62,7 @@ lemma simplexModel_regular (N : ℕ) (hN : 2 ≤ N) :
     Real.sq_sqrt (div_nonneg (by linarith) (by linarith))
   intro i j
   simp only [sub_zero, simplexModel_inner N (by omega), Fintype.card_fin]
-  split_ifs <;> rw [hr] <;> field_simp [hn0, hn1] <;> ring
+  split_ifs <;> rw [hr] <;> field_simp [hn0, hn1]
 
 theorem simplexModel_median (N : ℕ) (hN : 2 ≤ N) :
     IsGeometricMedian (simplexModel N) 0 :=
@@ -93,7 +96,7 @@ theorem hierarchyCoefficient_optimal (N m : ℕ) (hN : 3 ≤ N)
     unfold radiusSum
     simp only [hnorm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     exact mul_pos (by exact_mod_cast (show 0 < N by omega)) hr
-  exact (mul_le_mul_right hR).mp h
+  exact (mul_le_mul_iff_left₀ hR).mp h
 
 def regularTetrahedron : Config :=
   ![vec3 1 1 1, vec3 1 (-1) (-1), vec3 (-1) 1 (-1), vec3 (-1) (-1) 1]
@@ -101,8 +104,7 @@ def regularTetrahedron : Config :=
 lemma regularTetrahedron_gram : RegularGram regularTetrahedron 0 (Real.sqrt 3) := by
   intro i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [regularTetrahedron, vec3, PiLp.inner_apply, Real.inner_apply,
-      Fin.sum_univ_succ, Real.sq_sqrt]
+    norm_num [regularTetrahedron, inner_vec3, vec3_norm_sq, Real.sq_sqrt]
 
 theorem regularTetrahedron_median : IsGeometricMedian regularTetrahedron 0 :=
   regular_isGeometricMedian regularTetrahedron 0 (Real.sqrt 3)

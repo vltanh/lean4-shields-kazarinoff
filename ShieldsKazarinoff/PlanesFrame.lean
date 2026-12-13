@@ -1,14 +1,16 @@
-import ShieldsKazarinoff.PlanesCoordinates
-import ShieldsKazarinoff.PlanesRepair
+module
+
+public import ShieldsKazarinoff.PlanesCoordinates
+public import ShieldsKazarinoff.PlanesRepair
 
 /-!
-# Constructing the projected-normal repair frame
+# Projected facet normals
 
-Uncompiled draft.  The side normals are projected into the base plane and
-normalized.  The positive balancing weights are scale divided by altitude.
-This constructs `RepairGeometry`.  `PlanesRadial.lean` identifies its
-swapped-normal vectors with the circle radial vectors by explicit Gram algebra.
+The side normals are projected into the base plane and normalized.
+Scale divided by altitude gives the positive balancing weights.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -18,7 +20,7 @@ namespace ShieldsKazarinoff
 
 lemma coordGradient_sum_eq_zero (V : Config) (hV : Nondegenerate V) :
     (∑ i, coordGradient V hV i) = 0 := by
-  have hinner : ∀ X : E3, ⟪∑ i, coordGradient V hV i, X⟫_ℝ = 0 := by
+  have hinner : ∀ X : E3, ⟪∑ i, coordGradient V hV i, X⟫ = 0 := by
     intro X
     have hs : (∑ i, tetraCoord V hV i X) = 1 :=
       (tetraBasis V hV).sum_coord_apply_eq_one X
@@ -39,7 +41,7 @@ lemma geometric_normal_div_altitude (V : Config) (hV : Nondegenerate V) (i : Fin
     norm_ne_zero_iff.mpr (coordGradient_ne_zero V hV i)
   have hH : (geometricPlaneModel V hV).slack i (V i) =
       1 / ‖coordGradient V hV i‖ := by
-    change coordLevel V hV i - ⟪coordNormal V hV i, V i⟫_ℝ = _
+    change coordLevel V hV i - ⟪coordNormal V hV i, V i⟫ = _
     rw [coord_slack, tetraCoord_vertex_same]
   rw [hH, one_div, inv_inv]
   change ‖coordGradient V hV i‖ • coordNormal V hV i = -coordGradient V hV i
@@ -61,28 +63,28 @@ theorem exists_repairGeometry (V : Config) (hV : Nondegenerate V) :
   let H : Fin 4 → ℝ := fun i => m.slack i (V i)
   have hH : ∀ i, 0 < H i := fun i => m.vertex_slack_pos i
   have haxis : ‖axis‖ = 1 := m.unit (Fin.last 3)
-  have haxis2 : ⟪axis, axis⟫_ℝ = 1 := by
+  have haxis2 : ⟪axis, axis⟫ = 1 := by
     rw [real_inner_self_eq_norm_sq, haxis]
     norm_num
-  let z : Fin 3 → ℝ := fun i => ⟪m.normal i.castSucc, axis⟫_ℝ
+  let z : Fin 3 → ℝ := fun i => ⟪m.normal i.castSucc, axis⟫
   let x : Fin 3 → E3 := fun i => m.normal i.castSucc - z i • axis
   let scale : Fin 3 → ℝ := fun i => ‖x i‖
-  have hxorth : ∀ i, ⟪x i, axis⟫_ℝ = 0 := by
+  have hxorth : ∀ i, ⟪x i, axis⟫ = 0 := by
     intro i
-    simp [x, inner_sub_left, real_inner_smul_left, haxis2, z]
+    simp only [x, inner_sub_left, real_inner_smul_left, haxis2, z, mul_one, sub_self]
   have hxne : ∀ i, x i ≠ 0 := by
     intro i hzero
     have hparallel : m.normal i.castSucc = z i • axis := sub_eq_zero.mp hzero
     obtain ⟨j, hji⟩ := exists_ne i
-    have hD := m.facet_eq i.castSucc (Fin.last 3) (by simp)
+    have hD := m.facet_eq i.castSucc (Fin.last 3) (Fin.castSucc_ne_last i).symm
     have hA := m.facet_eq i.castSucc j.castSucc (by simpa using hji)
-    have hbase := m.facet_eq (Fin.last 3) j.castSucc (by simp)
+    have hbase := m.facet_eq (Fin.last 3) j.castSucc (Fin.castSucc_ne_last j)
     have hstrict := m.opposite_strict (Fin.last 3)
-    change ⟪axis, V j.castSucc⟫_ℝ = m.level (Fin.last 3) at hbase
-    change ⟪axis, V (Fin.last 3)⟫_ℝ < m.level (Fin.last 3) at hstrict
+    change ⟪axis, V j.castSucc⟫ = m.level (Fin.last 3) at hbase
+    change ⟪axis, V (Fin.last 3)⟫ < m.level (Fin.last 3) at hstrict
     rw [hparallel, real_inner_smul_left] at hD hA
     rw [hbase] at hA
-    have hmul : z i * (⟪axis, V (Fin.last 3)⟫_ℝ - m.level (Fin.last 3)) = 0 := by
+    have hmul : z i * (⟪axis, V (Fin.last 3)⟫ - m.level (Fin.last 3)) = 0 := by
       nlinarith only [hD, hA]
     have hz : z i = 0 := (mul_eq_zero.mp hmul).resolve_right
       (ne_of_lt (sub_neg.mpr hstrict))
@@ -103,9 +105,11 @@ theorem exists_repairGeometry (V : Config) (hV : Nondegenerate V) :
   let v : Fin 3 → E3 := fun i => (scale i)⁻¹ • x i
   have hv : ∀ i, ‖v i‖ = 1 := by
     intro i
-    simp [v, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr (hs i)),
-      show ‖x i‖ = scale i from rfl, ne_of_gt (hs i)]
-  have hvorth : ∀ i, ⟪v i, axis⟫_ℝ = 0 := by
+    dsimp only [v]
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr (hs i)),
+      show ‖x i‖ = scale i from rfl]
+    exact inv_mul_cancel₀ (ne_of_gt (hs i))
+  have hvorth : ∀ i, ⟪v i, axis⟫ = 0 := by
     intro i
     simp [v, real_inner_smul_left, hxorth]
   let β : Fin 3 → ℝ := fun i => scale i / H i.castSucc
@@ -117,7 +121,7 @@ theorem exists_repairGeometry (V : Config) (hV : Nondegenerate V) :
     rw [Fin.sum_univ_castSucc] at hfull
     exact eq_neg_of_add_eq_zero_left hfull
   have hvertical : (∑ i : Fin 3, (H i.castSucc)⁻¹ * z i) = -(H (Fin.last 3))⁻¹ := by
-    have h := congrArg (fun X : E3 => ⟪X, axis⟫_ℝ) hbase
+    have h := congrArg (fun X : E3 => ⟪X, axis⟫) hbase
     simpa only [sum_inner, real_inner_smul_left, inner_neg_left, haxis2,
       mul_one] using h
   have hbalance : (∑ i, β i • v i) = 0 := by
@@ -146,12 +150,18 @@ theorem exists_repairGeometry (V : Config) (hV : Nondegenerate V) :
     pythagoras := hpyth }
   let level : Fin 3 → ℝ := fun i =>
     (m.level i.castSucc - z i * m.level (Fin.last 3)) / scale i
-  refine ⟨{ data := d, sideLevel := level, side_incidence := ?_, normal_eq := ?_,
-    axis_base_normal := rfl, beta_altitude := ?_, base_slack := ?_ }⟩
+  refine ⟨{
+    data := d
+    sideLevel := level
+    side_incidence := ?_
+    normal_eq := ?_
+    axis_base_normal := rfl
+    beta_altitude := ?_
+    base_slack := ?_ }⟩
   · intro i j hji
     have hfacet := m.facet_eq i.castSucc j.castSucc (by simpa using hji)
-    have hbasefacet := m.facet_eq (Fin.last 3) j.castSucc (by simp)
-    change ⟪V j.castSucc, v i⟫_ℝ = level i
+    have hbasefacet := m.facet_eq (Fin.last 3) j.castSucc (Fin.castSucc_ne_last j)
+    change ⟪V j.castSucc, v i⟫ = level i
     simp only [v, x, real_inner_smul_right, inner_sub_right]
     rw [real_inner_comm (m.normal i.castSucc) (V j.castSucc),
       real_inner_comm axis (V j.castSucc), hfacet, hbasefacet]
@@ -164,9 +174,9 @@ theorem exists_repairGeometry (V : Config) (hV : Nondegenerate V) :
     change (scale i / H i.castSucc) * H i.castSucc = scale i
     exact div_mul_cancel₀ _ (ne_of_gt (hH i.castSucc))
   · intro i j
-    have hbasefacet := m.facet_eq (Fin.last 3) j.castSucc (by simp)
+    have hbasefacet := m.facet_eq (Fin.last 3) j.castSucc (Fin.castSucc_ne_last j)
     change m.slack i.castSucc (V j.castSucc) =
-      scale i * (level i - ⟪V j.castSucc, v i⟫_ℝ)
+      scale i * (level i - ⟪V j.castSucc, v i⟫)
     simp only [v, x, real_inner_smul_right, inner_sub_right]
     rw [real_inner_comm (m.normal i.castSucc) (V j.castSucc),
       real_inner_comm axis (V j.castSucc), hbasefacet]

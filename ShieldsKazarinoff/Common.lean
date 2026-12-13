@@ -1,12 +1,15 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
-# Euclidean model of the Shields--Kazarinoff problem
+# Euclidean models of vertices and facets
 
-Uncompiled research draft. No build or Lean elaboration has been run.
-The target uses `Metric.infDist` to actual closed convex hulls; supporting
-planes are defined separately and are never substituted in the statement.
+The carrier and triangular faces are convex hulls. A supporting plane is the
+affine span of the vertices opposite a fixed vertex.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -113,7 +116,7 @@ lemma indexedHull_barycentric {ι : Type*} [Fintype ι]
     rintro X ⟨j, hj, rfl⟩
     refine ⟨fun i => if i = j then 1 else 0, ?_, ?_, ?_, ?_⟩
     · intro i
-      split_ifs <;> norm_num
+      by_cases h : i = j <;> simp [h]
     · simp
     · intro i hi
       have hij : i ≠ j := by rintro rfl; exact hi hj
@@ -206,5 +209,28 @@ lemma planeFaceSum_le_closedFaceSum (V : Config) (P : E3) :
   intro i _
   exact Metric.infDist_le_infDist_of_subset
     (closedFace_subset_supportingPlane V i) (closedFace_nonempty V i)
+
+def InteriorAtZero (V : Config) : Prop :=
+  ∃ w : Fin 4 → ℝ, (∀ i, 0 < w i) ∧ (∑ i, w i) = 1 ∧
+    (∑ i, w i • V i) = 0
+
+def reindex (V : Config) (e : Equiv.Perm (Fin 4)) : Config := V ∘ e
+
+lemma faceVertices_reindex (V : Config) (e : Equiv.Perm (Fin 4)) (i : Fin 4) :
+    faceVertices (reindex V e) i = faceVertices V (e i) := by
+  ext X
+  constructor
+  · rintro ⟨j, hj, rfl⟩
+    exact ⟨e j, fun h => hj (e.injective h), rfl⟩
+  · rintro ⟨j, hj, rfl⟩
+    refine ⟨e.symm j, ?_, ?_⟩
+    · intro h
+      apply hj
+      simpa using congrArg e h
+    · simp [reindex]
+
+lemma closedFace_reindex (V : Config) (e : Equiv.Perm (Fin 4)) (i : Fin 4) :
+    closedFace (reindex V e) i = closedFace V (e i) := by
+  simp only [closedFace, faceVertices_reindex]
 
 end ShieldsKazarinoff

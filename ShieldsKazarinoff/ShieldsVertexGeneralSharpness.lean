@@ -1,19 +1,17 @@
-import ShieldsKazarinoff.ShieldsVertexGeneral
-import ShieldsKazarinoff.SimplexGeneralCoordinates
+module
+
+public import ShieldsKazarinoff.ShieldsVertexGeneral
 
 /-!
-# Sharpness in the actual simplex dimension
+# Vertex–edge sharpness in the simplex dimension
 
-In `ℝ^n`, let `T = (1,…,1)` and `Wᵢ = n eᵢ - T`. The `n` vertices
-`T + ε Wᵢ` lie in a hyperplane perpendicular to `T`; the last vertex is
-`-ε T`. The origin is strictly interior for every `ε > 0`. The base edges
-stay at distance at least `‖T‖`, while the sum of vertex distances tends to
-`n ‖T‖`. Explicit estimates establish the optimal coefficient `(n-1)/2`.
-
-The construction, affine independence, and interior claim are derived
-from the coordinates below. No geometric certificates are assumed.
-Uncompiled source draft; no numerical limiting calculation is used.
+In `ℝ^n`, let `T = (1,…,1)` and `Wᵢ = n eᵢ - T`. The base vertices
+`T + ε Wᵢ` lie in a hyperplane perpendicular to `T`, and the apex is
+`-ε T`. For `ε > 0` the origin is interior. Base edges stay at distance at
+least `‖T‖`, and the vertex distance sum tends to `n ‖T‖`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -46,26 +44,33 @@ lemma configuration_base_apply (n : ℕ) (ε : ℝ) (i j : Fin n) :
       1 - ε + ε * (n : ℝ) * (if i = j then 1 else 0) := by
   simp only [configuration_base, baseVector, PiLp.add_apply, PiLp.smul_apply,
     PiLp.sub_apply, axis_apply, smul_eq_mul, PiLp.single_apply]
-  split_ifs <;> ring
+  by_cases h : i = j
+  · subst j
+    simp
+    ring
+  · simp only [ite_eq_right h, ite_eq_right (Ne.symm h)]
+    ring
 
 lemma axis_norm_pos (n : ℕ) (hn : 0 < n) : 0 < ‖axis n‖ := by
   apply norm_pos_iff.mpr
   intro h
   have h₀ := congrArg (fun X : Space n => X ⟨0, hn⟩) h
-  simpa using h₀
+  simp at h₀
 
-lemma inner_axis_axis (n : ℕ) : ⟪axis n, axis n⟫_ℝ = (n : ℝ) := by
-  simp [PiLp.inner_apply, Real.inner_apply]
+lemma inner_axis_axis (n : ℕ) : ⟪axis n, axis n⟫ = (n : ℝ) := by
+  rw [PiLp.inner_apply]
+  simp [Real.inner_apply]
 
 lemma inner_axis_baseVector (n : ℕ) (i : Fin n) :
-    ⟪axis n, baseVector n i⟫_ℝ = 0 := by
-  simp [baseVector, inner_sub_right, real_inner_smul_right,
+    ⟪axis n, baseVector n i⟫ = 0 := by
+  rw [baseVector, inner_sub_right, real_inner_smul_right,
     EuclideanSpace.inner_single_right, inner_axis_axis]
+  simp
 
 lemma inner_axis_base (n : ℕ) (ε : ℝ) (i : Fin n) :
-    ⟪axis n, configuration n ε i.castSucc⟫_ℝ = (n : ℝ) := by
-  simp [configuration_base, inner_add_right, real_inner_smul_right,
-    inner_axis_baseVector, inner_axis_axis]
+    ⟪axis n, configuration n ε i.castSucc⟫ = (n : ℝ) := by
+  rw [configuration_base, inner_add_right, real_inner_smul_right,
+    inner_axis_baseVector, inner_axis_axis, mul_zero, add_zero]
 
 lemma combination_apply (n : ℕ) (ε : ℝ) (w : Fin (n + 1) → ℝ) (j : Fin n) :
     (∑ i, w i • configuration n ε i) j =
@@ -86,18 +91,18 @@ lemma combination_apply (n : ℕ) (ε : ℝ) (w : Fin (n + 1) → ℝ) (j : Fin 
     split_ifs <;> ring
   simp_rw [hterm]
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq',
-    Finset.mem_univ, if_true]
+    Finset.mem_univ, ite_true]
   ring
 
 theorem configuration_affineIndependent (n : ℕ) (hn : 0 < n)
     (ε : ℝ) (hε : 0 < ε) : AffineIndependent ℝ (configuration n ε) := by
-  apply (SimplexGeneral.affineIndependent_iff_weights _).mpr
+  apply (Angular.affineIndependent_iff_zero_relation _).mpr
   intro w hs hv
   let B : ℝ := ∑ i : Fin n, w i.castSucc
   have hs' : B + w (Fin.last n) = 0 := by
     simpa only [Fin.sum_univ_castSucc] using hs
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have haxis := congrArg (fun X : Space n => ⟪axis n, X⟫_ℝ) hv
+  have haxis := congrArg (fun X : Space n => ⟪axis n, X⟫) hv
   rw [inner_sum, inner_zero_right, Fin.sum_univ_castSucc] at haxis
   simp only [real_inner_smul_right, inner_axis_base, configuration_apex,
     real_inner_smul_right, inner_axis_axis, ← Finset.sum_mul] at haxis
@@ -156,7 +161,8 @@ lemma weights_combination (n : ℕ) (hn : 0 < n) (ε : ℝ) (hε : 0 < ε) (X : 
 
 lemma weights_continuous (n : ℕ) (ε : ℝ) (i : Fin (n + 1)) :
     Continuous (fun X : Space n => weights n ε X i) := by
-  cases i using Fin.lastCases <;> dsimp [weights, slice] <;> fun_prop
+  cases i using Fin.lastCases <;>
+    simp only [weights, Fin.lastCases_last, Fin.lastCases_castSucc, slice] <;> fun_prop
 
 lemma weights_zero_pos (n : ℕ) (hn : 0 < n) (ε : ℝ) (hε : 0 < ε)
     (i : Fin (n + 1)) : 0 < weights n ε 0 i := by
@@ -202,7 +208,7 @@ lemma base_edge_lower (n : ℕ) (hn : 0 < n) (ε : ℝ) (i j : Fin n) :
   intro X hX
   obtain ⟨a, b, ha, hb, hab, rfl⟩ := hX
   have hinner : ⟪axis n,
-      a • configuration n ε i.castSucc + b • configuration n ε j.castSucc⟫_ℝ =
+      a • configuration n ε i.castSucc + b • configuration n ε j.castSucc⟫ =
         ‖axis n‖ ^ 2 := by
     rw [inner_add_right, real_inner_smul_right, real_inner_smul_right,
       inner_axis_base, inner_axis_base]
@@ -214,7 +220,7 @@ lemma base_edge_lower (n : ℕ) (hn : 0 < n) (ε : ℝ) (i j : Fin n) :
   rw [hinner] at hC
   have hnorm : ‖axis n‖ ≤
       ‖a • configuration n ε i.castSucc + b • configuration n ε j.castSucc‖ := by
-    apply (mul_le_mul_left hT).mp
+    apply (mul_le_mul_iff_right₀ hT).mp
     simpa only [pow_two] using hC
   simpa only [dist_zero_left] using hnorm
 
@@ -229,7 +235,9 @@ lemma edges_lower (n : ℕ) (hn : 0 < n) (ε : ℝ) :
         segmentDistance0 (configuration n ε i.castSucc) (configuration n ε j.castSucc)) :=
       pairSum_mono (fun i j _ => base_edge_lower n hn ε i j)
     _ ≤ edgeDistanceSum (configuration n ε) 0 :=
-      pairSum_castSucc_le _ (fun i j _ => segmentDistance0_nonneg _ _)
+      pairSum_castSucc_le
+        (fun i j => segmentDistance0 (configuration n ε i) (configuration n ε j))
+        (fun i j _ => segmentDistance0_nonneg (configuration n ε i) (configuration n ε j))
 
 def errorConstant (n : ℕ) : ℝ := (∑ i : Fin n, ‖baseVector n i‖) + ‖axis n‖
 

@@ -1,19 +1,18 @@
-import ShieldsKazarinoff.TransferAlgebra
-import ShieldsKazarinoff.CommonGeometry
-import ShieldsKazarinoff.PlanesCoordinates
+module
+
+public import ShieldsKazarinoff.TransferAlgebra
+public import ShieldsKazarinoff.CommonGeometry
+public import ShieldsKazarinoff.PlanesCoordinates
 
 /-!
 # Projection coordinates and the envelope derivative
 
-Source-only, uncompiled draft.  `FaceProjection` stores an actual nearest
-point to the actual closed triangular face, represented by barycentric
-coefficients.  It contains no stationarity or closed-face/plane-transfer
-conclusion as a field.
-
-The envelope derivative is obtained from a quantitative nearest-point
-estimate and two bounds on the squared-distance remainder. Boundary
-coefficients are deliberately allowed to vanish.
+A `FaceProjection` records a closest point through its barycentric
+coefficients. Transporting that point between configurations controls
+the squared-distance remainder, including when some coefficients vanish.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -61,7 +60,7 @@ theorem exists_faceProjection (V : Config) (i : Fin 4) :
 theorem closest_point_inner
     {K : Set E3} (hK : Convex ℝ K) {X : E3} (hX : X ∈ K)
     (hmin : Metric.infDist 0 K = ‖X‖) {Y : E3} (hY : Y ∈ K) :
-    ‖X‖ ^ 2 ≤ ⟪X, Y⟫_ℝ := by
+    ‖X‖ ^ 2 ≤ ⟪X, Y⟫ := by
   have hnorm : ‖(0 : E3) - X‖ = ⨅ w : K, ‖(0 : E3) - w‖ := by
     simpa only [Metric.infDist_eq_iInf, dist_zero_left, zero_sub, norm_neg]
       using hmin.symm
@@ -106,16 +105,16 @@ lemma unique_coeff {V : Config} (hV : Nondegenerate V) {i : Fin 4}
   exact barycentric_unique hV p.sum_eq_one q.sum_eq_one hfoot
 
 lemma inner_lower {V : Config} {i : Fin 4} (p : FaceProjection V i)
-    {j : Fin 4} (hji : j ≠ i) : p.height ^ 2 ≤ ⟪p.foot, V j⟫_ℝ :=
+    {j : Fin 4} (hji : j ≠ i) : p.height ^ 2 ≤ ⟪p.foot, V j⟫ :=
   closest_point_inner (convex_convexHull ℝ _) p.foot_mem p.minimizes
     (vertex_mem_closedFace V hji)
 
 /-- Complementarity follows from nonnegative slacks whose weighted sum is
 zero.  Thus it remains valid at edges and vertices of a triangular face. -/
 lemma inner_eq_of_pos {V : Config} {i : Fin 4} (p : FaceProjection V i)
-    {j : Fin 4} (hj : 0 < p.coeff j) : ⟪p.foot, V j⟫_ℝ = p.height ^ 2 := by
+    {j : Fin 4} (hj : 0 < p.coeff j) : ⟪p.foot, V j⟫ = p.height ^ 2 := by
   let slack : Fin 4 → ℝ := fun k =>
-    p.coeff k * (⟪p.foot, V k⟫_ℝ - p.height ^ 2)
+    p.coeff k * (⟪p.foot, V k⟫ - p.height ^ 2)
   have hnonneg : ∀ k ∈ Finset.univ, 0 ≤ slack k := by
     intro k _
     by_cases hki : k = i
@@ -126,10 +125,10 @@ lemma inner_eq_of_pos {V : Config} {i : Fin 4} (p : FaceProjection V i)
     dsimp [slack]
     simp_rw [mul_sub]
     rw [Finset.sum_sub_distrib, ← Finset.sum_mul, p.sum_eq_one, one_mul]
-    have hinner : (∑ k, p.coeff k * ⟪p.foot, V k⟫_ℝ) = p.height ^ 2 := by
+    have hinner : (∑ k, p.coeff k * ⟪p.foot, V k⟫) = p.height ^ 2 := by
       simp_rw [← inner_smul_right]
       rw [← inner_sum]
-      change ⟪p.foot, p.foot⟫_ℝ = ‖p.foot‖ ^ 2
+      change ⟪p.foot, p.foot⟫ = ‖p.foot‖ ^ 2
       exact real_inner_self_eq_norm_sq _
     rw [hinner, sub_self]
   have hz : slack j = 0 :=
@@ -144,14 +143,14 @@ lemma normal_norm {V : Config} {i : Fin 4} (p : FaceProjection V i)
 
 lemma normal_inner_lower {V : Config} {i : Fin 4} (p : FaceProjection V i)
     (hp : 0 < p.height) {j : Fin 4} (hji : j ≠ i) :
-    p.height ≤ ⟪p.normal, V j⟫_ℝ := by
+    p.height ≤ ⟪p.normal, V j⟫ := by
   rw [normal, real_inner_smul_left, inv_mul_eq_div]
   apply (le_div_iff₀ hp).mpr
   simpa only [pow_two] using p.inner_lower hji
 
 lemma normal_inner_eq_of_pos {V : Config} {i : Fin 4} (p : FaceProjection V i)
     (hp : 0 < p.height) {j : Fin 4} (hj : 0 < p.coeff j) :
-    ⟪p.normal, V j⟫_ℝ = p.height := by
+    ⟪p.normal, V j⟫ = p.height := by
   rw [normal, real_inner_smul_left, p.inner_eq_of_pos hj]
   field_simp [ne_of_gt hp] <;> ring
 
@@ -162,13 +161,13 @@ lemma full_eq_plane {V : Config} {i : Fin 4} (p : FaceProjection V i)
     Metric.infDist 0 (closedFace V i) =
       Metric.infDist 0 (supportingPlane V i : Set E3) := by
   have hplane : ∀ Y ∈ (supportingPlane V i : Set E3),
-      ⟪p.foot, Y⟫_ℝ = p.height ^ 2 := by
+      ⟪p.foot, Y⟫ = p.height ^ 2 := by
     intro Y hY
-    apply affineSpan_induction hY
+    refine affineSpan_induction (p := fun X => ⟪p.foot, X⟫ = p.height ^ 2) hY ?_ ?_
     · rintro X ⟨j, hji, rfl⟩
       exact p.inner_eq_of_pos (hfull j hji)
     · intro c u v w hu hv hw
-      change ⟪p.foot, c • (u - v) + w⟫_ℝ = p.height ^ 2
+      change ⟪p.foot, c • (u - v) + w⟫ = p.height ^ 2
       rw [inner_add_right, inner_smul_right, inner_sub_right, hu, hv, hw]
       ring
   have hmem : p.foot ∈ (supportingPlane V i : Set E3) :=
@@ -204,7 +203,7 @@ def faceVariation {V : Config} {i : Fin 4} (p : FaceProjection V i) :
 
 @[simp] lemma faceVariation_apply {V : Config} {i : Fin 4}
     (p : FaceProjection V i) (W : Config) :
-    faceVariation p W = ∑ j, p.coeff j * ⟪p.normal, W j⟫_ℝ := by
+    faceVariation p W = ∑ j, p.coeff j * ⟪p.normal, W j⟫ := by
   simp [faceVariation, inner_sum, inner_smul_right]
 
 lemma norm_coefficientVariation_le (q : Fin 4 → ℝ) (W : Config) :
@@ -308,8 +307,11 @@ lemma tetraCoord_combination (V : Config) (hV : Nondegenerate V)
     · simp [hk, tetraCoord_vertex_other V hV j k hk]
   calc
     _ = ∑ k, q k * tetraCoord V hV j (V k) := by
-      simp_rw [tetraCoord_decomposition, coefficientVariation_apply,
-        inner_sum, inner_smul_right, mul_add]
+      have hcoord (X : E3) :
+          tetraCoord V hV j X = ⟪coordGradient V hV j, X⟫ + tetraCoord V hV j 0 :=
+        tetraCoord_decomposition V hV j X
+      rw [hcoord (coefficientVariation q V), coefficientVariation_apply, inner_sum]
+      simp only [fun k => hcoord (V k), real_inner_smul_right, mul_add]
       rw [Finset.sum_add_distrib, ← Finset.sum_mul, hs, one_mul]
     _ = q j := by simp [hvertex]
 
@@ -319,9 +321,11 @@ lemma chosenFaceProjection_coeff_tendsto {V : Config} (hV : Nondegenerate V)
     {i : Fin 4} (p : FaceProjection V i) (j : Fin 4) :
     Filter.Tendsto (fun W => (chosenFaceProjection W i).coeff j)
       (𝓝 V) (𝓝 (p.coeff j)) := by
-  have hc : Continuous (tetraCoord V hV j) := by
-    simp_rw [tetraCoord_decomposition]
-    fun_prop
+  have hfun : (tetraCoord V hV j : E3 → ℝ) =
+      (fun X => ⟪coordGradient V hV j, X⟫ + tetraCoord V hV j 0) := by
+    funext X
+    exact tetraCoord_decomposition V hV j X
+  have hc : Continuous (tetraCoord V hV j) := by rw [hfun]; fun_prop
   have ht := hc.continuousAt.tendsto.comp (carriedFoot_tendsto p)
   have heq : (fun W => tetraCoord V hV j (carriedFoot V W i)) =
       (fun W => (chosenFaceProjection W i).coeff j) := by
@@ -338,7 +342,7 @@ by a vanishing factor times the vertex perturbation norm. -/
 lemma face_square_remainder_bound {V : Config} {i : Fin 4}
     (p : FaceProjection V i) (W : Config) :
     |Metric.infDist 0 (closedFace W i) ^ 2 - p.height ^ 2 -
-        2 * ⟪p.foot, coefficientVariation p.coeff (W - V)⟫_ℝ| ≤
+        2 * ⟪p.foot, coefficientVariation p.coeff (W - V)⟫| ≤
       (‖W - V‖ + 2 * p.height *
         ∑ j, |(chosenFaceProjection W i).coeff j - p.coeff j|) * ‖W - V‖ := by
   let q := chosenFaceProjection W i
@@ -348,7 +352,7 @@ lemma face_square_remainder_bound {V : Config} {i : Fin 4}
   let A := coefficientVariation q.coeff D
   let B := coefficientVariation p.coeff D
   let S := ∑ j, |q.coeff j - p.coeff j|
-  let R := Metric.infDist 0 (closedFace W i) ^ 2 - p.height ^ 2 - 2 * ⟪p.foot, B⟫_ℝ
+  let R := Metric.infDist 0 (closedFace W i) ^ 2 - p.height ^ 2 - 2 * ⟪p.foot, B⟫
   have hδ : 0 ≤ δ := norm_nonneg _
   have hS : 0 ≤ S := Finset.sum_nonneg (fun j _ => abs_nonneg _)
   have hh : 0 ≤ p.height := norm_nonneg _
@@ -371,9 +375,9 @@ lemma face_square_remainder_bound {V : Config} {i : Fin 4}
     have hn := Metric.infDist_nonneg (x := (0 : E3)) (s := closedFace W i)
     have hs := norm_add_sq_real p.foot B
     have hsq : Metric.infDist 0 (closedFace W i) ^ 2 ≤ ‖p.foot + B‖ ^ 2 := by
-      nlinarith [mul_nonneg (sub_nonneg.mpr hm) (add_nonneg (norm_nonneg _) hn)]
+      nlinarith [mul_nonneg (sub_nonneg.mpr hm) (add_nonneg (norm_nonneg (p.foot + B)) hn)]
     have hBsq : ‖B‖ ^ 2 ≤ δ ^ 2 := by
-      nlinarith [mul_nonneg (sub_nonneg.mpr hB) (add_nonneg hδ (norm_nonneg _))]
+      nlinarith [mul_nonneg (sub_nonneg.mpr hB) (add_nonneg hδ (norm_nonneg B))]
     dsimp [R, FaceProjection.height]
     nlinarith
   have hAB : A - B = coefficientVariation (fun j => q.coeff j - p.coeff j) D := by
@@ -383,15 +387,15 @@ lemma face_square_remainder_bound {V : Config} {i : Fin 4}
     exact norm_coefficientVariation_le _ D
   have hinner := closest_point_inner (convex_convexHull ℝ _) p.foot_mem p.minimizes
     (carriedFoot_mem V W i)
-  change p.height ^ 2 ≤ ⟪p.foot, Y⟫_ℝ at hinner
+  change p.height ^ 2 ≤ ⟪p.foot, Y⟫ at hinner
   have hnormsq := norm_sub_sq_real (Y + A) p.foot
   rw [inner_add_left, real_inner_comm p.foot Y, real_inner_comm p.foot A] at hnormsq
-  have hproj : p.height ^ 2 + 2 * ⟪p.foot, A⟫_ℝ ≤ ‖q.foot‖ ^ 2 := by
+  have hproj : p.height ^ 2 + 2 * ⟪p.foot, A⟫ ≤ ‖q.foot‖ ^ 2 := by
     rw [hqfoot]
     dsimp [FaceProjection.height] at hinner ⊢
     nlinarith [sq_nonneg ‖Y + A - p.foot‖]
   have hCS := abs_real_inner_le_norm p.foot (A - B)
-  have hcross : -p.height * S * δ ≤ ⟪p.foot, A - B⟫_ℝ := by
+  have hcross : -p.height * S * δ ≤ ⟪p.foot, A - B⟫ := by
     have hmul := mul_le_mul_of_nonneg_left hnormAB hh
     have habs := (abs_le.mp (hCS.trans hmul)).1
     dsimp [FaceProjection.height] at habs ⊢
@@ -400,7 +404,9 @@ lemma face_square_remainder_bound {V : Config} {i : Fin 4}
     rw [inner_sub_right] at hcross
     dsimp [R]
     rw [q.minimizes]
-    dsimp [FaceProjection.height] at hproj ⊢
+    change -(2 * p.height * S * δ) ≤ ‖q.foot‖ ^ 2 - p.height ^ 2 - 2 * ⟪p.foot, B⟫
+    simp only [FaceProjection.height] at hcross
+    unfold FaceProjection.height at hproj ⊢
     linarith
   change |R| ≤ (δ + 2 * p.height * S) * δ
   apply abs_le.mpr
@@ -412,15 +418,16 @@ lemma face_square_remainder_bound {V : Config} {i : Fin 4}
 lemma face_square_hasFDerivAt {V : Config} (hV : Nondegenerate V)
     {i : Fin 4} (p : FaceProjection V i) :
     HasFDerivAt (fun W : Config => Metric.infDist 0 (closedFace W i) ^ 2)
-      (2 • (innerSL ℝ p.foot).comp (coefficientVariation p.coeff)) V := by
+      ((2 : ℝ) • (innerSL ℝ p.foot).comp (coefficientVariation p.coeff)) V := by
   let C : Config → ℝ := fun W => ‖W - V‖ + 2 * p.height *
     ∑ j, |(chosenFaceProjection W i).coeff j - p.coeff j|
   have hcoeff (j : Fin 4) : Filter.Tendsto
       (fun W => |(chosenFaceProjection W i).coeff j - p.coeff j|) (𝓝 V) (𝓝 0) := by
-    simpa using ((chosenFaceProjection_coeff_tendsto hV p j).sub tendsto_const_nhds).abs
+    simpa using ((chosenFaceProjection_coeff_tendsto hV p j).sub
+      (tendsto_const_nhds (x := p.coeff j))).abs
   have hnorm : Filter.Tendsto (fun W : Config => ‖W - V‖) (𝓝 V) (𝓝 0) := by
-    simpa using ((continuous_norm.comp
-      (continuous_id.sub continuous_const)).continuousAt (x := V)).tendsto
+    have hcont : Continuous (fun W : Config => ‖W - V‖) := by fun_prop
+    simpa using (hcont.continuousAt (x := V)).tendsto
   have hC : Filter.Tendsto C (𝓝 V) (𝓝 0) := by
     have hs := tendsto_finsetSum Finset.univ (fun j _ => hcoeff j)
     simpa [C] using hnorm.add (tendsto_const_nhds.mul hs)
@@ -429,8 +436,8 @@ lemma face_square_hasFDerivAt {V : Config} (hV : Nondegenerate V)
   filter_upwards [hC.eventually_lt_const hε] with W hW
   have hb := face_square_remainder_bound p W
   have h := hb.trans (mul_le_mul_of_nonneg_right hW.le (norm_nonneg (W - V)))
-  simpa only [Real.norm_eq_abs, p.minimizes, FaceProjection.height,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
+  simpa only [Real.norm_eq_abs, ← p.height_eq, FaceProjection.height,
+    smul_apply, ContinuousLinearMap.comp_apply,
     innerSL_apply_apply, smul_eq_mul, C] using h
 
 /-- Exact derivative of a closed-face distance, including vanishing
@@ -449,10 +456,9 @@ theorem face_infDist_hasFDerivAt {V : Config} (hV : Nondegenerate V)
   rw [heq] at hs
   apply hs.congr_fderiv
   ext W
-  simp only [Real.sqrt_sq hpos.le, ← p.height_eq, ContinuousLinearMap.smul_apply,
+  simp only [← p.height_eq, Real.sqrt_sq hp.le, smul_apply,
     ContinuousLinearMap.comp_apply, innerSL_apply_apply, smul_eq_mul,
     faceVariation, FaceProjection.normal, real_inner_smul_left]
   field_simp [ne_of_gt hp]
-  ring
 
 end ShieldsKazarinoff

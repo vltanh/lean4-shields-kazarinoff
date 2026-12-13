@@ -1,15 +1,17 @@
-import ShieldsKazarinoff.DeficitLower
-import ShieldsKazarinoff.DeficitOneUpper
+module
+
+public import ShieldsKazarinoff.DeficitLower
+public import ShieldsKazarinoff.DeficitOneUpper
 
 /-!
-# Two-upper maxima without coefficient-dominance sorting
+# Maxima with two coordinates at their upper bounds
 
-The free coefficient normalized by the geometric mean of the other two is t.
-The first variation gives t²-2t+√2/2>0, while λ>1 gives t+1/t<71/28.
-Together these force 3/2<t<21/10. This replaces the longer largest/middle/
-smallest coefficient discussion in the analytic manuscript.
-Uncompiled draft with explicit proof scripts.
+Let `t` be the free coefficient divided by the geometric mean of the other
+coefficients. The first variation gives `t² - 2t + √2/2 > 0`, and `λ > 1`
+gives `t + 1/t < 71/28`. Together they force `3/2 < t < 21/10`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set Finset
@@ -24,7 +26,6 @@ lemma ratio_forces_lower (t : ℝ) (ht : 0 < t)
   have hm := mul_lt_mul_of_pos_right hratio ht
   have hid : (t + 1 / t) * t = t ^ 2 + 1 := by
     field_simp [ne_of_gt ht]
-    ring
   rw [hid] at hm
   have hp := mul_nonneg_of_nonpos_of_nonpos
     (show t - 12 / 25 ≤ 0 by linarith)
@@ -47,14 +48,14 @@ lemma normalized_range (t : ℝ) (ht : 0 < t)
   have hhi : (21 : ℝ) / 10 ≤ t := le_of_not_gt hbad
   have hmono := DeficitSymmetry.ratio_monotone t (21 / 10) (by linarith)
     (by norm_num) hhi
-  norm_num at hmono
+  norm_num at hmono hratio
   linarith
 
-lemma lambda_ratio_bound (p : DeficitLower.Parameters) (hλ : 1 < p.lam) :
+lemma lambda_ratio_bound (p : DeficitLower.Parameters) (hlam : 1 < p.lam) :
     p.t + 1 / p.t < (71 : ℝ) / 28 := by
   have hl := p.lam_le
   have hsym : p.t + 1 / p.t < (5 * Real.sqrt 2 - 2) / 2 := by
-    apply (mul_lt_mul_right sqrt_two_pos).mp
+    apply (mul_lt_mul_iff_left₀ sqrt_two_pos).mp
     dsimp [DeficitLower.lambda₀] at hl
     nlinarith [sqrt_two_sq]
   linarith [sqrt_two_lt_99_70]
@@ -87,21 +88,20 @@ lemma capacity_controls_free (p : DeficitLower.Parameters) (X : ℝ)
       kappa * (p.t - 2) + 2 / p.t := by
     dsimp [DeficitCritical.twoUpperHeight, kappa]
     field_simp [ne_of_gt ht]
-    ring
   refine ⟨hpoly, ?_⟩
   have h := hcap.trans hcompare
   rw [← hheight] at h
-  exact (mul_le_mul_left (by positivity : 0 < 2 * p.t)).mp h
+  exact (mul_le_mul_iff_right₀ (by positivity : 0 < 2 * p.t)).mp h
 
 lemma ordered_maximum_lt_one (d : DeficitData)
     (ha : ∀ i, 0 < triCap d.beta i) (x : Triple)
     (hx : InDeficitBox d.beta x)
     (hmax : ∀ y, InDeficitBox d.beta y → boxValue d.beta y ≤ boxValue d.beta x)
-    (hλ : 1 < boxLambda d.beta) (hxpos : ∀ i, 0 < x i)
+    (hlam : 1 < boxLambda d.beta) (hxpos : ∀ i, 0 < x i)
     (hfree : x 0 < triCap d.beta 0)
     (hupper1 : x 1 = triCap d.beta 1) (hupper2 : x 2 = triCap d.beta 2) :
     boxValue d.beta x < 1 := by
-  obtain ⟨p, ht, hq, hw, hcap0, hcap1, hcap2, hgram, hlam, hD⟩ :=
+  obtain ⟨p, ht, _, _, _, hcap1, hcap2, hgram, hlam_eq, hD⟩ :=
     DeficitLower.normalized_parameters d ha
   let m := Real.sqrt (d.beta 1 * d.beta 2)
   have hm : 0 < m := Real.sqrt_pos.mpr (mul_pos (d.beta_pos 1) (d.beta_pos 2))
@@ -109,7 +109,7 @@ lemma ordered_maximum_lt_one (d : DeficitData)
   have hg1 := boxGradient_nonneg_of_pos d.beta x hx hmax 1 (hxpos 1)
   have hg2 := boxGradient_nonneg_of_pos d.beta x hx hmax 2 (hxpos 2)
   have hsum : 0 ≤ ∑ j, d.beta j * boxGradient d.beta x j := by
-    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, hg0, mul_zero, zero_add]
+    simp only [Fin.sum_univ_three, hg0, mul_zero, zero_add]
     exact add_nonneg (mul_nonneg (d.beta_pos 1).le hg1) (mul_nonneg (d.beta_pos 2).le hg2)
   rw [DeficitOneUpper.weighted_gradient] at hsum
   have hcapacity : 0 ≤ (∑ j, d.beta j * triCap d.beta j) -
@@ -120,7 +120,7 @@ lemma ordered_maximum_lt_one (d : DeficitData)
     linarith
   have hraw : 2 * d.beta 0 * x 0 ≤ d.beta 0 * triCap d.beta 0 -
       d.beta 1 * triCap d.beta 1 - d.beta 2 * triCap d.beta 2 := by
-    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, hupper1, hupper2] at hcapacity
+    simp only [Fin.sum_univ_three, hupper1, hupper2] at hcapacity
     linarith
   have hnorm : 2 * p.t * x 0 ≤ kappa * (p.t - 2 * p.q) + 2 / p.t := by
     have hd := div_le_div_of_nonneg_right hraw hm.le
@@ -131,8 +131,8 @@ lemma ordered_maximum_lt_one (d : DeficitData)
       ring
     simpa only [hleft] using hd
   obtain ⟨hpoly, hheight⟩ := capacity_controls_free p (x 0) (hxpos 0) hnorm
-  have hpλ : 1 < p.lam := by rwa [← hlam]
-  obtain ⟨htlow, hthigh⟩ := normalized_range p.t p.t_pos (lambda_ratio_bound p hpλ) hpoly
+  have hplam : 1 < p.lam := by rwa [← hlam_eq]
+  obtain ⟨htlow, hthigh⟩ := normalized_range p.t p.t_pos (lambda_ratio_bound p hplam) hpoly
   let E := ‖triCap d.beta 1 • d.v 1 + triCap d.beta 2 • d.v 2‖ ^ 2
   have hE : E ≤ DeficitCritical.pairEnvelope p.t := by
     have hpair := DeficitPair.pair_vertex_comparison p.t p.q p.w (by linarith)
@@ -140,7 +140,7 @@ lemma ordered_maximum_lt_one (d : DeficitData)
     have hid : E = DeficitPair.energy p.t p.q p.w := by
       dsimp [E]
       rw [norm_add_sq_real]
-      simp only [norm_smul, Real.norm_eq_abs, d.v_norm, mul_one, mul_pow, sq_abs,
+      simp only [norm_smul, Real.norm_eq_abs, d.v_norm, mul_one, sq_abs,
         real_inner_smul_left, real_inner_smul_right, d.inner_eq_triGram,
         hgram, hcap1, hcap2]
       dsimp [DeficitPair.energy, DeficitLower.Parameters.a, DeficitLower.Parameters.b,
@@ -152,7 +152,7 @@ lemma ordered_maximum_lt_one (d : DeficitData)
   have hz : 0 ≤ z := by dsimp [z]; linarith
   have hzupper : z ≤ 5 - 3 * Real.sqrt 2 := by
     have h := p.lam_le_L
-    rw [← hlam] at h
+    rw [← hlam_eq] at h
     dsimp [DeficitLower.L] at h
     dsimp [z]
     linarith
@@ -164,14 +164,14 @@ lemma ordered_maximum_lt_one (d : DeficitData)
       2 * triCap d.beta 1 * triCap d.beta 2 * triGram d.beta 1 2 := by
     dsimp [E]
     rw [norm_add_sq_real]
-    simp only [norm_smul, Real.norm_eq_abs, d.v_norm, mul_one, mul_pow, sq_abs,
+    simp only [norm_smul, Real.norm_eq_abs, d.v_norm, mul_one, sq_abs,
       real_inner_smul_left, real_inner_smul_right, d.inner_eq_triGram]
     ring
   have hvalue : boxValue d.beta x = E + z * (x 0) ^ 2 := by
     have hid : boxValue d.beta x - (E + z * (x 0) ^ 2) = x 0 * boxGradient d.beta x 0 := by
       rw [hEexpand]
       dsimp [boxValue, boxGradient, z]
-      simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, hupper1, hupper2, hdiag, h10, h20, h21]
+      simp only [Fin.sum_univ_three, hupper1, hupper2, hdiag, h10, h20, h21]
       ring
     rw [hg0, mul_zero] at hid
     linarith
@@ -183,7 +183,7 @@ theorem two_upper_lt_one (d : DeficitData)
     (ha : ∀ i, 0 < triCap d.beta i) (x : Triple)
     (hx : InDeficitBox d.beta x)
     (hmax : ∀ y, InDeficitBox d.beta y → boxValue d.beta y ≤ boxValue d.beta x)
-    (hλ : 1 < boxLambda d.beta) (hxpos : ∀ i, 0 < x i)
+    (hlam : 1 < boxLambda d.beta) (hxpos : ∀ i, 0 < x i)
     (i : Fin 3) (hi : x i < triCap d.beta i)
     (hupper : ∀ j, j ≠ i → x j = triCap d.beta j) : boxValue d.beta x < 1 := by
   let e : Equiv.Perm (Fin 3) := Equiv.swap 0 i
@@ -211,10 +211,10 @@ theorem two_upper_lt_one (d : DeficitData)
     rw [← hey, DeficitSymmetry.value_perm d.beta y' d.beta_pos,
       DeficitSymmetry.value_perm d.beta x d.beta_pos]
     exact hm
-  have hλ' : 1 < boxLambda d'.beta := by
+  have hlam' : 1 < boxLambda d'.beta := by
     change 1 < boxLambda (d.beta ∘ e)
     rw [DeficitSymmetry.lambda_perm d.beta d.beta_pos]
-    exact hλ
+    exact hlam
   have hpos' : ∀ j, 0 < x' j := fun j => hxpos (e j)
   have hi' : x' 0 < triCap d'.beta 0 := by
     change x (e 0) < triCap (d.beta ∘ e) 0
@@ -227,7 +227,7 @@ theorem two_upper_lt_one (d : DeficitData)
     apply hupper
     intro heq
     exact hj (e.injective (heq.trans he0.symm))
-  have h := ordered_maximum_lt_one d' ha' x' hx' hmax' hλ' hpos' hi'
+  have h := ordered_maximum_lt_one d' ha' x' hx' hmax' hlam' hpos' hi'
     (hupper' 1 (by decide)) (hupper' 2 (by decide))
   change boxValue (d.beta ∘ e) (x ∘ e) < 1 at h
   rwa [DeficitSymmetry.value_perm d.beta x d.beta_pos] at h
