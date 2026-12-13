@@ -8,7 +8,7 @@ establish that Lean accepts these scripts.
 
 ## Source inventory
 
-The delivered draft contains **101 Lean files and 21,746 source lines**.
+The delivered draft contains **104 Lean files and 22,413 source lines**.
 The delivered draft contains explicit proof scripts for all three original
 tetrahedral inequalities, their boundary cases, and the additional results
 listed below. Every formerly isolated proof obligation in those statements
@@ -104,6 +104,11 @@ Additional public results:
 | `NineQuarters.ordered_weighted_bound` | Four scalar cut classes imply the lower bound for arbitrary ordered nonnegative heights |
 | `EnclosingTrianglePolynomial.ordered_triangle_certificate` | Explicit polynomial part of the normal-enclosure-boundary `5/2` proof; no geometric `5/2` theorem is asserted by this declaration |
 | `edge_face_barycentric_bounds`, `gram_obstruction_scalar_endpoint` | Endpoint displacement bounds and the scalar Gram obstruction used in the new edge-numerator transfer; the full transfer is not asserted in Lean |
+| `shields_edge_face_five_halves_near_antipodal` | Actual closed-edge/closed-facet coefficient `5/2` when a pair of translated nearest-facet unit normals has inner product at most `-23/25` |
+| `SupportThreeScalarAlgebra.baseline_contract`, `transverse_triangle_contract` | The maximum-sum baseline and transverse triangle inequalities survive a common positive radius contraction |
+| `SupportThreeScalarAlgebra.sqrtLower7_le`, `inverseCube_le_upper23` | Exact rational bounds for a square root and its reciprocal cube, with printed polynomial identities |
+| `SupportThreeScalarAlgebra.comparison_quadratic_consequence` | A weighted-Cauchy consequence of the positive-denominator comparison condition; it does not prove the remaining compact positivity assertion |
+| `ReciprocalCutAlgebra.reciprocal_sos_bound`, `boundary_polynomial_ge_twenty` | The sum-of-squares estimate and explicit positive polynomial component of the final reciprocal-cut boundary case |
 
 These are draft declarations, not claims of kernel verification.
 
@@ -150,6 +155,9 @@ These are draft declarations, not claims of kernel verification.
 | `ShieldsGeneral` | Combined higher-dimensional statements and simplex median equality wrapper |
 | `OptimalEdgeFaceSharpness`, `OptimalEdgeFaceSharpnessBoundary` | Explicit interior and edge-domain upper obstructions, positive barycentric support, and exact edge-domain optimality |
 | `OptimalEdgeFace` | Definition and bracket of the genuine unrestricted optimum, density reduction, and clearly labeled open target propositions |
+| `NearAntipodalFiveHalves` | Six explicit pair allocations and the actual closed-edge/closed-facet geometric theorem in the stated normal-angle region |
+| `SupportThreeScalarAlgebra` | Rational radical bounds, maximum-sum monotonicity, scalar contraction, rational relaxation, and the weak quadratic comparison consequence |
+| `ReciprocalCutAlgebra` | Exact sum-of-squares identity, coefficient decomposition, and `P >= 20` on the final compact boundary domain |
 
 The geometric structures store incidences, lengths, barycentric data, or
 first-variation equations. The deficit inequality, good apex margin, full
@@ -249,6 +257,21 @@ coefficients agree. Its penalized compactness and stationary geometry are
 complete analytic arguments; only the endpoint Gram algebra has been
 drafted in `EdgeFaceTransferAlgebra.lean`. The supporting-plane `5/2`
 inequality remains open, so this transfer does not close the sharp target.
+The new hand proof in `research/uniform_gap_above_nine_quarters.md` gives
+the stronger analytic bracket `9/4 < kappa <= 5/2`. It uses compactness of
+bounded feasible pair vectors and the existing normal-boundary theorem,
+and supplies no explicit size for the uniform improvement. This strict
+bracket is **not** claimed formalized: `optimalCoefficient_interval`
+retains the weak source bracket stated above.
+
+The three-positive-height note proves a common-radius normalization and
+an exclusion of normalized radii at least `5/3`. Only its scalar contraction,
+radical estimates, and comparison algebra are drafted in the new source;
+the remaining compact positivity assertion is open. The reciprocal-cut
+notes now give a complete analytic `5/2` theorem for the region `R >= 10`,
+including every minimizing stratum and all fifteen cuts. This conditional
+geometric theorem is **not** claimed formalized. The unrestricted problem
+still includes `R < 10` and remains open.
 The explicit general median attainment model remains in
 `ℝ^N`; a separate isometric realization in `ℝ^(N-1)` is not supplied.
 

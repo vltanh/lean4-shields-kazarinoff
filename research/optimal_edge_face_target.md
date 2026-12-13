@@ -1,8 +1,34 @@
 # PR #3: determine the optimal edge–face coefficient
 
-Research and uncompiled Lean draft, 2026-12-12. This work improves
+Research and uncompiled Lean draft, updated 2026-12-13. This work improves
 PR #2's unrestricted `2.03` inequality to **`9/4 = 2.25`**. The
 unrestricted optimum is **not yet determined**.
+
+**Latest global result.** A [compactness proof](uniform_gap_above_nine_quarters.md)
+now gives the strict analytic bracket **`9/4 < kappa <= 5/2`**. It proves
+that a single coefficient larger than `9/4` works universally, without
+calculating that coefficient. The explicit numerical lower bound remains
+`9/4`, and the new strict bracket is a hand proof rather than a Lean
+declaration. The unrestricted `5/2` target is still open.
+
+**New sharp region.** The [reciprocal-cut theorem](reciprocal_cut_reduction.md)
+proves `5/2` for arbitrary heights whenever
+`R=1/d_12+1/d_13+1/d_14 >= 10`, for normalized balancing weights.
+The proof includes all lower and upper minimizing strata, with an
+explicit polynomial certificate for the last boundary case. It is an
+analytic theorem, not a completed Lean formalization. Any remaining
+normal counterexample has `R<10`, all three denominators in `(1/5,1/2)`,
+and their sum greater than `9/10`.
+
+Two additional [all-height geometric regions](reciprocal_cut_reduction.md)
+have explicit `5/2` certificates: a normal pair of inner product at most
+`-23/25`, and an obtuse star with sufficiently small pivot balancing weight.
+The first has a geometric Lean draft. The
+[three-height scalar reduction](support_three_scalar_exclusion.md) has
+new contraction and rational-bound source lemmas, but its remaining
+compact positivity assertion has not been proved. The
+[boundary note](reciprocal_cut_boundary.md) supplies the complete boundary
+estimates used in the reciprocal-cut theorem.
 
 **2026-12-13 update.** The `5/2` inequality now has a complete analytic
 proof for every full positive normal basis whose balancing coefficients
@@ -10,7 +36,8 @@ occur in two equal pairs, with arbitrary nonnegative heights. The proof
 uses a justified height averaging and pair-plane symmetrization; it does
 not assume that a general minimum has this symmetry. The fixed-core
 smallest-pivot proposal has been refuted by an exact example. The global
-bracket remains `[9/4,5/2]`.
+explicit numerical bracket remains `[9/4,5/2]`; the newer compactness
+argument excludes its lower endpoint.
 
 **Further global reduction.** A complete analytic argument now shows that
 the optimal coefficient is the same for closed-facet distances and for
@@ -19,7 +46,7 @@ The [new transfer proof](generic_geometry.md) handles both interior and
 facet-boundary observation points. A small vertex-distance penalty supplies
 compactness, so the argument does not assume the unpenalized infimum is
 attained. The unrestricted supporting-plane `5/2` inequality is still
-unproved; this reduction does not change the bracket.
+unproved; this transfer alone does not improve the numerical bracket.
 
 ## 1. Exact question
 
@@ -37,10 +64,10 @@ $$
 \kappa=\inf_{T,P}\frac{E(T,P)}{F(T,P)}.
 $$
 
-The new unrestricted lower theorem and explicit upper obstruction give
+The new uniform-gap theorem and explicit upper obstruction give
 
 $$
-\boxed{\frac94\leq\kappa\leq\frac52.}
+\boxed{\frac94<\kappa\leq\frac52.}
 $$
 
 The proposed optimal value is `5/2`. To establish it, the remaining task is

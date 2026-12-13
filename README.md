@@ -5,16 +5,43 @@ Research drafts for the distance inequalities in Klee's problem K18 and their ge
 ## Status (2026-12-13)
 
 **PR #3 work: the optimal edge–face coefficient.** The target is `5/2`,
-with current draft bracket **`9/4 ≤ κ ≤ 5/2`**. A new unrestricted analytic
-proof raises the lower bound from `2.03` to `2.25`; its complete Lean source
-draft is included. Explicit strictly interior examples rule out every
+with current analytic draft bracket **`9/4 < κ ≤ 5/2`**. The explicit
+unrestricted coefficient is `9/4 = 2.25`, with a complete Lean source
+draft. A new compactness proof gives a uniform positive improvement above
+`9/4`, without specifying its size; that improvement remains a hand proof.
+Explicit strictly interior examples rule out every
 coefficient above `5/2`, which is proved optimal on the edge/vertex observation
 domain. A separate hand proof establishes `5/2` for every boundary
 configuration of the enclosing normals. The unrestricted `5/2` lower
 inequality remains open for full-dimensional positive normal bases. See the
 [exact target, new results, and remaining gap](research/optimal_edge_face_target.md).
 
-**Latest result:** the optimal edge–face coefficient is unchanged when
+**Latest progress:** the [uniform-gap proof](research/uniform_gap_above_nine_quarters.md)
+uses a compact family of six bounded feasible edge vectors. The minimum
+cannot attain `9/4`, because every full-rank configuration satisfies a
+strict cut bound and every normal-boundary configuration satisfies `5/2`.
+This proves that `9/4` is not the optimal constant; it does not identify a
+larger numerical constant or prove `5/2`.
+
+The [reciprocal-cut theorem](research/reciprocal_cut_reduction.md) now proves
+`5/2` for arbitrary heights whenever the reciprocal sum of the three
+normalized opposite-pair norms is at least `10`. Its analytic proof covers
+every minimizing stratum, including abnormal multiplier points. Any
+remaining normal counterexample has reciprocal sum below `10`, with all
+three norms strictly between `1/5` and `1/2` and their sum above `9/10`.
+This theorem is not yet formalized in Lean.
+
+There are also two new [explicit all-height regions](research/reciprocal_cut_reduction.md):
+a normal pair with inner product at most `-23/25`, and an obtuse star whose
+pivot balancing weight is at most one fifth of each other weight. The
+near-antipodal case now has an uncompiled geometric Lean draft. The
+[three-positive-height reduction](research/support_three_scalar_exclusion.md)
+contracts the scalar necessary conditions to `sum r_i = kappa` and excludes
+`max r_i >= 5/3`; its remaining bounded region is open. Its contraction and
+rational radical bounds have source proofs, but the full reduction and
+remaining positivity claim are not asserted formalized.
+
+**Global transfer:** the optimal edge–face coefficient is unchanged when
 closed triangular facets are replaced by their supporting planes, while
 the six edge distances remain distances to actual closed segments. The
 [complete analytic transfer](research/generic_geometry.md) uses a small
@@ -32,13 +59,12 @@ positive balancing coefficients of the four normals occur in two equal
 pairs, for arbitrary heights and arbitrary pair-plane angle. The proof
 uses a valid symmetrization. The proposed fixed-core smallest-pivot
 certificate is false; explicit counterexamples and a repair are recorded.
-Neither result closes the generic full-dimensional case or changes the
-unrestricted bracket above.
+Neither result closes the generic full-dimensional case.
 
 | Problem | Current status |
 |---|---|
 | K18(ii), Shields: vertex–edge | Complete analytic and uncompiled Lean drafts of `D1 < D0`, including boundary points, arbitrary real vertex weights, and optimality of the coefficient `1`. |
-| K18(iii), Shields–Kazarinoff: edge–face | Complete analytic and uncompiled Lean drafts of `(9/4) D2 ≤ D1`, including boundary points, improving the earlier strict `2.03` bound. The optimal coefficient lies in `[9/4,5/2]`; its exact value remains open. |
+| K18(iii), Shields–Kazarinoff: edge–face | Complete analytic and uncompiled Lean drafts of `(9/4) D2 ≤ D1`, including boundary points. A further hand proof gives `9/4 < κ ≤ 5/2`, with an unspecified uniform lower improvement; the exact value remains open. |
 | K18(i), Kazarinoff: vertex–face | Complete analytic proof draft of the sharp inequality `D0 > 2sqrt(2) D2`, for every point of every nondegenerate tetrahedron, including boundary points and distances to actual closed triangular faces. No computational proof dependency. |
 
 **Start with the [complete unrestricted hand proof](research/unrestricted_hand_proof.md).** It contains all proof obligations in one document: the deficit norm theorem, explicit quadratic and polynomial estimates, the minimum-enclosing-ball construction, the classical circumcenter case, the closed-face transfer, strictness, and sharpness.
@@ -67,6 +93,9 @@ hierarchy with its converse equality classification, and centroid refinements.
 - [Optimal edge–face coefficient and open target](ShieldsKazarinoff/OptimalEdgeFace.lean), [interior upper obstruction](ShieldsKazarinoff/OptimalEdgeFaceSharpness.lean), and [exact edge-domain optimum](ShieldsKazarinoff/OptimalEdgeFaceSharpnessBoundary.lean).
 - [Explicit enclosing-triangle polynomial certificate](ShieldsKazarinoff/EnclosingTrianglePolynomial.lean): the polynomial component of the normal-boundary `5/2` hand proof; the matrix and geometric transfer are not yet drafted in Lean.
 - [Endpoint Gram algebra](ShieldsKazarinoff/EdgeFaceTransferAlgebra.lean): the scalar obstruction used by the new edge-numerator transfer; the full transfer is not yet drafted in Lean.
+- [Near-antipodal 5/2 theorem](ShieldsKazarinoff/NearAntipodalFiveHalves.lean): a geometric subcase for actual closed edges and facets, including arbitrary observation points satisfying the normal-angle condition.
+- [Three-height scalar algebra](ShieldsKazarinoff/SupportThreeScalarAlgebra.lean): common-radius contraction, exact rational radical bounds, and the quadratic comparison consequence; the remaining positivity target is open.
+- [Reciprocal-cut polynomial algebra](ShieldsKazarinoff/ReciprocalCutAlgebra.lean): the sum-of-squares identity and explicit `P >= 20` certificate for the final boundary case. The complete reciprocal-cut theorem remains a hand proof.
 - [Formalization scope, module map, and verification status](FORMALIZATION_STATUS.md).
 - [Complete source directory](ShieldsKazarinoff).
 - [Project entry point](ShieldsKazarinoff.lean), [dependency pin](lakefile.toml), and [Lean toolchain](lean-toolchain).
@@ -146,6 +175,9 @@ explains the source statements and the equality argument at `m=N-1`.
 - [Geometric median hierarchy](research/geometric_median_hierarchy.md): sharp bounds for every face dimension at a geometric median, equality characterization, centroid and near-median refinements.
 - [Edge–facet refinements](research/edge_facet_refinements.md): analytic 2.03 coefficient, height-dependent remainder, sharp boundary hierarchy, and reciprocal halfspace formulation.
 - [Unrestricted 9/4 proof](research/edge_face_nine_quarters.md): Hlawka's inequality, explicit square-root estimates for four cut classes, and transfer to actual closed edges.
+- [Uniform gap above 9/4](research/uniform_gap_above_nine_quarters.md): compactness upgrades the pointwise strict bound to an unspecified uniform improvement. This is an analytic result, not a Lean theorem.
+- [Three-height scalar reduction](research/support_three_scalar_exclusion.md): exact contraction, the normalized radius exclusion, and a rational formulation of the remaining open inequality.
+- [Reciprocal-cut theorem](research/reciprocal_cut_reduction.md) and [boundary proofs](research/reciprocal_cut_boundary.md): complete analytic `5/2` theorem under `R >= 10`, including all fifteen cuts and arbitrary heights. The same note supplies two additional explicit geometric regions.
 - [Normal-boundary 5/2 proof](research/global_geometric_closure.md): coplanar enclosure and an enclosing triple with an arbitrary fourth normal. This normal-space boundary is different from the observation point lying on a tetrahedron face.
 - [Remaining full-dimensional target](research/global_halfspace_closure.md) and [dual-certificate barriers](research/global_challenge.md): precise unresolved steps, without claiming an unrestricted sharp proof.
 - [Sharp two-pair theorem](research/two_pair_five_halves.md) and [paired-weight symmetrization](research/paired_weight_five_halves.md): a complete analytic `5/2` proof under paired balancing coefficients, including arbitrary heights.

@@ -3,3 +3,6 @@ import ShieldsKazarinoff.ShieldsGeneral
 import ShieldsKazarinoff.OptimalEdgeFace
 import ShieldsKazarinoff.EnclosingTrianglePolynomial
 import ShieldsKazarinoff.EdgeFaceTransferAlgebra
+import ShieldsKazarinoff.NearAntipodalFiveHalves
+import ShieldsKazarinoff.SupportThreeScalarAlgebra
+import ShieldsKazarinoff.ReciprocalCutAlgebra

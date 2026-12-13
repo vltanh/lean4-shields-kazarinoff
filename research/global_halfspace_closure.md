@@ -253,6 +253,24 @@ classification of critical points, an exhaustive search, or the desired
 unrestricted bound. The exact arguments above do not depend on numerical
 output.
 
+**2026-12-13 localization.** The complete analytic
+[reciprocal-cut theorem](reciprocal_cut_reduction.md) now proves the
+desired `5/2` inequality whenever
+
+\[
+R=\frac1{d_{12}}+\frac1{d_{13}}+\frac1{d_{14}}\ge10,
+\qquad d_{ij}=\|\alpha_i u_i+\alpha_j u_j\|,
+\quad \sum_i\alpha_i=1.
+\]
+
+Thus a remaining counterexample minimum must have `R<10`, with each
+denominator in `(1/5,1/2)` and their sum greater than `9/10`. Proving
+that the stationary system above cannot minimize below `5/2` in this
+region would close the stronger halfspace route. That implication is
+not proved here. The [new compactness argument](uniform_gap_above_nine_quarters.md)
+does show that the universal optimum is strictly greater than `9/4`,
+with an unspecified uniform margin.
+
 ## 7. The fifteen-cut certificate cannot itself be strengthened to `5/2`
 
 The new `9/4` proof uses the actual Euclidean identity
