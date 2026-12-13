@@ -7,6 +7,7 @@ Write \(H_{\mathrm{cl}}(P)=\sum_i\dist(P,F_i)\) and
 \(H_{\mathrm{pl}}(P)=\sum_i\dist(P,\operatorname{aff}F_i)\).
 The two face sums agree when the orthogonal feet lie in the corresponding
 triangles. In general, \(H_{\mathrm{pl}}\le H_{\mathrm{cl}}\).
+Figure~\ref{fig:closed-face} shows a strict comparison for a single face.
 
 \begin{theorem}\label{thm:closed}
 For every \(P\in T\),
@@ -17,6 +18,18 @@ For every \(P\in T\),
 The coefficient \(2\sqrt2\) is optimal even when \(P\) is required to
 belong to the interior of \(T\).
 \end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/closed-face-distance.pdf}
+\caption{For the closed face \(F=ABC\), the perpendicular foot \(H\)
+lies outside the triangle and the closest point \(Q\) belongs to its
+edge \(AB\). The triangle and its supporting plane contribute
+\(\|P-Q\|\) and \(\|P-H\|\), respectively.}
+\label{fig:closed-face}
+\end{figure}
+
+\subsection{Prior work}
 
 Klee's problem K18 records this inequality and the two Shields comparisons
 between the sums of vertex, edge, and facet distances~\cite{klee}.
@@ -32,12 +45,10 @@ The \href{https://github.com/vltanh/lean4-shields-kazarinoff/blob/main/docs/prio
 records source statements, their distance conventions, and related
 formalizations.
 
-The supporting-plane proof interpolates a dual-vector inequality from
-the vertices. A minimum enclosing ball determines the base, and a
-quadratic bound on a box gives a unit-ball vector for the apex. The
-closed-face proof maximizes \(H_{\mathrm{cl}}/R\) after translating \(P\)
-to zero and normalizing \(R=1\). For maxima in the tetrahedral interior
-and in the relative interior of a facet, the first-variation equations
-put the relevant closest points in their faces' relative interiors.
-A weighted triangle estimate handles the remaining strata, and an
-explicit collapsing family proves optimality.
+\subsection{Organization}
+
+Section~\ref{sec:proof} derives the supporting-plane bound from
+vertex certificates and the closed-face bound from the projection
+supports of an extremizer. Section~\ref{sec:sharpness} gives the
+collapsing family. The appendices contain the quadratic estimates,
+enclosing-ball construction, and stationarity arguments.

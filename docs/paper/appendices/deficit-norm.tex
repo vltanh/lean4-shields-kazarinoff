@@ -37,7 +37,7 @@ A=\sum_i a_i,\qquad \lambda=A/s,\qquad
 F(x)=x^TGx+\lambda\sum_i x_i(a_i-x_i),
 \qquad 0\le x_i\le a_i.
 \]
-The preceding four analytic estimates prove
+Appendices~\ref{sec:interior-deficit} through~\ref{sec:two-upper-deficit} prove
 \[
 F(x)\le1.                                             \tag{B}
 \]
@@ -57,7 +57,7 @@ vertex. The only sharp lower vertex has \(\lambda=3-\sqrt2>1\), so the
 case \(\lambda\le1\) is strict throughout the box. If \(\lambda>1\), a
 remaining maximum with no zero coordinate has
 zero, one, or two upper coordinates. These are exactly the interior critical,
-one-upper, and two-upper cases proved above, each with a strict bound below 1.
+one-upper, and two-upper cases, each with a strict bound below 1.
 
 Consequently equality in (B) occurs only on a lower face and its complete
 classification there is
@@ -84,7 +84,7 @@ The inequality follows from the explicit factorization
 Here \(T\ge2\), so \(a\le K-2<K/2\). For \(0<x<a\), (1) is
 strict. An inactive deficit has \(x=y=0\) and satisfies (1) directly.
 
-Writing \(a_i=(K-T_i)_+\), \(A_+=\sum_i a_i\), and using Cauchy\textquotesingle s
+Writing \(a_i=(K-T_i)_+\), \(A_+=\sum_i a_i\), and using Cauchy's
 inequality on the nonzero \(a_i\), we obtain
 \[
 \left(\sum_i y_i\right)^2
@@ -135,10 +135,9 @@ is negative. This proves (D) strictly in this case.
 
 \subsection{Equality and strictness}\label{equality-and-strictness}
 
-Equality in (D) is impossible in Section 3. In the positive-coefficient
+Equality in (D) is impossible in Appendix~\ref{when-an-untruncated-coefficient-is-nonpositive}. In the positive-coefficient
 case it requires equality in the box theorem, hence (B-eq). For an active
 index, \(x_i=a_i\) means \(Ks_i-T_i=K-T_i\), so \(s_i=1\).
 The two active vectors therefore have zero vertical component; their
 planar directions are orthogonal in (B-eq), and their coefficients are
 \(1/s\). This proves exactly (E), including its converse.
-All steps are explicit algebra, convexity, or Cauchy\textquotesingle s inequality. \(\square\)

@@ -1,27 +1,27 @@
-\documentclass[11pt,letterpaper]{article}
+\documentclass[11pt,reqno]{amsart}
+
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
-\usepackage[hidelinks]{hyperref}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,
+  urlcolor=blue!50!black]{hyperref}
 \hypersetup{pdftitle={The sharp Kazarinoff inequality for closed tetrahedral faces},
   pdfauthor={The-Anh Vu-Le}}
 
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{theorem}{Theorem}[section]
 \newcommand{\dist}{\operatorname{dist}}
 \newcommand{\conv}{\operatorname{conv}}
 \newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\leanfile}[2]{\href{https://github.com/vltanh/lean4-shields-kazarinoff/blob/main/#1}{\lean{#2}}}
 \allowdisplaybreaks[1]
+\emergencystretch=1.5em
 
 \title{The sharp Kazarinoff inequality for closed tetrahedral faces}
 \author{The-Anh Vu-Le}
-\date{}
+\subjclass[2020]{Primary 51M16, 52A40. Secondary 52B11, 68V20}
+\keywords{Kazarinoff inequality, tetrahedron, closed faces, supporting planes, Lean 4}
 
 \begin{document}
-\maketitle
-
 \begin{abstract}
 Let \(P\) belong to a nondegenerate Euclidean tetrahedron. The sum of
 its vertex distances is strictly greater than \(2\sqrt2\) times the sum
@@ -32,21 +32,29 @@ A variational argument on a compact normalized space transfers the estimate
 to closed faces by determining the projection supports at a maximizer.
 The inequality and sharpness are formalized in Lean 4.
 \end{abstract}
+\maketitle
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
 
 \input{sections/introduction}
-\input{sections/interior-deficit}
-\input{sections/lower-deficit}
-\input{sections/one-upper-deficit}
-\input{sections/two-upper-deficit}
-\input{sections/deficit-norm}
-\input{sections/supporting-planes}
-\input{sections/weighted-triangle}
-\input{sections/interior-transfer}
-\input{sections/facet-transfer}
+\input{sections/proof}
 \input{sections/sharpness}
 \input{sections/verification}
+
+\clearpage
 \appendix
-\input{sections/support-restriction}
+\input{appendices/interior-deficit}
+\input{appendices/lower-deficit}
+\input{appendices/one-upper-deficit}
+\input{appendices/two-upper-deficit}
+\input{appendices/deficit-norm}
+\input{appendices/supporting-planes}
+\input{appendices/weighted-triangle}
+\input{appendices/interior-transfer}
+\input{appendices/facet-transfer}
+\input{appendices/support-restriction}
 \input{references}
 
 \end{document}

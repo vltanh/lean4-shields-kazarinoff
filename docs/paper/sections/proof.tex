@@ -1,0 +1,78 @@
+\section{Proof of the closed-face inequality}\label{sec:proof}
+
+Write \(K=2\sqrt2\). We first compare \(R\) with the supporting-plane
+sum and then apply a compactness argument to the closed-face sum.
+
+\subsection{A certificate on the supporting planes}
+
+Write \(h_j(P)=\dist(P,\operatorname{aff}F_j)\) and let \(H_j=h_j(V_j)\).
+On the tetrahedron, \(h_j\) is the \(j\)-th barycentric coordinate
+times \(H_j\). It therefore suffices to find vectors \(u_i\) of norm at
+most one satisfying
+\begin{equation}\label{eq:vertex-certificate}
+\sum_i(V_j-V_i)\cdot u_i\ge K H_j\qquad (j=1,\ldots,4).
+\end{equation}
+Indeed both sides interpolate affinely on \(T\), and Cauchy's
+inequality bounds \(\sum_i(P-V_i)\cdot u_i\) by \(R(P)\).
+
+The minimum enclosing ball determines the construction. If its center
+is in the interior of the tetrahedron, the radial vectors toward the
+center give strict vertex margins. Otherwise a minimal set of
+supporting vertices lies in a base triangle. For a base with circumcenter
+\(Q\) and circumradius \(\rho\), use \(u_j=(Q-V_j)/\rho\) on its vertices.
+The affine identity in Appendix~\ref{sec:supporting-planes} expresses
+the base contribution in terms of the distances to the three side
+planes. If \(e_i\) is the length of the base side opposite \(V_i\)
+and \(s_i\) is the length of the planar component of the corresponding
+side-plane unit normal \(n_i\), the coefficient for that side plane is
+\[
+  T_i/s_i,\qquad T_i=e_j/e_k+e_k/e_j,\qquad \{i,j,k\}=\{1,2,3\}.
+\]
+The deficit norm bound of Appendix~\ref{sec:deficit-norm} gives
+\(\|\sum_i(K-T_i/s_i)_+n_i\|\le1\). Its negative is the apex vector.
+It covers all three base margins, and the choice of base in
+Appendix~\ref{sec:supporting-planes} gives the apex margin.
+
+Equality in the base Cauchy inequalities forces \(P=Q\), so the
+circumcenter must belong to the base. The vector from the apex to \(Q\)
+then has nonzero vertical component. The equality classification for the deficit norm
+says that the apex vector either has norm strictly less than one or
+is horizontal. Both possibilities give a strict apex Cauchy inequality
+at \(Q\). Thus \(R(P)>K H_{\mathrm{pl}}(P)\) on the entire tetrahedron.
+
+\subsection{Extremizers for closed faces}
+
+Translate the observation point to zero and normalize \(R=1\). The space
+of ordered vertex tuples enclosing zero is compact under this normalization.
+The sum \(H_{\mathrm{cl}}\) is continuous there, since the convex hull of
+each fixed subset of vertices varies continuously in Hausdorff distance.
+The weighted triangle inequality in Appendix~\ref{sec:weighted-triangle}
+gives \(H_{\mathrm{cl}}\le 1/K\) for coplanar tuples and
+\(H_{\mathrm{cl}}<1/K\) for nondegenerate tetrahedra with the observation
+point on an edge or vertex. See Appendix~\ref{sec:interior-transfer}.
+
+At any remaining nondegenerate maximizer, vary the vertices while
+keeping the observation point in its stratum. For each face of positive
+distance, write its closest point as
+\(X_i=h_i n_i=\sum_j Q_{ij}V_j\), where \(h_i=\dist(0,F_i)\),
+\(\|n_i\|=1\), and \(Q_{ij}\) are its face barycentric coordinates.
+For \(c=H_{\mathrm{cl}}/R\), stationarity at an interior observation
+point gives
+\[
+  c\,V_j/\|V_j\|=\sum_i Q_{ij}n_i .
+\]
+At a facet observation point the base equations are projected to the
+base plane, and the apex equation is unchanged. In both cases the
+equations and the Gram obstruction force positive entries at every
+permitted index of the positive-distance faces. The nearest points
+are therefore the perpendicular feet on the corresponding planes.
+The interior and facet arguments are in
+Appendices~\ref{sec:interior-transfer} and~\ref{sec:facet-transfer},
+respectively. For the base face itself both distances vanish.
+
+If the maximum of \(H_{\mathrm{cl}}\) exceeded \(1/K\), it would occur
+at a nondegenerate tuple in one of those two strata. There
+\(H_{\mathrm{cl}}=H_{\mathrm{pl}}\), contradicting the strict plane
+inequality. A nondegenerate tuple attaining \(1/K\) would itself be a
+maximizer, so the same argument and the strict edge estimate exclude
+equality. This proves the strict inequality of Theorem~\ref{thm:closed}.

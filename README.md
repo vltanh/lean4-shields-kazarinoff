@@ -4,6 +4,10 @@
 
 How do the sums of distances from a point in a simplex to its vertices, edges, and facets compare? For a tetrahedron, Klee's problem K18 asks for strict inequalities between these sums. The Lean proofs give the sharp Kazarinoff vertex-to-facet factor **$2\sqrt{2}$**, the sharp Shields vertex-to-edge coefficient, and a uniform edge-to-facet factor **$203/100$**. The observation point may lie on the boundary, and distances are to closed faces. [Manuscript (PDF)](docs/paper/main.pdf) · [Manuscript source](docs/paper/) · [Klee, K18](https://sites.math.washington.edu/~reu/papers/2010/mark/Unsolved_Problems_In_Intuitive_Geometry.pdf#page=54)
 
+![Tetrahedron and cross section showing the perpendicular foot H outside the closed face ABC and the closest point Q on edge AB. The segment PQ is longer than PH.](docs/figures/closed-face-distance.svg)
+
+*For the shaded face $F$, the perpendicular foot $H$ falls outside the triangle. Its closest point $Q$ lies on $AB$, so the term in $D_2$ is $\lvert PQ\rvert$. The supporting-plane term is $\lvert PH\rvert$.*
+
 ## Definitions
 
 Let $V_0,\ldots,V_n$ be affinely independent and $P\in\operatorname{conv}\{V_0,\ldots,V_n\}$. Write $D_k(P)$ for the sum over the closed $k$-faces.
@@ -32,6 +36,10 @@ The library also gives signed-weight edge estimates, a ridge-to-facet refinement
 ## Proof outline
 
 A minimum enclosing ball selects a base for the supporting-plane inequality. A quadratic bound on a box controls the norm of a dual vector. The closed-face proof maximizes a ratio of distance sums on a compact normalized domain. The first-variation equations force the closest points at a maximizer to lie on the relevant supporting planes inside their triangular faces. An explicit collapsing family gives sharpness.
+
+![Two tetrahedra of the sharpness family, with C and D closer in the second. A plot shows D0 divided by D2 at the strictly interior point approaching two times the square root of two as epsilon tends to zero.](docs/figures/kazarinoff-sharpness.svg)
+
+*As $\varepsilon\to0$, the edge $CD$ shrinks and the strictly interior point $P_\varepsilon=(0,\varepsilon^2,0)$ approaches the midpoint of $AB$. The distance ratio approaches $2\sqrt2$. [Figure coordinates and generator](docs/figures/)*
 
 For the Shields bounds, half-angle estimates control all vertex pairs, and a two-halfspace estimate compares ridges with facets. At a geometric median, unit-vector balance and finite subset averaging give the hierarchy. The equality conditions determine the centered Gram matrix.
 
