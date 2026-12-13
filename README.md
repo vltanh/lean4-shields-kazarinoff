@@ -2,7 +2,7 @@
 
 Research drafts for the distance inequalities in Klee's problem K18 and their generalizations to simplices and finite point sets. All face distances in our geometric statements are distances to **closed faces**, not just their supporting planes.
 
-## Status (2026-12-12)
+## Status (2026-12-13)
 
 **PR #3 work: the optimal edge–face coefficient.** The target is `5/2`,
 with current draft bracket **`9/4 ≤ κ ≤ 5/2`**. A new unrestricted analytic
@@ -13,6 +13,14 @@ domain. A separate hand proof establishes `5/2` for every boundary
 configuration of the enclosing normals. The unrestricted `5/2` lower
 inequality remains open for full-dimensional positive normal bases. See the
 [exact target, new results, and remaining gap](research/optimal_edge_face_target.md).
+
+**Latest attack:** the `5/2` bound is now proved analytically whenever the
+positive balancing coefficients of the four normals occur in two equal
+pairs, for arbitrary heights and arbitrary pair-plane angle. The proof
+uses a valid symmetrization. The proposed fixed-core smallest-pivot
+certificate is false; explicit counterexamples and a repair are recorded.
+Neither result closes the generic full-dimensional case or changes the
+unrestricted bracket above.
 
 | Problem | Current status |
 |---|---|
@@ -124,6 +132,8 @@ explains the source statements and the equality argument at `m=N-1`.
 - [Unrestricted 9/4 proof](research/edge_face_nine_quarters.md): Hlawka's inequality, explicit square-root estimates for four cut classes, and transfer to actual closed edges.
 - [Normal-boundary 5/2 proof](research/global_geometric_closure.md): coplanar enclosure and an enclosing triple with an arbitrary fourth normal. This normal-space boundary is different from the observation point lying on a tetrahedron face.
 - [Remaining full-dimensional target](research/global_halfspace_closure.md) and [dual-certificate barriers](research/global_challenge.md): precise unresolved steps, without claiming an unrestricted sharp proof.
+- [Sharp two-pair theorem](research/two_pair_five_halves.md) and [paired-weight symmetrization](research/paired_weight_five_halves.md): a complete analytic `5/2` proof under paired balancing coefficients, including arbitrary heights.
+- [Exact certificate obstructions](research/certificate_counterexamples.md): the fixed-core proposal and the union of five simple witnesses can fail, with no counterexample to the geometric inequality asserted.
 - [Vertex–facet edge theorem](research/edge_vertex_facet.md): sharp higher-dimensional edge inequality for closed facets, extending Clark's supporting-plane result with endpoint checks.
 - [Closed-face transfer](research/closed_face_transfer.md): interior stationary elimination, analytic facet theorem, compactness, and the superseded verification ledger.
 - [Historical attack note](research/archive/closed_face_unrestricted_attack.md): earlier partial reductions; retained as an archive, with current status superseding its progress descriptions.

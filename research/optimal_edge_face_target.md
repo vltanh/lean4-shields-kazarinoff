@@ -4,6 +4,14 @@ Research and uncompiled Lean draft, 2026-12-12. This work improves
 PR #2's unrestricted `2.03` inequality to **`9/4 = 2.25`**. The
 unrestricted optimum is **not yet determined**.
 
+**2026-12-13 update.** The `5/2` inequality now has a complete analytic
+proof for every full positive normal basis whose balancing coefficients
+occur in two equal pairs, with arbitrary nonnegative heights. The proof
+uses a justified height averaging and pair-plane symmetrization; it does
+not assume that a general minimum has this symmetry. The fixed-core
+smallest-pivot proposal has been refuted by an exact example. The global
+bracket remains `[9/4,5/2]`.
+
 ## 1. Exact question
 
 For a nondegenerate tetrahedron `T` and `P` in its closed convex hull, set
@@ -182,8 +190,21 @@ also gives an exact nondegenerate configuration showing that the fifteen
 cut certificates used for `9/4` cannot all be upgraded to `5/2`, even after
 imposing the exact squared-norm identity. This is an obstruction to that
 proof route, not a counterexample to the proposed geometric inequality.
-The [dual-certificate note](global_challenge.md) records a different
-sufficient scalar target, which remains unproved.
+The [dual-certificate note](global_challenge.md) records a fixed-core
+sufficient proposal that is now **refuted** by the exact example in
+[`certificate_counterexamples.md`](certificate_counterexamples.md). Even the union of endpoint, bisector,
+original-balance, and swapped-balance witnesses can fall short. These
+are failures of restricted certificates, not geometric counterexamples.
+
+There is a complete new theorem for paired balancing coefficients:
+if `alpha(u1+u2)+beta(u3+u4)=0` with `alpha,beta>0`, the normals span
+three dimensions, and the height sum is positive, then `Q>(5/2)H`.
+The [symmetrization proof](paired_weight_five_halves.md) includes arbitrary initial
+heights and arbitrary angle between the pair planes, and reduces to the
+[sharp two-pair theorem](two_pair_five_halves.md). At a full stationary
+point, equal heights also force regularity, whose ratio is larger than
+`5/2`. No argument yet reduces a generic unequal-height, unequal-weight
+minimum to either of these proved cases.
 
 ## 7. Source map and status
 
@@ -199,6 +220,9 @@ sufficient scalar target, which remains unproved.
 | [EnclosingTrianglePolynomial](../ShieldsKazarinoff/EnclosingTrianglePolynomial.lean) | Explicit polynomial component of the normal-boundary `5/2` hand proof |
 | [Unrestricted 9/4 hand proof](edge_face_nine_quarters.md) | Complete new global lower-bound argument |
 | [Normal-boundary 5/2 proof](global_geometric_closure.md) | Coplanar normals and an enclosing triple with arbitrary fourth normal |
+| [Two-pair theorem](two_pair_five_halves.md) | Complete sharp `5/2` proof for independent pair tilts and paired heights, with actual tetrahedral realization |
+| [Paired-weight symmetrization](paired_weight_five_halves.md) | Arbitrary heights and pair-plane angles under paired balancing coefficients; polar reformulation and exact edge-relaxation audit |
+| [Exact certificate counterexamples](certificate_counterexamples.md) | Refutation of the fixed-core proposal and of the five-witness union; explicit repair of the first configuration |
 | [Sharpness proof](optimal_edge_face_sharpness.md) | Full elementary construction and estimates |
 | [Halfspace attack](optimal_halfspace_attack.md) | Exact pair formulas and analytical barriers |
 | [Geometric attack](optimal_geometry_attack.md) | Hand proof for an axial family, exact failed-shortcut example, and exhaustive projection-support reduction with unresolved cases |
@@ -207,7 +231,9 @@ All Lean files remain uncompiled. No Lean, Lake, elaboration, build, tests,
 or CI were run. The lower endpoint `9/4` has a complete hand proof and
 source draft, without kernel verification. The `5/2` normal-boundary
 geometric assembly remains a hand proof, with its polynomial component
-drafted separately. Neither the new source nor the attack notes claim
+drafted separately. The new two-pair theorem and paired-weight
+symmetrization are analytic research proofs, not additional Lean
+declarations. Neither the new source nor the attack notes claim
 an independently checked resolution of the unrestricted sharp problem.
 
 ## 8. Literature scope

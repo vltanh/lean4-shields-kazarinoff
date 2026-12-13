@@ -236,7 +236,12 @@ edge–face coefficient is still unresolved: the new source proves the
 bracket `[2.25,2.5]` and the upper obstruction even for interior points.
 `FiveHalvesTarget` and `StrictFiveHalvesTarget` are definitions of open
 propositions, not asserted proofs. The full-dimensional positive-normal-basis
-case at `5/2` remains unresolved. The explicit general median attainment model remains in
+case at `5/2` remains unresolved. The 2026-12-13 two-pair theorem and
+paired-weight symmetrization are hand proofs in `research/two_pair_five_halves.md`
+and `research/paired_weight_five_halves.md`; no additional Lean formalization is
+claimed for them. The fixed-core proposal in `research/global_challenge.md`
+is now refuted by the exact examples in `research/certificate_counterexamples.md`.
+The explicit general median attainment model remains in
 `ℝ^N`; a separate isometric realization in `ℝ^(N-1)` is not supplied.
 
 Compilation may reveal syntax, elaboration, API, or tactic failures, and

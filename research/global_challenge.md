@@ -1,5 +1,13 @@
 # Independent challenge and a pivot-certificate reduction
 
+**Update, 2026-12-13: the fixed-core scalar lemma in Section 1 is false.**
+An exact full-rank example with a uniquely smallest pivot is proved in
+[`certificate_counterexamples.md`](certificate_counterexamples.md). Its three individual star deficits are
+feasible, but their total pivot capacity is strictly below `5/2`. That note
+also repairs the example by changing the core certificates, so it does
+not refute the geometric inequality. The proposal below is retained as a
+failed route, not as an outstanding lemma that can still be proved.
+
 Research note, 2026-12-12. The unrestricted `5/2` lower bound is **not
 proved in this note**. The exact reduction below isolates a more structured
 candidate certificate. Numerical exploration is discovery evidence only.
@@ -57,7 +65,7 @@ Feasibility requires `δ≤1` when `s≥0`, and
 `−sλ+√(1−(1−s²)λ²)` on `λ≥δ`. Its unconstrained maximum has
 `λ=−s/√(1−s²)` when `s<0`; otherwise its maximum is at `λ=0`.
 
-Consequently the following **unproved scalar certificate lemma** would
+Consequently the following **now-refuted scalar certificate proposal** would
 settle the abstract `5/2` inequality for all full-dimensional positive
 bases:
 
@@ -66,8 +74,9 @@ bases:
 
 Indeed the six dual vectors would then supply load at least `5/2` to each
 height. Summing their six valid lower bounds proves `Q≥(5/2)H`.
-This is a sufficient lemma, not a theorem established by the numerical
-searches below. Degenerate enclosing configurations require a separate
+This was a sufficient proposal, subsequently refuted by the exact example
+linked above. The numerical searches below did not establish it.
+Degenerate enclosing configurations require a separate
 continuity or boundary argument.
 
 ## 2. An exact five-variable scalar domain
@@ -174,6 +183,8 @@ Four direct searches of that fixed certificate approached a pivot load
 of approximately `2.500001684`, with one deficit approaching `1/2` and the
 other two approaching zero.
 
+The subsequent exact full-rank counterexample refutes the fixed
+all-swapped core allocation despite these earlier numerical observations.
 None of these searches bounds the whole parameter domain, verifies a
 universal inequality, or certifies optimality. Their role is to select the
 explicit scalar lemma for further analytic work. The main conclusion of
