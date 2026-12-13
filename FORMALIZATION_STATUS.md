@@ -8,7 +8,7 @@ establish that Lean accepts these scripts.
 
 ## Source inventory
 
-The delivered draft contains **104 Lean files and 22,413 source lines**.
+The delivered draft contains **105 Lean files and 22,694 source lines**.
 The delivered draft contains explicit proof scripts for all three original
 tetrahedral inequalities, their boundary cases, and the additional results
 listed below. Every formerly isolated proof obligation in those statements
@@ -105,6 +105,7 @@ Additional public results:
 | `EnclosingTrianglePolynomial.ordered_triangle_certificate` | Explicit polynomial part of the normal-enclosure-boundary `5/2` proof; no geometric `5/2` theorem is asserted by this declaration |
 | `edge_face_barycentric_bounds`, `gram_obstruction_scalar_endpoint` | Endpoint displacement bounds and the scalar Gram obstruction used in the new edge-numerator transfer; the full transfer is not asserted in Lean |
 | `shields_edge_face_five_halves_near_antipodal` | Actual closed-edge/closed-facet coefficient `5/2` when a pair of translated nearest-facet unit normals has inner product at most `-23/25` |
+| `shields_edge_face_five_halves_angle_region` | Actual closed-edge/closed-facet coefficient `5/2` under any of six explicit rational angle criteria, with every allocation constructed from the stated geometric hypotheses |
 | `SupportThreeScalarAlgebra.baseline_contract`, `transverse_triangle_contract` | The maximum-sum baseline and transverse triangle inequalities survive a common positive radius contraction |
 | `SupportThreeScalarAlgebra.sqrtLower7_le`, `inverseCube_le_upper23` | Exact rational bounds for a square root and its reciprocal cube, with printed polynomial identities |
 | `SupportThreeScalarAlgebra.comparison_quadratic_consequence` | A weighted-Cauchy consequence of the positive-denominator comparison condition; it does not prove the remaining compact positivity assertion |
@@ -156,6 +157,7 @@ These are draft declarations, not claims of kernel verification.
 | `OptimalEdgeFaceSharpness`, `OptimalEdgeFaceSharpnessBoundary` | Explicit interior and edge-domain upper obstructions, positive barycentric support, and exact edge-domain optimality |
 | `OptimalEdgeFace` | Definition and bracket of the genuine unrestricted optimum, density reduction, and clearly labeled open target propositions |
 | `NearAntipodalFiveHalves` | Six explicit pair allocations and the actual closed-edge/closed-facet geometric theorem in the stated normal-angle region |
+| `FiveHalvesAngleCertificates` | Six rational allocation matrices, norm and row-sum proofs, and their complete closed-edge/closed-facet application after permutation and translation |
 | `SupportThreeScalarAlgebra` | Rational radical bounds, maximum-sum monotonicity, scalar contraction, rational relaxation, and the weak quadratic comparison consequence |
 | `ReciprocalCutAlgebra` | Exact sum-of-squares identity, coefficient decomposition, and `P >= 20` on the final compact boundary domain |
 
@@ -272,6 +274,19 @@ notes now give a complete analytic `5/2` theorem for the region `R >= 10`,
 including every minimizing stratum and all fifteen cuts. This conditional
 geometric theorem is **not** claimed formalized. The unrestricted problem
 still includes `R < 10` and remains open.
+
+The new angle-region theorem has a complete uncompiled geometric source
+draft. Its generic allocation structure is populated by explicit rational
+matrices; the public conclusion assumes one of the listed normal-angle
+conditions, not an unproved allocation or the desired distance inequality.
+The sharp tied-minimum reciprocal theorem, the minimum-pendant and
+tree-graph theorems, the contracted-height bound
+`max h/min h < 15-2sqrt(34)`, and the independent-variation matrix and
+regular cubic remain hand proofs in their respective research notes.
+The all-obtuse boundary-descent note records additional proved reductions
+and the still-open direct-cap and hub-pendant cases.
+None is represented as a completed Lean proof of the unrestricted target.
+
 The explicit general median attainment model remains in
 `ℝ^N`; a separate isometric realization in `ℝ^(N-1)` is not supplied.
 

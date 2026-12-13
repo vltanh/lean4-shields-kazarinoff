@@ -16,7 +16,15 @@ configuration of the enclosing normals. The unrestricted `5/2` lower
 inequality remains open for full-dimensional positive normal bases. See the
 [exact target, new results, and remaining gap](research/optimal_edge_face_target.md).
 
-**Latest progress:** the [uniform-gap proof](research/uniform_gap_above_nine_quarters.md)
+**Latest progress:** six [explicit angle criteria](research/five_halves_angle_certificates.md)
+now prove `5/2` for arbitrary heights by rational pair allocations. These
+include two incident products at most `-29/35`, two disjoint products at
+most `-7/9`, and additional star, path, and all-obtuse regions. Their
+geometric Lean draft reaches actual closed edges and facets. The incident
+criterion also covers the exact shape that defeated the earlier
+smallest-pivot certificate. The unrestricted target remains open.
+
+The [uniform-gap proof](research/uniform_gap_above_nine_quarters.md)
 uses a compact family of six bounded feasible edge vectors. The minimum
 cannot attain `9/4`, because every full-rank configuration satisfies a
 strict cut bound and every normal-boundary configuration satisfies `5/2`.
@@ -31,6 +39,17 @@ remaining normal counterexample has reciprocal sum below `10`, with all
 three norms strictly between `1/5` and `1/2` and their sum above `9/10`.
 This theorem is not yet formalized in Lean.
 
+For all-obtuse normal bases, a [sharp reciprocal estimate](research/tied_minimum_obtuse.md)
+proves `R >= 3(3+sqrt(3))/sqrt(2) > 10` whenever the smallest balancing
+weight is attained twice. This settles that entire all-height class.
+Any remaining all-obtuse basis therefore has a unique smallest weight.
+The [pendant-minimum theorem](research/all_obtuse_row_reduction.md) also
+settles every all-obtuse basis whose smallest-weight normal is orthogonal
+to two others, including every tree of strictly negative normal products.
+Its [orthogonal-row estimate](research/pendant_pivot_orthogonal_row.md)
+is an explicit analytic proof. The remaining all-obtuse boundary analysis
+is still incomplete.
+
 There are also two new [explicit all-height regions](research/reciprocal_cut_reduction.md):
 a normal pair with inner product at most `-23/25`, and an obtuse star whose
 pivot balancing weight is at most one fifth of each other weight. The
@@ -40,6 +59,11 @@ contracts the scalar necessary conditions to `sum r_i = kappa` and excludes
 `max r_i >= 5/3`; its remaining bounded region is open. Its contraction and
 rational radical bounds have source proofs, but the full reduction and
 remaining positivity claim are not asserted formalized.
+The new [height-comparability theorem](research/support_three_height_comparability.md)
+sharpens that scalar reduction to `max h_i / min h_i < 15-2sqrt(34)`.
+This concerns the contracted scalar heights; the remaining comparison
+inequality is still open. A [larger stationary Hessian condition](research/independent_variation_obstructions.md)
+and an explicit regular cubic give further exact local information.
 
 **Global transfer:** the optimal edge–face coefficient is unchanged when
 closed triangular facets are replaced by their supporting planes, while
@@ -94,6 +118,7 @@ hierarchy with its converse equality classification, and centroid refinements.
 - [Explicit enclosing-triangle polynomial certificate](ShieldsKazarinoff/EnclosingTrianglePolynomial.lean): the polynomial component of the normal-boundary `5/2` hand proof; the matrix and geometric transfer are not yet drafted in Lean.
 - [Endpoint Gram algebra](ShieldsKazarinoff/EdgeFaceTransferAlgebra.lean): the scalar obstruction used by the new edge-numerator transfer; the full transfer is not yet drafted in Lean.
 - [Near-antipodal 5/2 theorem](ShieldsKazarinoff/NearAntipodalFiveHalves.lean): a geometric subcase for actual closed edges and facets, including arbitrary observation points satisfying the normal-angle condition.
+- [Six explicit angle certificates](ShieldsKazarinoff/FiveHalvesAngleCertificates.lean): rational allocations, their norm bounds, and the complete geometric application to actual closed edges and facets.
 - [Three-height scalar algebra](ShieldsKazarinoff/SupportThreeScalarAlgebra.lean): common-radius contraction, exact rational radical bounds, and the quadratic comparison consequence; the remaining positivity target is open.
 - [Reciprocal-cut polynomial algebra](ShieldsKazarinoff/ReciprocalCutAlgebra.lean): the sum-of-squares identity and explicit `P >= 20` certificate for the final boundary case. The complete reciprocal-cut theorem remains a hand proof.
 - [Formalization scope, module map, and verification status](FORMALIZATION_STATUS.md).

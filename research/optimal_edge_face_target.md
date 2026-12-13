@@ -4,6 +4,39 @@ Research and uncompiled Lean draft, updated 2026-12-13. This work improves
 PR #2's unrestricted `2.03` inequality to **`9/4 = 2.25`**. The
 unrestricted optimum is **not yet determined**.
 
+**Latest exact certificates.** Six [angle criteria](five_halves_angle_certificates.md)
+now give the sharp `5/2` inequality for every height vector. They include
+two incident products at most `-29/35`, two disjoint products at most
+`-7/9`, and star, path, and all-obtuse criteria. The new geometric Lean
+draft proves their allocation-to-closed-face application. The incident
+criterion covers the exact shape that refuted the earlier smallest-pivot
+proposal; no claim is made that the criteria cover every shape.
+
+The [tied-minimum theorem](tied_minimum_obtuse.md) completely settles
+all-obtuse normal bases with a repeated smallest balancing weight:
+their reciprocal sum is at least `3(3+sqrt(3))/sqrt(2)>10`, with equality
+classified. The [sharp normalized height bound](support_three_height_comparability.md)
+also gives `max h_i/min h_i < 15-2sqrt(34)` in the contracted three-height
+scalar reduction. Both are hand proofs; neither closes the remaining
+unique-minimum normal class or the three-height comparison inequality.
+
+A further [complete all-height class](all_obtuse_row_reduction.md) has a
+minimum-weight normal orthogonal to two others, with all six products
+nonpositive. The attached row and both
+[orthogonal rows](pendant_pivot_orthogonal_row.md) now have analytic
+certificates. This includes every connected tree of strictly negative
+normal products. The generic direct-cap and hub-pendant boundary
+configurations remain unresolved in this sufficient-certificate approach.
+The [boundary-descent note](obtuse_row_boundary_descent.md) proves the
+opposite-core-cap descent and records the remaining direct-cap stationary
+equations, with their constraint qualification and forced ordering.
+
+The [independent-variation note](independent_variation_obstructions.md)
+also supplies a larger second-variation matrix and the complete cubic on
+the regular fixed-pair-norm null family. These are exact local conditions
+and an explicit regular descent, not a classification of all critical
+points. The global bracket below is unchanged.
+
 **Latest global result.** A [compactness proof](uniform_gap_above_nine_quarters.md)
 now gives the strict analytic bracket **`9/4 < kappa <= 5/2`**. It proves
 that a single coefficient larger than `9/4` works universally, without
