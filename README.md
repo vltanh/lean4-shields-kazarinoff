@@ -4,6 +4,14 @@ Research drafts for the distance inequalities in Klee's problem K18 and their ge
 
 ## Status (2026-12-12)
 
+**PR #3 work: the optimal edge–face coefficient.** The target is `5/2`,
+with current draft bracket `2.03 ≤ κ ≤ 2.5`. New explicit strictly interior
+examples rule out every coefficient above `5/2`, and the coefficient is
+proved optimal on the edge/vertex observation domain. A separate hand
+proof establishes the `5/2` lower inequality for a full axial family. The unrestricted
+`5/2` lower inequality remains open. See the
+[exact target, new results, and remaining gap](research/optimal_edge_face_target.md).
+
 | Problem | Current status |
 |---|---|
 | K18(ii), Shields: vertex–edge | Complete analytic and uncompiled Lean drafts of `D1 < D0`, including boundary points, arbitrary real vertex weights, and optimality of the coefficient `1`. |
@@ -32,6 +40,7 @@ hierarchy with its converse equality classification, and centroid refinements.
 - [All-cardinality angular theorem](ShieldsKazarinoff/AngularGeneral.lean), [vertex–edge inequality](ShieldsKazarinoff/ShieldsVertexGeneral.lean), and [sharpness in the actual dimension](ShieldsKazarinoff/ShieldsVertexGeneralSharpness.lean).
 - [Closed codimension-two versus facet inequality](ShieldsKazarinoff/ShieldsFacetGeneral.lean) and [boundary strengthening](ShieldsKazarinoff/ShieldsFacetGeneralBoundary.lean).
 - [Converse median equality classification](ShieldsKazarinoff/MedianEquality.lean).
+- [Optimal edge–face coefficient and open target](ShieldsKazarinoff/OptimalEdgeFace.lean), [interior upper obstruction](ShieldsKazarinoff/OptimalEdgeFaceSharpness.lean), and [exact edge-domain optimum](ShieldsKazarinoff/OptimalEdgeFaceSharpnessBoundary.lean).
 - [Formalization scope, module map, and verification status](FORMALIZATION_STATUS.md).
 - [Complete source directory](ShieldsKazarinoff).
 - [Project entry point](ShieldsKazarinoff.lean), [dependency pin](lakefile.toml), and [Lean toolchain](lean-toolchain).
@@ -116,7 +125,7 @@ explains the source statements and the equality argument at `m=N-1`.
 
 1. Obtain independent mathematical review of the unrestricted hand proof.
 2. Review the Lean source draft and, in a separately authorized checking pass, resolve elaboration and kernel-checking issues.
-3. Establish the optimal global edge–face coefficient (candidate 5/2 in dimension three) and its higher-dimensional analogues.
+3. Close the unrestricted `5/2` edge–face lower target in [PR #3's research track](research/optimal_edge_face_target.md); the upper obstruction and exact edge-domain optimum now have uncompiled Lean drafts.
 4. Investigate higher-dimensional extensions of the explicit dual-vector construction.
 
 ## Attribution and limitations

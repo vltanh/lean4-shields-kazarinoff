@@ -1,0 +1,171 @@
+# PR #3: determine the optimal edge–face coefficient
+
+Research and uncompiled Lean draft, 2026-12-12. This work is based on
+PR #2's unrestricted `2.03` inequality. The unrestricted optimum is **not
+yet determined**.
+
+## 1. Exact question
+
+For a nondegenerate tetrahedron `T` and `P` in its closed convex hull, set
+
+$$
+E(T,P)=\sum_{e\text{ an edge}}\operatorname{dist}(P,e),\qquad
+F(T,P)=\sum_{f\text{ a facet}}\operatorname{dist}(P,f).
+$$
+
+Distances are to actual closed segments and triangles. The facet sum is
+positive throughout the closed nondegenerate tetrahedron. We seek
+
+$$
+\kappa=\inf_{T,P}\frac{E(T,P)}{F(T,P)}.
+$$
+
+The existing lower theorem and the new explicit upper obstruction give
+
+$$
+\boxed{\frac{203}{100}\leq\kappa\leq\frac52.}
+$$
+
+The proposed optimal value is `5/2`. To establish it, the remaining task is
+the unrestricted lower inequality `E ≥ (5/2) F`. The stronger expected
+statement is strict for every nondegenerate tetrahedron. Neither statement
+is asserted proved in this PR.
+
+The source defines `optimalCoefficient` as the supremum of all valid
+universal coefficients. It proves that this supremum is itself a valid
+weak coefficient, that the admissible coefficients are exactly the interval
+ending there, and that determining it as `5/2` is equivalent to the stated
+open lower target. Those structural facts do not resolve the target.
+
+## 2. New exact upper obstruction, including interior points
+
+For `0<ε<1/2`, use
+
+$$
+A=(-1/\varepsilon,0,0),\quad B=(1/\varepsilon,0,0),\quad
+C=(0,-\varepsilon,1),\quad D=(0,\varepsilon,1),\quad
+P=(0,0,\varepsilon).
+$$
+
+The four vertices are affinely independent. The barycentric coordinates of
+`P` are `((1-ε)/2,(1-ε)/2,ε/2,ε/2)`, all positive. The Lean draft also
+constructs continuous barycentric coordinates near `P`, proving interior
+membership directly.
+
+The two opposite edges `AB` and `CD` have distance at most `ε` and `1-ε`.
+For each of the other four edges, its top endpoint is at distance
+`sqrt(ε²+(1-ε)²) ≤ 1`. Hence `E≤5`.
+
+The opposite faces `BCD` and `ACD` lie respectively in the planes
+`εx+z=1` and `-εx+z=1`. Cauchy–Schwarz applied to the two functionals gives
+
+$$
+F\geq\frac{2(1-\varepsilon)}{\sqrt{1+\varepsilon^2}}
+\geq\frac{2(1-\varepsilon)}{1+\varepsilon}
+\geq2-4\varepsilon.
+$$
+
+For every `c>5/2`, choose
+
+$$
+0<\varepsilon<\min\left(\frac12,\frac{2c-5}{4c}\right).
+$$
+
+Then `cF>5≥E`. Thus no larger coefficient works, even if the domain only
+allows strictly interior points. This is a quantified construction, with
+no numerical limit or external computation in the proof.
+
+## 3. A complete optimum on the edge and vertex domain
+
+When the point lies on an edge, at most two closed-facet distances are
+positive. The existing support-sensitive lower theorem gives
+`E>(5/2)F`. At a vertex the stronger bound is `E>3F`.
+
+Observe the same family above at `P=0`, in the interior of `AB`. Exactly
+two facet distances are positive. Elementary witnesses yield
+`E≤5+4ε` and `F≥2-2ε`, ruling out every coefficient above `5/2` on this
+restricted domain. Thus the edge/vertex-domain optimum is now exactly
+`5/2`, although the unrestricted optimum remains open.
+
+The formal condition uses the cardinality of `positiveFacetIndices`. PR #2
+identifies that set with positive barycentric support, so this is a genuine
+geometric restriction and not an extra inequality certificate.
+
+## 4. Boundary and interior have the same universal weak coefficient
+
+For a fixed nondegenerate tetrahedron, `E(P)` and `F(P)` are continuous.
+Its interior is dense in its closed convex hull. Therefore any weak
+coefficient valid at every strictly interior point of every tetrahedron
+extends to the boundary by continuity. The two universal weak optimization
+problems have the same answer.
+
+This does **not** mean a minimum for a fixed tetrahedron occurs on its
+boundary. The regular tetrahedron has an interior local minimum at its
+center. A proof that simply moves an arbitrary observation point to the
+boundary would require an additional argument that is presently missing.
+
+## 5. Current lower-bound attack and barriers
+
+Actual nearest points of closed facets supply enclosing unit normals
+`u_i` and facet heights `h_i≥0`. For each complementary edge, the closed-edge
+distance dominates the least norm of a point satisfying the two associated
+halfspace inequalities. A sufficient abstract target is
+
+$$
+\sum_{i<j}q_{ij}\geq\frac52\sum_i h_i,
+\qquad
+q_{ij}=\min\{\|z\|:\langle u_i,z\rangle\geq h_i,
+\ \langle u_j,z\rangle\geq h_j\}.
+$$
+
+The pair intersections must be nonempty; empty intersections have infinite
+distance in this mathematical formulation. One must not use Lean's
+real-valued `Metric.infDist` on an empty set as if it were infinity.
+
+The case with at most two positive heights is elementary. A counterexample
+to `5/2`, if one exists, must therefore involve three or four positive
+facet heights. The separate attack notes record the exact pair formula,
+finite projection-support reductions, and failures of tempting relaxations.
+In particular, a restricted balancing-weight dual certificate fails even
+for a full-dimensional positive basis. This refutes that proof method,
+not the proposed inequality.
+
+No numerical search is used as a proof of the unrestricted target.
+
+The geometric attack note proves the strict `5/2` inequality for a complete
+two-parameter family with three equivalent side normals and an axial
+fourth normal. Its hand proof uses Cauchy–Schwarz and an explicit cubic
+polynomial identity. It also gives an exhaustive Gram-matrix and
+projection-support reduction with `3^6 7^4 = 1,750,329` raw support
+assignments. Those polynomial cases remain undispatched; the reduction is
+not a certified enumeration or an unrestricted proof.
+
+## 6. Source map and status
+
+| File | Scope |
+|---|---|
+| [OptimalEdgeFaceSharpness](../ShieldsKazarinoff/OptimalEdgeFaceSharpness.lean) | Explicit strictly interior obstruction to every `c>5/2` |
+| [OptimalEdgeFaceSharpnessBoundary](../ShieldsKazarinoff/OptimalEdgeFaceSharpnessBoundary.lean) | Exact edge/vertex-domain optimum |
+| [OptimalEdgeFace](../ShieldsKazarinoff/OptimalEdgeFace.lean) | Genuine optimal coefficient, bracket, interior/closed equivalence, and explicitly open target definitions |
+| [Sharpness proof](optimal_edge_face_sharpness.md) | Full elementary construction and estimates |
+| [Halfspace attack](optimal_halfspace_attack.md) | Exact pair formulas and analytical barriers |
+| [Geometric attack](optimal_geometry_attack.md) | Hand proof for an axial family, exact failed-shortcut example, and exhaustive projection-support reduction with unresolved cases |
+
+All Lean files remain uncompiled. No Lean, Lake, elaboration, build, tests,
+or CI were run. The lower endpoint `2.03` inherits PR #2's draft proof and
+its verification status. Neither the new source nor the attack notes claim
+an independently checked resolution of the unrestricted sharp problem.
+
+## 7. Literature scope
+
+[Klee's K18](https://sites.math.washington.edu/~reu/papers/2010/mark/Unsolved_Problems_In_Intuitive_Geometry.pdf#page=54)
+explicitly lists the edge–face question `D1>2D2` separately from the
+vertex–face question `D0>sqrt(8)D2`. This PR concerns the best coefficient
+in the former inequality. These two optimization problems must not be
+conflated.
+
+Targeted searches for Shields, tetrahedron edge/face distances, and `5/2`
+did not locate a primary-source proof of the proposed unrestricted sharp
+coefficient. That search result is not a claim that none exists. Historical
+priority remains provisional. The earlier repository's literature audit
+and attribution remain in force; no new priority claim is made here.

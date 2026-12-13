@@ -8,7 +8,7 @@ establish that Lean accepts these scripts.
 
 ## Source inventory
 
-The delivered draft contains **92 Lean files and 19,062 source lines**.
+The delivered draft contains **95 Lean files and 19,620 source lines**.
 The delivered draft contains explicit proof scripts for all three original
 tetrahedral inequalities, their boundary cases, and the additional results
 listed below. Every formerly isolated proof obligation in those statements
@@ -94,6 +94,11 @@ Additional public results:
 | `Median.geometricMedian_equality_all_levels` | Equality at one admissible face size forces equality at every admissible size |
 | `Median.geometricMedian_equality_affineIndependent`, `Median.geometricMedian_equality_affineDimension` | Equality with positive total radius forces affine independence and affine dimension `N-1` |
 | `Median.geometricMedian_equality_dimension_bound`, `Median.geometricMedian_faceDistanceSum_lt_of_dimension` | Equality requires ambient dimension at least `N-1`; below that dimension every positive-radius case is strict |
+| `edge_face_interior_upper_obstruction`, `edge_face_universal_coefficient_le_five_halves` | Explicit interior tetrahedra rule out every universal edge–face coefficient above `5/2` |
+| `edge_supported_bound_iff` | On the edge/vertex observation domain, a coefficient works exactly when it is at most `5/2` |
+| `OptimalEdgeFace.universalBound_iff_interiorBound` | The weak universal coefficient is unchanged by excluding boundary points |
+| `OptimalEdgeFace.optimalCoefficient_interval` | The actual optimal universal coefficient lies in `[203/100,5/2]` |
+| `OptimalEdgeFace.optimalCoefficient_admissible` | The supremum of all valid coefficients is itself valid; this does not assert geometric equality attainment |
 
 These are draft declarations, not claims of kernel verification.
 
@@ -134,6 +139,8 @@ These are draft declarations, not claims of kernel verification.
 | `MedianEqualityFinite`, `MedianEqualitySaturation`, `MedianEqualityFaces`, `MedianEquality` | Finite equality cases, exclusion of zero radii, equal radii, closest centroids, and converse Gram classification |
 | `MedianEqualityDimension` | Affine independence, exact affine dimension, ambient dimension obstruction, and strictness below dimension `N-1` |
 | `ShieldsGeneral` | Combined higher-dimensional statements and simplex median equality wrapper |
+| `OptimalEdgeFaceSharpness`, `OptimalEdgeFaceSharpnessBoundary` | Explicit interior and edge-domain upper obstructions, positive barycentric support, and exact edge-domain optimality |
+| `OptimalEdgeFace` | Definition and bracket of the genuine unrestricted optimum, density reduction, and clearly labeled open target propositions |
 
 The geometric structures store incidences, lengths, barycentric data, or
 first-variation equations. The deficit inequality, good apex margin, full
@@ -197,10 +204,14 @@ the closed codimension-two versus facet inequality, the boundary lower
 hierarchy, and the converse median equality classification now have source
 proofs. The vertex–edge sharpness family lives in the actual dimension `n`.
 
-The exact weighted angular maximum, boundary sharpness constructions, and
-higher-dimensional edge-observation vertex–facet theorem remain research
-notes. The optimal unrestricted codimension-two coefficient is not settled
-by this draft. The explicit general median attainment model remains in
+The exact weighted angular maximum, the general-dimensional boundary
+sharpness constructions, and higher-dimensional edge-observation
+vertex–facet theorem remain research notes. The tetrahedral edge-domain
+sharpness now has explicit uncompiled source. The optimal unrestricted
+edge–face coefficient is still unresolved: the new source proves the
+bracket `[2.03,2.5]` and the upper obstruction even for interior points.
+`FiveHalvesTarget` and `StrictFiveHalvesTarget` are definitions of open
+propositions, not asserted proofs. The explicit general median attainment model remains in
 `ℝ^N`; a separate isometric realization in `ℝ^(N-1)` is not supplied.
 
 Compilation may reveal syntax, elaboration, API, or tactic failures, and

@@ -1,2 +1,3 @@
 import ShieldsKazarinoff.Shields
 import ShieldsKazarinoff.ShieldsGeneral
+import ShieldsKazarinoff.OptimalEdgeFace
