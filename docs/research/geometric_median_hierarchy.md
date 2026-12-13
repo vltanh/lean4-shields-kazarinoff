@@ -91,4 +91,4 @@ Indeed sum_i (R-r_i)=(N-1)R, and sum_i (R-r_i)||U-u_i||²
 
 A separate elementary certificate for an enclosing simplex with barycentric weights lambda_i: the point -lambda_i V_i/(1-lambda_i) belongs to the opposite closed facet (translate P=0). Thus h_i<=r_i lambda_i/(1-lambda_i). In particular max lambda_i<=1/(1+K) implies R>=K H_closed; for K=2sqrt(2) this covers a neighborhood of the centroid in every tetrahedron.
 
-See [prior work on distinguished points and equality](../docs/ShieldsKazarinoff/PRIOR_WORK.md#distinguished-points-and-equality).
+See [prior work on distinguished points and equality](../prior-work.md#distinguished-points-and-equality).

@@ -1,7 +1,7 @@
 # Credits
 
 The-Anh Vu-Le maintains the research notes and Lean development. Mathematical
-attribution and source links are in [Prior work](PRIOR_WORK.md).
+attribution and source links are in [Prior work](prior-work.md).
 
 ## Verification record, 12 December 2026
 

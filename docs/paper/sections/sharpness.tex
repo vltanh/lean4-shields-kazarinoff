@@ -1,0 +1,49 @@
+\section{Strictness and sharpness}\label{sec:sharpness}
+
+The supporting-plane bound and the transfer theorem yield the nonstrict
+closed-face inequality. An equality must maximize \(H_{\mathrm{cl}}/R\).
+The strict edge estimate excludes edge and vertex observation points.
+At a remaining equality, the interior or facet stationary theorem gives
+\(H_{\mathrm{cl}}=H_{\mathrm{pl}}\), contradicting strictness of the
+supporting-plane inequality. This proves Theorem~\ref{thm:closed}.
+
+\subsection{Optimality of the constant}\label{optimality-of-the-constant}
+
+For \(\varepsilon>0\), take
+\[
+A=(-1,0,0),\quad B=(1,0,0),\quad
+C=(0,1,\varepsilon),\quad D=(0,1,-\varepsilon),\quad P=0.
+\]
+This tetrahedron is nondegenerate. The two faces containing \(AB\) have
+distance zero. The perpendicular feet on the other two faces are
+\((\pm1/2,1/2,0)\), with positive face barycentric coordinates
+\((1/2,1/4,1/4)\), and each distance is \(1/\sqrt2\). Hence
+\[
+H_{\rm cl}=H_{\rm pl}=\sqrt2,\qquad
+R=2+2\sqrt{1+\varepsilon^2},\qquad
+\frac R{H_{\rm cl}}\longrightarrow2\sqrt2.
+\]
+For a strictly interior observation point use
+\(P_\varepsilon=(0,\varepsilon^2,0)\), \(0<\varepsilon<1\). Its
+tetrahedral barycentric coordinates are
+\(((1-\varepsilon^2)/2,(1-\varepsilon^2)/2,
+\varepsilon^2/2,\varepsilon^2/2)\), all positive. Each individual distance
+changes by at most \(\varepsilon^2\), so the same limit follows.
+This is the limiting geometry of Kazarinoff' s example~\cite{kazarinoff}.
+
+\subsection{A supporting-plane certificate}\label{four-explicit-vectors-certify-every-tetrahedron}
+
+The supporting-plane proof is constructive. For any tetrahedron it supplies
+four vectors \(u_i\) with \(\|u_i\|\le1\) such that, for every vertex
+\(V_j\),
+\[
+\sum_i(V_j-V_i)\cdot u_i\ge2\sqrt2\,H_j,
+\]
+where \(H_j\) is the altitude from \(V_j\) to its opposite supporting
+plane. Affine interpolation and Cauchy' s inequality then certify every
+observation point simultaneously. The construction uses the minimum enclosing
+ball, a selected base circumcenter, and the explicit deficit repair vector.
+
+The transfer holds for every \(0<\kappa\le2\sqrt2\), and the mixed-support
+identity in the facet stationary proof extends to arbitrary simplex
+dimension.

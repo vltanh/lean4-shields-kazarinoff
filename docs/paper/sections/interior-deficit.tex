@@ -1,0 +1,90 @@
+\section{Interior critical points of the deficit quadratic}\label{sec:interior-deficit}
+
+Put \(s=\sqrt2\), \(K=2s\), and let \(\beta_i>0\). Suppose
+\[
+a_i=K-\frac{\beta_j}{\beta_k}-\frac{\beta_k}{\beta_j}>0,
+\qquad A=a_1+a_2+a_3,\qquad \lambda=A/s.
+\]
+Let \(G\) be the Gram matrix of unit vectors satisfying
+\(\sum_i\beta_i v_i=0\), so \(G\beta=0\). Define
+\[
+F(x)=x^T Gx+\lambda\sum_i x_i(a_i-x_i).
+\]
+
+\textbf{Proposition.} Every critical point of \(F\) in the box
+\(0\le x_i\le a_i\) satisfies
+\[
+F(x)\le C:=\frac{9250-5825\sqrt2}{1024}<1.
+\]
+Here \(C\approx0.9884824211\). In particular the desired bound
+\(F\le1\) reduces entirely to the boundary of the box.
+
+The critical equations are
+\[
+2Gx+\lambda(a-2x)=0.
+\]
+Taking scalar product with \(\beta\) and then with \(x\) gives
+\[
+\beta\cdot x=\tfrac12\beta\cdot a,
+\qquad F(x)=\tfrac\lambda2 a\cdot x.
+\]
+Write \(M=\max_i a_i/\beta_i\). Since \(x_i\ge0\),
+\[
+F(x)\le\frac{A}{4s}M(\beta\cdot a).\tag{1}
+\]
+It is enough to bound the last expression for each possible maximizing
+index. By symmetry take that index to be \(1\), scale \(\beta_1=1\),
+and put \(p=\beta_2,q=\beta_3\), \(t=\sqrt{pq}\), and \(u=p+q\).
+Then
+\[
+\begin{aligned}
+a_1&=K+2-u^2/t^2,\\
+A&=3K+2-u-(u^2+u)/t^2,\\
+B:=\beta\cdot a&=K(1+u)+4-2t^2-2u^2/t^2.
+\end{aligned}\tag{2}
+\]
+Each quantity is positive. For fixed \(t\), the first two strictly
+decrease as \(u\) increases. The same holds for the third: positivity
+of \(a_2,a_3\) gives
+\[
+s-1<p,q<s+1,
+\qquad t<s+1<2s,
+\]
+whereas \(u\ge2t\), and hence
+\[
+\frac{\partial B}{\partial u}=K-4u/t^2
+\le2s-8/t<0.
+\]
+Consequently their product is at most its value at \(u=2t\), i.e.
+at \(p=q=t\). Write
+\[
+a_0=2s-2,\qquad d=2s-t-1/t>0.
+\]
+The bound (1) is therefore at most
+\[
+\frac{a_0}{4s}(a_0+2d)(a_0+2td)
+\le\frac{a_0}{4s}\bigl[a_0+(1+t)d\bigr]^2.\tag{3}
+\]
+The last inequality is the inequality between the arithmetic and geometric means.
+Now \((t-s)^2\ge0\) gives \(1/t\ge s-t/2\). Therefore
+\[
+\begin{aligned}
+g(t)&:=a_0+(1+t)d\\
+&=4s-3+(2s-1)t-t^2-1/t\\
+&\le3s-3+(2s-\tfrac12)t-t^2\\
+&\le3s-3+\tfrac14(2s-\tfrac12)^2
+ =\tfrac52s-\tfrac{15}{16}.
+\end{aligned}
+\]
+The quantities squared in (3) are positive, so this yields
+\[
+F(x)\le\frac{2s-2}{4s}
+       \left(\frac52s-\frac{15}{16}\right)^2
+ =\frac{9250-5825s}{1024}.
+\]
+Finally \(C<1\) is equivalent to \(5825s>8226\), which follows
+by squaring because
+\[
+2\cdot5825^2-8226^2=194174>0.
+\]
+This proves the proposition. No Hessian assumption was used. \(\square\)

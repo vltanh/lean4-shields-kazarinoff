@@ -1,0 +1,30 @@
+\section{Lean formalization}
+
+The formalization uses the metric infimum distance to the convex hull of
+the vertices of each closed face. The quotient \(H_{\mathrm{cl}}/R\)
+is used in the transfer proof. The public statement is the strict
+inequality of Theorem~\ref{thm:closed}, including every boundary
+observation point.
+
+\begin{description}
+\item[Deficit and plane bounds.]
+  \leanfile{ShieldsKazarinoff/Deficit.lean}{Deficit.lean} assembles the
+  deficit norm estimate.
+  \leanfile{ShieldsKazarinoff/Planes.lean}{Planes.lean} proves the strict
+  supporting-plane inequality.
+\item[Transfer and sharpness.]
+  \leanfile{ShieldsKazarinoff/Transfer.lean}{Transfer.lean} proves the
+  closed-face transfer.
+  \leanfile{ShieldsKazarinoff/Main.lean}{Main.lean} states the result as
+  \lean{kazarinoff_closed_faces}. The declaration
+  \lean{interior_closed_bound_iff} characterizes the optimal coefficient.
+\item[Comparison targets.]
+  The \leanfile{Palomar/Challenge.lean}{Challenge} states the
+  inequalities in Mathlib. The
+  \leanfile{Palomar/Solution.lean}{Solution} derives them from the
+  library.
+\end{description}
+
+The \href{https://github.com/vltanh/lean4-shields-kazarinoff/blob/main/docs/results.md}{result map}
+gives the declarations for the Shields inequalities, the geometric-median
+hierarchy, and the additional equality and boundary results.

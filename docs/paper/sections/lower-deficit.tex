@@ -1,0 +1,284 @@
+\section{Lower faces of the deficit box}\label{sec:lower-deficit}
+
+Put \(s=\sqrt2\), \(K=2s\). Let positive \(\beta_i\) satisfy the
+triangle inequalities, let unit planar vectors satisfy
+\(\sum\beta_i v_i=0\), and set
+\[
+a_i=K-\beta_j/\beta_k-\beta_k/\beta_j>0,\quad
+A=\sum_i a_i,\quad \lambda=A/s,
+\quad F(x)=\left\|\sum_i x_i v_i\right\|^2
+       +\lambda\sum_i x_i(a_i-x_i).
+\]
+
+\textbf{Theorem.} On every lower face \(x_i=0\), with
+\(0\le x_j\le a_j\), one has \(F(x)\le1\). Equality occurs only,
+up to permutation and scale, at
+\[
+\beta=(\sqrt2,1,1),\qquad x=(0,1/\sqrt2,1/\sqrt2).
+\]
+
+\subsection{Parameters and basic bounds}\label{parameters-and-basic-bounds}
+
+Take the lower face \(x_1=0\). Scaling and interchanging 2 and 3 allow
+\[
+\beta=(t,e^v,e^{-v}),\quad v\ge0,\quad
+q=\cosh v,\quad w=\sinh v.
+\]
+Write
+\[
+a_0=2s-2,\quad L=6-3s,
+\quad d=K-(t+t^{-1})q,\quad e=(t-t^{-1})w.
+\]
+Then
+\[
+a_1=a_0-4w^2,\quad a_2=d-e,\quad a_3=d+e,
+\quad c=v_2\cdot v_3=t^2/2-1-2w^2.
+\]
+All \(a_i\le a_0\), and \(\lambda\le L<2\). Positivity of
+\(a_1\) gives
+\[
+q^2<(s+1)/2<121/100,\qquad 1\le q<11/10.
+\]
+The positivity of \(d\) also implies
+\(s-1<t<s+1\). Define the symmetric comparison quantities
+\[
+d_0(t)=K-t-t^{-1},\quad
+\lambda_0(t)=(a_0+2d_0(t))/s
+             =6-s-s(t+t^{-1}),\quad
+c_0(t)=t^2/2-1.
+\]
+They satisfy
+\[
+a_2+a_3\le2d_0(t),\quad
+\lambda\le\lambda_0(t),\quad c\le c_0(t).
+\]
+In coordinates \(X=x_2,Y=x_3\),
+\[
+F=(1-\lambda)(X^2+Y^2)+2cXY+\lambda(a_2X+a_3Y).\tag{1}
+\]
+
+\subsection{\texorpdfstring{All points with \(t\le1\)}{All points with t\textbackslash le1}}\label{all-points-with-tle1}
+
+Here \(c\le-1/2\). First increase \(\lambda\) to \(L\), using
+\(X(a_2-X)+Y(a_3-Y)\ge0\); then increase each \(a_i\) to \(a_0\).
+Equation (1) is at most
+\[
+(1-L)(X^2+Y^2)-XY+La_0(X+Y).
+\]
+This strictly concave quadratic has maximum
+\[
+\frac{L^2a_0^2}{2L-1}
+=\frac{3096-2160s}{49}<1.
+\]
+For the strict inequality it suffices to use \(s>24/17\).
+
+\subsection{\texorpdfstring{A uniform quadratic comparison for \(1\le t\le21/16\)}{A uniform quadratic comparison for 1\textbackslash le t\textbackslash le21/16}}\label{a-uniform-quadratic-comparison-for-1le-tle2116}
+
+Put \(a=a_0\), \(b=2d_0(t)-a_0\), \(\ell=\lambda_0(t)\),
+\(c_0=c_0(t)\), and \(z=\ell-1\). Throughout this interval,
+\(b>0\), \(\ell>3/2\), and \(|c_0|\le1/2\), so
+\(D=z^2-c_0^2>0\).
+
+As in Section 2, increase \(\lambda\) to \(\ell\). Since \(X,Y\ge0\),
+\(a_2,a_3\le a\), and \(a_2+a_3\le a+b\),
+\[
+a_2X+a_3Y\le\max\{aX+bY,bX+aY\}.
+\]
+Increasing \(c\) to \(c_0\) therefore bounds \(F\) by one of two
+strictly concave quadratic forms with the same unconstrained maximum
+\[
+M(t)=\frac{\ell^2\{z(a^2+b^2)+2c_0ab\}}{4(z^2-c_0^2)}.
+\tag{2}
+\]
+We prove \(M(t)<1\) on this entire interval in Section 6 below.
+
+\subsection{\texorpdfstring{Maxima when \(t\ge21/16\)}{Maxima when t\textbackslash ge21/16}}\label{maxima-when-tge2116}
+
+\subsubsection{There is no maximum with both coordinates free}\label{there-is-no-maximum-with-both-coordinates-free}
+
+Use \(X=y-z',Y=y+z'\). Then
+\[
+F=-2U y^2-2V(z')^2+2\lambda(dy+ez'),\quad
+U=\lambda-1-c,\quad V=\lambda-1+c.
+\]
+At a critical point with both coordinates free,
+\(y=\lambda d/(2U)\). Because \(X+Y\le a_2+a_3=2d\), necessarily
+\[
+\lambda\ge2(1+c).
+\]
+But a direct substitution gives
+\[
+\lambda-2(1+c)
+=\lambda_0(t)-t^2
+ +(q-1)\{(4-2s)(q+1)-s(t+t^{-1})\}.
+\]
+The expression in braces is negative: \(q+1<21/10\),
+\(t+t^{-1}\ge2\), and
+\[
+(4-2s)\frac{21}{10}-2s=(42-31s)/5<0.
+\]
+Also \(\lambda_0(t)-t^2\) strictly decreases for \(t\ge1\), and
+\(\lambda_0(13/10)-(13/10)^2<0\) (use \(s>24/17\)).
+Thus no such maximum exists when \(t\ge21/16>13/10\).
+
+\subsubsection{A maximum with one coordinate at its upper bound}\label{a-maximum-with-one-coordinate-at-its-upper-bound}
+
+If \(\lambda\le1\), the quadratic is convex in each coordinate
+separately and its maximum is at a vertex. Suppose \(\lambda>1\),
+\(X=a_2\), and \(Y\) is free. The critical equation gives
+\[
+Y=\frac{\lambda a_3+2ca_2}{2(\lambda-1)}.
+\]
+Feasibility \(0\le Y\le a_3\) implies
+\[
+F=a_2^2+
+  \frac{(\lambda a_3+2ca_2)^2}{4(\lambda-1)}
+\le a_2^2+(\lambda-1)a_3^2.\tag{3}
+\]
+Since \(1<\lambda\le\lambda_0<2\), the largest value of the right
+side under \(a_2,a_3\le a_0\), \(a_2+a_3\le2d_0\) is at most
+\[
+\begin{cases}
+a_0^2+(\lambda_0-1)(2d_0-a_0)^2,&2d_0\ge a_0,\\
+a_0^2,&2d_0<a_0.
+\end{cases}
+\]
+Indeed this follows by maximizing the convex quadratic in \(a_2\)
+at an endpoint while keeping their sum fixed; the larger coefficient
+is the coefficient of \(a_2^2\).
+
+For \(t\ge1\), both \(\lambda_0(t)\) and \(d_0(t)\) decrease.
+Consequently (3) is at most the larger of \(a_0^2\) and
+\[
+H_*:=a_0^2+(\lambda_0(21/16)-1)
+                    (2d_0(21/16)-a_0)^2
+ =\frac{1203635}{9408}
+  -\frac{851285401s}{9483264}<1.
+\]
+For an exact check, \(s>1393/985\) gives
+\[
+H_*<\frac{1317793601}{1334430720}<1.
+\]
+
+\subsubsection{Axis edges and vertices}\label{axis-edges-and-vertices}
+
+If one coordinate is zero, the remaining expression is
+\((1-\lambda)Y^2+\lambda a_3Y\). Its derivative is positive
+on \(0\le Y\le a_3\), since \(0<\lambda<2\). Thus an axis edge
+is maximized at its nonzero endpoint.
+
+Vertices with one or no nonzero coordinate have value at most
+\(a_0^2<1\). The remaining vertex is \((a_2,a_3)\), where the
+penalty vanishes and the value is
+\(E=\|a_2v_2+a_3v_3\|^2\). The next section proves \(E\le1\),
+with the required sharp equality statement.
+
+\subsection{The pair-vertex inequality}\label{a-self-contained-pair-vertex-inequality}
+
+We only need \(t\ge1\), since Section 2 handled \(t\le1\).
+Set \(h=q-1\), so \(0\le h<1/10\). Direct expansion gives
+\[
+E_0-E=\frac{4h}{t}(Q_0+Q_1h+Q_2h^2+4th^3),\tag{4}
+\]
+where
+\[
+E_0=[2st-t^2-1]^2=[1-(t-s)^2]^2,
+\]
+and
+\[
+\begin{aligned}
+Q_0&=st^4-2t^3-7st^2+24t-8s,\\
+Q_1&=-t^3-12st^2+28t-12s,\\
+Q_2&=-4(st^2-4t+s).
+\end{aligned}
+\]
+Here \(Q_1<0\) for \(t\ge1\): it is negative at 1 and has negative
+first derivative there and a decreasing first derivative afterward.
+Also \(Q_2>0\) because \(s-1<t<s+1\). Thus the bracket in (4)
+is bounded below by \(R(t)=Q_0+Q_1/10\).
+
+To prove \(R>0\), set \(u=t-2\ge-1\). Then
+\[
+R(t)=u^2\{su^2+(8s-21/10)u+(79s-63)/5\}+Bu+C,
+\]
+where
+\[
+B=(8-4s)/5,\quad C=184/5-26s.
+\]
+The expression in braces is increasing for \(u\ge-1\), hence at
+least \(J=44s/5-21/2>0\). Therefore
+\[
+R(t)\ge Ju^2+Bu+C>0.
+\]
+The last strict inequality follows from
+\[
+4JC-B^2=(59748s-84496)/25>0,
+\]
+whose numerator is positive because
+\(2\cdot59748^2-84496^2=72992>0\).
+
+We have proved \(E\le E_0\), strictly if \(q>1\). Since \(d_0>0\),
+\(2st-t^2-1=td_0\) lies in \((0,1]\). Hence \(E_0\le1\),
+with equality precisely when \(t=s\). Equation (4) then forces
+\(q=1\). Thus the only sharp pair vertex is the stated one.
+
+\subsection{The polynomial comparison}\label{the-univariate-comparison-is-a-concavity-calculation}
+
+Define the polynomial
+\[
+P(t)=t^5\bigl[4(z^2-c_0^2)
+ -\ell^2\{z(a^2+b^2)+2c_0ab\}\bigr],\tag{5}
+\]
+using Section 3\textquotesingle s explicit quantities. Clearing denominators makes
+this a polynomial of degree 10. Because \(D>0\), the desired
+\(M(t)<1\) is equivalent to \(P(t)>0\).
+
+Here is a short exact certificate for that positivity on
+\([1,21/16]\). The elementary rational bounds
+\[
+\frac{1393}{985}<s<\frac{577}{408}
+\]
+follow from \(2\cdot985^2-1393^2=1\) and
+\(577^2-2\cdot408^2=1\).
+
+Write \(r=t-1\in[0,5/16]\). In the expansion
+\(P''(1+r)=\sum_{j=0}^8(\alpha_j+\gamma_js)r^j\), all
+\(\gamma_j\) are positive. Replacing \(s\) by \(577/408\)
+gives the following coefficientwise upper bound:
+\[
+\begin{aligned}
+408P''(1+r)<{}&-896-384r-29088r^2-438400r^3\\
+&-570960r^4+507696r^5-321664r^6\\
+&-1201536r^7+537120r^8.
+\end{aligned}\tag{6}
+\]
+For completeness, the coefficients \(\gamma_j\), in increasing
+order, are
+\[
+(344704,1345152,2261664,2173760,1329840,
+531888,131264,16704,1440).
+\]
+Thus (6) is checked simply by expanding (5). Since \(r\le5/16\),
+the paired terms satisfy
+\[
+-570960r^4+507696r^5\le-412305r^4,
+\]
+\[
+-1201536r^7+537120r^8\le-1033686r^7.
+\]
+All remaining coefficients in (6) are negative. Therefore \(P''<0\)
+on the whole interval: \(P\) is strictly concave, and its minimum
+is at an endpoint.
+
+Finally,
+\[
+P(1)=15000s-21213>195/985>0,
+\]
+and direct substitution in (5) gives
+\[
+P(21/16)=
+\frac{-12598360981597251+8908388991369730s}{137438953472}
+>\frac{59620948331}{27075473833984}>0,
+\]
+where the last bound uses \(s>1393/985\). This proves \(P>0\),
+then \(M<1\), and completes all lower-face cases. \(\square\)

@@ -1,0 +1,47 @@
+\section{A weighted triangle inequality}\label{sec:weighted-triangle}
+
+For three points \(A_i\) whose convex hull contains zero, put
+\(r_i=\|A_i\|\) and \(d_{ij}=\operatorname{dist}(0,[A_i,A_j])\).
+For all nonnegative weights \(x_i\),
+\[
+\sum_i x_i^2r_i\ge2\sum_{i<j}x_ix_jd_{ij}.           \tag{W}
+\]
+Here is a self-contained proof of the classical weighted triangle fact used
+in the closed-face transfer.
+
+First suppose the triangle is nondegenerate and zero is strictly inside.
+Write \(A_i=r_i u_i\), \(\|u_i\|=1\). The three cyclic angular gaps
+between these directions lie in \((0,\pi)\) and sum to \(2\pi\).
+Set \(c_{ij}=\sqrt{(1+u_i\cdot u_j)/2}\), the cosine of the relevant
+half gap. The elementary identity for three angles summing to \(\pi\)
+gives
+\[
+c_{12}^2+c_{23}^2+c_{31}^2+2c_{12}c_{23}c_{31}=1.
+\]
+Therefore the symmetric matrix with diagonal 1 and off-diagonal entries
+\(-c_{ij}\) is positive semidefinite: its order-two principal minors
+are nonnegative and its determinant is zero. Applied to
+\((x_i\sqrt{r_i})\), this gives
+\[
+\sum_i x_i^2r_i\ge
+ 2\sum_{i<j}x_ix_j\sqrt{r_ir_j}\,c_{ij}.
+\]
+The point
+\((r_jA_i+r_iA_j)/(r_i+r_j)\) belongs to segment \(A_iA_j\) and has norm
+\(2r_ir_jc_{ij}/(r_i+r_j)\le\sqrt{r_ir_j}\,c_{ij}\). This proves (W).
+
+Boundary and degenerate cases follow by continuity. Explicitly, choose a
+convex representation of zero, approximate its coefficients by strictly
+positive coefficients, approximate the vertices by a nondegenerate triangle,
+and translate the represented point to zero. The resulting interior
+configurations converge to the original configuration. Distances to finite
+convex hulls are continuous under convergence of their vertices.
+
+The consequence used below is obtained by taking weights \((1,1,\sqrt2)\):
+if \(0\in\operatorname{conv}(A,B,E)\), then
+\[
+\|A\|+\|B\|+2\|E\|
+\ge2\operatorname{dist}(0,[A,B])
+ +2\sqrt2\{\operatorname{dist}(0,[A,E])+
+                 \operatorname{dist}(0,[B,E])\}.       \tag{W2}
+\]

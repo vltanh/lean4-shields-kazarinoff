@@ -337,7 +337,7 @@ H_{\rm cl}(T,P)=\sum_i\operatorname{dist}(P,F_i),
 H_{\rm pl}(T,P)=\sum_i\operatorname{dist}(P,\operatorname{aff}F_i).
 \]
 
-Use the following two previously proved analytic facts:
+The transfer uses the following bounds and stationarity conditions.
 
 - For four coplanar points enclosing `P`, including degenerate or repeated
   points, `R>=2 sqrt(2) H_cl`. For a nondegenerate tetrahedron and `P` on
@@ -391,10 +391,8 @@ interior-only strict supporting-plane hypothesis.
 
 ## 8. Application to the analytic supporting-plane theorem
 
-The transfer theorem itself uses no deficit lemma or computation. The
-supporting-plane theorem is now established analytically in
-[supporting_plane_hand_proof.md](supporting_plane_hand_proof.md). Consequently the transfer applies at the sharp constant. The conclusion of [unrestricted_hand_proof.md](unrestricted_hand_proof.md)
-explains explicitly why strictness also holds on the closed boundary.
+The [supporting-plane theorem](supporting_plane_hand_proof.md) gives the sharp constant.
+The [manuscript](../paper/main.pdf) derives strictness at boundary observation points.
 
 ## Appendix. A support restriction in arbitrary dimension
 

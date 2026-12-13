@@ -1,6 +1,6 @@
 {
-  "challenge_module": "ShieldsKazarinoff.Challenge",
-  "solution_module": "ShieldsKazarinoff.Solution",
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
   "theorem_names": [
     "ShieldsKazarinoffChallenge.tetrahedron_inequalities",
     "ShieldsKazarinoffChallenge.tetrahedron_vertex_facet_sharpness",

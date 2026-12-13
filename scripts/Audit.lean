@@ -94,7 +94,7 @@ import all ShieldsKazarinoff.TransferStrata
 import all ShieldsKazarinoff.TransferSupport
 import all ShieldsKazarinoff.TransferSupportCore
 import all ShieldsKazarinoff.TransferTriangle
-import all ShieldsKazarinoff.Solution
+import all Palomar.Solution
 
 /-! # Axiom audit for the library and the Comparator solution -/
 
@@ -104,7 +104,7 @@ elab "#audit_axioms" : command => do
   let env ← getEnv
   let permitted := [``propext, ``Quot.sound, ``Classical.choice]
   for name in env.header.moduleNames, data in env.header.moduleData do
-    if (`ShieldsKazarinoff).isPrefixOf name then
+    if (`ShieldsKazarinoff).isPrefixOf name || name == `Palomar.Solution then
       for declaration in data.constNames do
         let axioms ← liftCoreM (collectAxioms declaration)
         let additional := axioms.filter (fun name => !permitted.contains name)

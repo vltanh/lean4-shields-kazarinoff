@@ -55,7 +55,7 @@ The main proofs were checked independently within the research session. A symbol
 This is an internally checked analytic draft, without external peer review or a Lean formalization. It is not a solution of the unrestricted closed-face problem.
 
 
-# Part I — Weighted triangle lemma and the entire coplanar boundary
+# Part I. Weighted triangle lemma and the entire coplanar boundary
 
 ## 1. A weighted triangle lemma for actual closed segments
 
@@ -182,7 +182,7 @@ Equality in (5) makes $C,D$ nonnegative multiples of $v$, say $C=cv,D=dv$, with 
 Thus the entire degenerate tetrahedron boundary is settled, with a unique nonzero equality shape up to similarities and relabeling. The remaining compactness boundary with a nondegenerate tetrahedron and its distinguished point on a triangular facet is a separate case and is not settled by this theorem.
 
 
-# Part II — Sharp edge remainder and two global shape theorems
+# Part II. Sharp edge remainder and two global shape theorems
 
 Put $K=2\sqrt2$. For a tetrahedron $T=ABCD$ and a point $P\in T$, write
 
@@ -630,7 +630,7 @@ The degeneration approaching the sharp constant is no longer an unresolved local
 
 After diameter normalization, any remaining counterexample lies in a compact set with volume at least $10^{-8}$, separated explicitly from all degenerate tetrahedra. These results do not settle the remaining nondegenerate configurations.
 
-# Part III — The remaining interior stationary patterns
+# Part III. The remaining interior stationary patterns
 
 ## 6. Three support types at a full interior stationary point
 
@@ -725,7 +725,7 @@ V_j\cdot(V_i-V_j)=0.
 This theorem is a necessary-condition reduction, not a proof of the desired constant. It applies to every full stationary point, not only local or global extrema.
 
 
-# Part IV — Additional results for points in a facet interior
+# Part IV. Additional results for points in a facet interior
 
 Put the containing facet in the horizontal plane and place \(P=0\). For the three other facets, write their actual projection directions as
 \[
@@ -755,7 +755,7 @@ The remaining facet-point region in this approach therefore has
 \]
 In particular \(s_i>1/\sqrt2\) for every side-facet projection direction, and every ratio \(\beta_i/\beta_j\) lies strictly between \(\sqrt2-1\) and \(\sqrt2+1\). These conditions are necessary for the cases not covered by our certificate; they do not imply a counterexample.
 
-# Part V — What is and is not resolved
+# Part V. What is and is not resolved
 
 The new global shape theorems apply to every point of each qualifying tetrahedron. They cover the sharp degenerating family and an explicit neighborhood around it, and the explicit volume theorem eliminates all sufficiently small normalized volumes.
 
@@ -768,7 +768,7 @@ Exploratory searches found no counterexample. Their lowest observed values appro
 The remaining problem is still the original unrestricted closed-facet inequality. No global resolution is claimed.
 
 
-# Appendix A — Complete proof of the two-deficit face certificate
+# Appendix A. Complete proof of the two-deficit face certificate
 
 ## 1. Statement
 
@@ -1136,7 +1136,7 @@ The unresolved part of the physical face-point case is now restricted to
 
 In particular, every $s_i>1/\sqrt2$, and every ratio between two of the positive relation coefficients lies strictly between $\sqrt2-1$ and $\sqrt2+1$. These necessary restrictions do not by themselves prove the remaining three-positive-deficit inequality.
 
-# Appendix B — A certificate covering an additional three-deficit region
+# Appendix B. A certificate covering an additional three-deficit region
 
 ## 1. The proposed certificate
 

@@ -1,38 +1,79 @@
-# Shields and Kazarinoff inequalities
+# Shields and Kazarinoff inequalities, in Lean 4
 
-[![Lean CI](https://github.com/vltanh/lean4-shields-kazarinoff/actions/workflows/lean.yml/badge.svg)](https://github.com/vltanh/lean4-shields-kazarinoff/actions/workflows/lean.yml)
+[![Lean Action CI](https://github.com/vltanh/lean4-shields-kazarinoff/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/vltanh/lean4-shields-kazarinoff/actions/workflows/lean.yml?query=branch%3Amain)
 
-Let $P$ belong to the closed convex hull of a Euclidean simplex with
-affinely independent vertices. Write $D_k$ for the sum of distances from $P$
-to the closed $k$-dimensional faces.
+How do the sums of distances from a point in a simplex to its vertices, edges, and facets compare? For a tetrahedron, Klee's problem K18 asks for strict inequalities between these sums. The Lean proofs give the sharp Kazarinoff vertex-to-facet factor **$2\sqrt{2}$**, the sharp Shields vertex-to-edge coefficient, and a uniform edge-to-facet factor **$203/100$**. The observation point may lie on the boundary, and distances are to closed faces. [Manuscript (PDF)](docs/paper/main.pdf) · [Manuscript source](docs/paper/) · [Klee, K18](https://sites.math.washington.edu/~reu/papers/2010/mark/Unsolved_Problems_In_Intuitive_Geometry.pdf#page=54)
 
-| Result | Statement and scope |
-|---|---|
-| Kazarinoff inequality | $D_0>2\sqrt{2}\,D_2$ for tetrahedra. The coefficient is optimal with $P$ strictly interior. [Hand proof](research/unrestricted_hand_proof.md), [Lean statements](ShieldsKazarinoff/Main.lean) |
-| Shields vertex-to-edge inequality | $D_1<\tfrac{n-1}{2}D_0$ for an $n$-simplex with $n\ge3$. The coefficient is optimal with $P$ strictly interior. The finite-configuration version includes a signed-weight bound. [Lean statements](ShieldsKazarinoff/ShieldsVertexGeneral.lean), [sharpness](ShieldsKazarinoff/ShieldsVertexGeneralSharpness.lean) |
-| Shields and Kazarinoff edge-to-facet inequality | $D_1>\tfrac{203}{100}D_2$ for tetrahedra. In dimension $n\ge3$, $D_{n-2}>\tfrac{n+1}{2}D_{n-1}$. The barycentric support gives a boundary refinement. [Tetrahedral refinement](ShieldsKazarinoff/ShieldsFacetRefinement.lean), [simplex theorem](ShieldsKazarinoff/ShieldsFacetGeneralBoundary.lean) |
-| Geometric-median hierarchy | For a geometric median of $N$ indexed points and $2\le m<N$, the sum of distances to the closed convex hulls of the $m$-element subsets is at most $\tfrac{\binom Nm}{N}\sqrt{\tfrac{N-m}{m(N-1)}}$ times the sum of vertex distances. Positive-radius equality characterizes a centered regular simplex. [Bound](ShieldsKazarinoff/MedianHierarchy.lean), [equality](ShieldsKazarinoff/MedianEquality.lean) |
-| Centroid and barycentric bounds | The centroid edge estimate includes an exact radius-variance remainder. The facet estimates use barycentric witnesses. [Edges](ShieldsKazarinoff/CentroidEdges.lean), [facets](ShieldsKazarinoff/CentroidFacets.lean) |
+## Definitions
 
-The [proof map](FORMALIZATION_STATUS.md) lists the formal statements and
-research arguments. [Prior work](docs/ShieldsKazarinoff/PRIOR_WORK.md)
-traces Klee K18, Kazarinoff's special cases, Clark's computer-assisted
-supporting-plane result, and related simplex and median inequalities.
-The closed-face proof uses a minimum enclosing ball and an analytic transfer
-from supporting planes. [Transfer argument](research/closed_face_transfer.md),
-[Lean proof map](research/lean_transfer_status.md).
+Let $V_0,\ldots,V_n$ be affinely independent and $P\in\operatorname{conv}\{V_0,\ldots,V_n\}$. Write $D_k(P)$ for the sum over the closed $k$-faces.
+
+$$
+D_k(P)=\sum_{|S|=k+1}\operatorname{dist}\bigl(P,\operatorname{conv}\{V_i:i\in S\}\bigr).
+$$
+
+For a finite indexed family of $N$ points, a geometric median minimizes $D_0$. The same face sum uses hulls of indexed subsets, including when the points are affinely dependent or repeated. [Tetrahedral definitions](ShieldsKazarinoff/Common.lean) · [Indexed face sums](ShieldsKazarinoff/FiniteGeometry.lean) · [Geometric medians](ShieldsKazarinoff/MedianBalance.lean)
+
+## Results
+
+The Challenge uses convex hulls and metric infimum distance. The Solution proves the statements in the namespace `ShieldsKazarinoffChallenge`. [Challenge](Palomar/Challenge.lean) · [Solution](Palomar/Solution.lean) · [Result and proof map](docs/results.md)
+
+| Declaration | Statement |
+| --- | --- |
+| `tetrahedron_inequalities` | In a closed tetrahedron, $D_0>2\sqrt{2}\,D_2$, $D_0>D_1$, and $D_1>(203/100)D_2$. |
+| `tetrahedron_vertex_facet_sharpness` | The coefficient $2\sqrt{2}$ is optimal even with $P$ strictly interior. |
+| `simplex_shields` | In dimension $n\ge3$, $D_1<\frac{n-1}{2}D_0$ and $D_{n-2}>\frac{n+1}{2}D_{n-1}$. |
+| `simplex_vertex_edge_sharpness` | The vertex-to-edge coefficient $\frac{n-1}{2}$ is optimal even with $P$ strictly interior. |
+| `median_face_bound` | At a geometric median, for $2\le m<N$, $D_{m-1}\le\frac{\binom Nm}{N}\sqrt{\frac{N-m}{m(N-1)}}D_0$. |
+| `median_face_equality` | For positive $D_0$, equality at a median level is equivalent to the centered Gram matrix of a regular simplex. |
+
+The library also gives signed-weight edge estimates, a ridge-to-facet refinement using the positive barycentric support, and centroid bounds with an exact radius-variance remainder for edges. [Weighted edges](ShieldsKazarinoff/ShieldsVertexGeneral.lean) · [Boundary refinement](ShieldsKazarinoff/ShieldsFacetGeneralBoundary.lean) · [Centroid estimates](ShieldsKazarinoff/CentroidEdges.lean)
+
+## Proof outline
+
+A minimum enclosing ball selects a base for the supporting-plane inequality. A quadratic bound on a box controls the norm of a dual vector. The closed-face proof maximizes a ratio of distance sums on a compact normalized domain. The first-variation equations force the closest points at a maximizer to lie on the relevant supporting planes inside their triangular faces. An explicit collapsing family gives sharpness.
+
+For the Shields bounds, half-angle estimates control all vertex pairs, and a two-halfspace estimate compares ridges with facets. At a geometric median, unit-vector balance and finite subset averaging give the hierarchy. The equality conditions determine the centered Gram matrix.
+
+| Stage | Lean |
+| --- | --- |
+| Deficit bound and supporting-plane certificates | [Deficit](ShieldsKazarinoff/Deficit.lean), [Planes](ShieldsKazarinoff/Planes.lean) |
+| Closed-face transfer and interior sharpness | [Transfer](ShieldsKazarinoff/Transfer.lean), [Main](ShieldsKazarinoff/Main.lean) |
+| Angular and halfspace estimates | [AngularGeneral](ShieldsKazarinoff/AngularGeneral.lean), [ShieldsFacetGeneral](ShieldsKazarinoff/ShieldsFacetGeneral.lean) |
+| Median bounds and equality | [MedianHierarchy](ShieldsKazarinoff/MedianHierarchy.lean), [MedianEquality](ShieldsKazarinoff/MedianEquality.lean) |
+
+## Prior work
+
+Klee records the original closed-face questions. N. D. Kazarinoff proved the vertex-to-facet factor in special configurations and gave the sharp limiting shape. Clark proves the unrestricted supporting-plane bound using interval arithmetic. The manuscript gives an analytic supporting-plane proof and the transfer to closed faces. Chakerian and Klamkin's enclosing unit-vector estimate enters the Shields angular argument. [Literature and formal precedents](docs/prior-work.md)
 
 ## Verification
 
-Run from the repository root.
+Lean and Mathlib are pinned at `v4.37.0-rc2`. Run from the repository root. [Verification guide](docs/verification.md)
 
 ```sh
+lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/ShieldsKazarinoff/comparator.json
+lake env lake comparator --config=Palomar/comparator.json
 ```
 
-The [Challenge](palomar/ShieldsKazarinoff/Challenge.lean) states the inequalities
-using Mathlib's metric infimum distance and convex hulls. The
-[Solution](palomar/ShieldsKazarinoff/Solution.lean) supplies the proofs.
-[Palomar metadata](palomar/ShieldsKazarinoff/formalization.yaml).
+[Comparator configuration](Palomar/comparator.json) · [Palomar metadata](Palomar/formalization.yaml)
+
+## Layout
+
+```text
+ShieldsKazarinoff/  geometry, distance inequalities, sharpness, and equality
+Palomar/           Challenge, Solution, Comparator configuration, and metadata
+docs/              manuscript, result map, prior work, and proof notes
+scripts/           axiom audit
+```
+
+[Library entry point](ShieldsKazarinoff.lean) · [Repository guide](docs/layout.md)
+
+## Credits
+
+The-Anh Vu-Le maintains the repository. [Credits](docs/CREDITS.md)
+
+## License
+
+[Apache-2.0](LICENSE).

@@ -43,13 +43,13 @@ The repository's analytic argument for the plane inequality uses a
 minimum enclosing ball and bounded dual vectors. Its transfer argument
 compares the closed-face and plane versions by analyzing nearest-point
 supports at extrema. These are the mathematical claims in the
-[hand proof](../../research/unrestricted_hand_proof.md) and
-[transfer proof](../../research/closed_face_transfer.md). For the
+[hand proof](paper/main.pdf) and
+[transfer proof](research/closed_face_transfer.md). For the
 higher-dimensional edge observation theorem, the coefficient and limiting
 family are Clark's. The project checks the endpoint projections required
 when passing from lines to closed segments and then compares those segments
 with their containing closed facets.
-[Closed-facet edge argument](../../research/edge_vertex_facet.md),
+[Closed-facet edge argument](research/edge_vertex_facet.md),
 [Clark, Lemma 8.1 and Theorem 8.2](https://doi.org/10.5281/zenodo.24635832).
 
 ## Vertex to edge, edge to facet, and angular bounds
@@ -71,8 +71,8 @@ The located polygon and weighted-triangle results do not give the stated
 fixed-weight extremum or the tetrahedral closed edge-to-face factor
 $203/100$. The unrestricted optimal edge-to-face factor is unresolved
 in these notes. The proposed $5/2$ has a sharp boundary example.
-[Angular argument](../../research/analytic_core.md),
-[edge-to-facet estimates](../../research/edge_facet_refinements.md).
+[Angular argument](research/analytic_core.md),
+[edge-to-facet estimates](research/edge_facet_refinements.md).
 
 ## Distinguished points and equality
 
@@ -92,7 +92,7 @@ to vertices in terms of facet areas and volume.
 [Anghel, 2014](https://imar.ro/journals/Revue_Mathematique/pdfs/2014/4/5.pdf),
 [Pan and Zuo, 2023](https://doi.org/10.1016/j.heliyon.2023.e22418),
 [Li, Leng, and Tang, 2005](https://files.ele-math.com/articles/mia-08-50.pdf),
-[geometric-median hierarchy](../../research/geometric_median_hierarchy.md).
+[geometric-median hierarchy](research/geometric_median_hierarchy.md).
 
 ## Search coverage and formal precedents
 

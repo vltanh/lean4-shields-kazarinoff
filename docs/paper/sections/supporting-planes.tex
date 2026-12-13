@@ -1,0 +1,205 @@
+\section{The supporting-plane inequality}\label{sec:supporting-planes}
+
+Put \(K=2\sqrt2\). Let \(H_i\) be the altitude from \(V_i\) to its
+opposite supporting plane. Let \(h_i(P)\) be the distance to that plane.
+On the tetrahedron \(h_i(P)=\lambda_i(P)H_i\), where \(\lambda_i\) is
+the corresponding barycentric coordinate.
+
+\subsection{A signed deficit bound}
+
+Let \(w_i\) be planar unit vectors with a positive relation
+\(\sum_{i=1}^3\beta_iw_i=0\), and put
+\(T_i=\beta_j/\beta_k+\beta_k/\beta_j\) for \(\{i,j,k\}=\{1,2,3\}\).
+Given \(0<s_i\le1\) and signs \(\epsilon_i\in\{-1,1\}\), set
+\[
+n_i=(s_iw_i,\epsilon_i\sqrt{1-s_i^2}),\qquad
+\delta_i=(K-T_i/s_i)_+ .
+\]
+The deficit norm bound gives
+\[
+\left\|\sum_i\delta_i n_i\right\|\le1.
+\tag{L}
+\]
+Indeed, replacing the signs by \(+1\) leaves the horizontal sum fixed
+and bounds the absolute vertical sum by the triangle inequality.
+
+\subsection{An affine triangle identity}
+
+Let \(A_1,A_2,A_3\) be a nondegenerate triangle in a plane \(E\), with
+circumcenter \(Q\) and circumradius \(\rho\). Write \(e_i=\|A_j-A_k\|\)
+for the side lengths and \(\ell_i\) for the altitudes. Let \(d_i(X)\)
+be the signed distance in \(E\) to the line \(A_jA_k\), positive towards
+\(A_i\), and \(w_i\) the outward unit normal to that line. Then
+\[
+\sum_i e_iw_i=0,\qquad T_i=e_j/e_k+e_k/e_j .
+\]
+For \(u_j=(Q-A_j)/\rho\), the affine identity on \(E\) is
+\[
+B(X):=\sum_j(X-A_j)\cdot u_j=\sum_i T_i d_i(X).
+\tag{1}
+\]
+At \(X=A_i\), the left side is
+\(\sum_{j\ne i}\|A_i-A_j\|^2/(2\rho)=(e_j^2+e_k^2)/(2\rho)\).
+The right side is \(T_i\ell_i\), and the area and circumradius formulas
+give \(\ell_i=e_je_k/(2\rho)\). Equality at the affinely independent
+vertices proves (1), including for obtuse bases.
+
+The alternative vector \(z_j=(e_kw_i+e_iw_k)/e_j\) is unit since
+swapping the coefficients preserves the norm of a sum of two unit vectors
+and \(e_iw_i+e_kw_k=-e_jw_j\). Its weighted triangle comparison uses the
+same affine identity.
+
+\subsection{The apex vector}
+
+Take \(A_1A_2A_3\) as a base and let \(D\) be the apex. Choose each
+side-plane unit normal \(n_i\) so that \(h_i(X)=n_i\cdot(D-X)\) on the
+base triangle. Its horizontal component is \(s_iw_i\), with \(0<s_i\le1\),
+so \(h_i(X)=s_i d_i(X)\) on the base. Apply (L) and put
+\(u_D=-\sum_i\delta_i n_i\). Then
+\[
+B(X)+(X-D)\cdot u_D
+=\sum_i(T_i/s_i+\delta_i)h_i(X)\ge K\sum_i h_i(X).
+\tag{2}
+\]
+This certifies the margins at all base vertices. At \(D\) the remaining
+margin is
+\[
+M_D=\sum_{j=1}^3(D-A_j)\cdot(Q-A_j)/\rho-KH_D .
+\tag{3}
+\]
+If \(M_D\ge0\), the affine function
+\[
+L(P)=\sum_{V\in\{A_1,A_2,A_3,D\}}(P-V)\cdot u_V-K\sum_i h_i(P)
+\]
+is nonnegative at every vertex. It is therefore nonnegative on the
+tetrahedron. Cauchy's inequality bounds the vertex-distance sum below
+by \(\sum_V(P-V)\cdot u_V\).
+
+\subsection{Minimum-enclosing-ball selection}
+
+Normalize a minimum enclosing ball to radius one and center zero. Its
+center lies in the convex hull of its active vertices by the separating
+direction argument. Choose a minimal subset of active vertices containing
+the center in its convex hull. The center is in the relative interior of
+that hull, and the support size is two, three, or four.
+
+\subsubsection{Four supporting vertices}
+
+The ball is the circumsphere and its center is interior. First, suppose
+that three distinct points \(W_i\) on a circle of radius \(r\) centered at
+zero enclose \(-te\) for \(t>0\) and \(\|e\|=1\). Then
+\(e\cdot\sum_i W_i<r\). Indeed the ray in direction \(-e\) belongs to the
+positive cone of at most two of the \(W_i\). After scaling, write
+\(\alpha u+\beta v=-ce\) with \(\alpha,\beta\ge0\), \(c>0\) and
+\(\|u\|=\|v\|=1\). A generator may have coefficient zero. Then
+\[
+e\cdot(u+v)=-(\alpha+\beta)(1+u\cdot v)/c\le0 .
+\]
+The third point contributes at most one. Equality forces \(u=-v\)
+parallel to \(e\), and the third point equal to \(e\), duplicating a point.
+
+For each vertex \(A\), write \(A=(v,-a)\) and its opposite face vertices
+as \(B_j=(w_j,h)\) with \(a,h>0\). The unit circumradius gives
+\(\|v\|=\sqrt{1-a^2}\) and \(\|w_j\|=\sqrt{1-h^2}\). The ray from \(A\)
+through zero meets the opposite face at horizontal coordinate \(-(h/a)v\).
+If \(v\ne0\), the planar bound gives
+\[
+v\cdot\sum_jw_j<\sqrt{(1-a^2)(1-h^2)},\qquad
+\sum_j\|A-B_j\|^2>6+6ah-2\sqrt{(1-a^2)(1-h^2)} .
+\]
+Put \(u=(a+h)/(1+ah)\in[0,1]\). Then
+\(\sqrt{(1-a^2)(1-h^2)}=(1+ah)\sqrt{1-u^2}\) and
+\(Ku+\sqrt{1-u^2}\le\sqrt{K^2+1}=3\).
+Thus the last lower bound is at least \(2K(a+h)\). If \(v=0\), then
+\(a=1\) and the corresponding coefficient is exactly \(3\). In both cases,
+\[
+b_A:=\frac{\sum_j\|A-B_j\|^2}{2H_A}>K .
+\]
+The fixed unit vectors \(u_i=-V_i\) give
+\(R(P)\ge\sum_i(P-V_i)\cdot u_i\). The affine sum on the right equals
+\(\sum_i b_i h_i(P)\) because both have value \(b_iH_i\) at \(V_i\).
+At least one \(h_i(P)\) is positive, so the plane inequality is strict.
+
+\subsubsection{Three supporting vertices}
+
+Take the support as the base, with \(Q=0\), \(\rho=1\). Put
+\(S=A_1+A_2+A_3\). The planar bound applied in every direction gives
+\(\|S\|<1\) because the center is interior to the base. Write the apex
+\(D=d+z\nu\), with \(d\) horizontal, \(\nu\) a unit normal, and \(z=H_D>0\).
+Cauchy's inequality gives
+\[
+d\cdot S+Kz\le\sqrt{\|S\|^2+K^2}\sqrt{\|d\|^2+z^2}<3 .
+\]
+Consequently the apex margin \(3-d\cdot S-Kz\) is positive.
+
+\subsubsection{Two supporting vertices}
+
+Write the support as \(A=(-1,0,0)\), \(B=(1,0,0)\). After a rotation or
+reflection fixing the line \(AB\), write
+\[
+C=(c,p,0),\qquad D=(d,q\cos\phi,q\sin\phi),
+\]
+where \(p,q>0\), \(0<\phi<\pi\), \(c^2+p^2\le1\), and \(d^2+q^2\le1\).
+Set
+\[
+t=(1-c^2-p^2)/(2p)\ge0,\qquad
+u=(1-d^2-q^2)/(2q)\ge0 .
+\]
+Relabel \(C,D\) and choose coordinates with \(t\le u\). The base \(ABC\)
+has circumcenter \(Q=(0,-t,0)\) and circumradius \(\rho=\sqrt{1+t^2}\).
+Substitution in (3) gives
+\[
+\rho M_D=3-pt-cd-(p+3t)q\cos\phi-K\rho q\sin\phi .
+\tag{5}
+\]
+Since \(u\ge t\), \(d^2+q^2+2tq\le1\) and \(d^2+(q+t)^2\le\rho^2\).
+Put \(B_0=\sqrt{(p+3t)^2+8\rho^2}\) and \(A_0=3-pt\).
+Two applications of Cauchy's inequality give
+\[
+\begin{aligned}
+cd+q[(p+3t)\cos\phi+K\rho\sin\phi]
+&\le cd+B_0q\\
+&\le \rho\sqrt{c^2+B_0^2}-B_0t .
+\end{aligned}
+\tag{7}
+\]
+It remains to show \(\rho\sqrt{c^2+B_0^2}\le A_0+B_0t\).
+For \(t=0\) both sides are \(3\). For \(t>0\),
+\[
+c^2=1-p^2-2pt,\qquad B_0^2=p^2+6pt+17t^2+8,\qquad A_0\ge5/2 .
+\]
+The last bound follows from \(pt\le1/2\). The squared difference is
+\[
+(A_0+B_0t)^2-\rho^2(c^2+B_0^2)
+=2t\bigl[A_0B_0-(5p+9t-p^2t-pt^2)\bigr].
+\tag{9}
+\]
+Indeed \(p^2+2pt\le1\) and \(pt\le1/2\) give
+\[
+\begin{aligned}
+4(5p+9t)^2-25B_0^2
+&=75p^2+210pt-101t^2-200\\
+&\le75+60pt-101t^2-200\\
+&\le-95-101t^2<0 .
+\end{aligned}
+\]
+Therefore \(5p+9t<(5/2)B_0\le A_0B_0\) and (9) is positive.
+The compared quantities are nonnegative, so (5) and (7) yield \(M_D\ge0\).
+
+\subsection{Strictness}
+
+In either case using an apex vector, equality in the three base Cauchy
+bounds forces \(P=Q\) because the base vertices are noncollinear. For
+two-point support with \(t>0\), \(Q\) is outside the base and therefore
+outside the tetrahedron. Otherwise \(Q-D\) has nonzero vertical component.
+The equality classification in Section~\ref{sec:deficit-norm} gives
+\(\|u_D\|<1\) when three deficits are active. In a unit-norm equality with
+at most two active deficits, the active normals are horizontal. Then
+\(u_D\) is horizontal and cannot be parallel to \(Q-D\). In either case
+the apex Cauchy bound is strict. This proves \(R>KH_{\mathrm{pl}}\)
+on the closed tetrahedron.
+
+For minimal three-point support the repair norm is always strictly below
+one. A two-deficit equality would require \(\beta\) proportional, up to
+permutation, to \((\sqrt2,1,1)\). This would make the base right isosceles,
+contrary to the circumcenter belonging to its interior.

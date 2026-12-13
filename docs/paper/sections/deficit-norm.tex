@@ -1,0 +1,144 @@
+\section{The deficit norm bound}\label{sec:deficit-norm}
+
+Put \(s=\sqrt2\) and \(K=2s\). Let \(v_1,v_2,v_3\) be noncollinear
+planar unit vectors with a strictly positive relation
+\(\sum_i\beta_i v_i=0\). Define
+\[
+T_i=\beta_j/\beta_k+\beta_k/\beta_j,\qquad
+\delta_i=(K-T_i/s_i)_+,
+\]
+where \(0<s_i\le1\) and \(\{i,j,k\}=\{1,2,3\}\). For arbitrary signs
+\(\epsilon_i\in\{-1,1\}\), set
+\[
+u_i=(s_i v_i,\epsilon_i\sqrt{1-s_i^2}).
+\]
+
+\textbf{Deficit norm theorem.}
+\[
+\boxed{\left\|\sum_i\delta_i u_i\right\|\le1.}       \tag{D}
+\]
+Equality requires, after permutation and scaling,
+\[
+\beta=(\sqrt2,1,1),\qquad
+\delta_1=0,\quad s_2=s_3=1,\quad
+\delta_2=\delta_3=1/\sqrt2.
+\tag{E}
+\]
+Conversely these conditions give equality. Thus equality has exactly two
+active deficits and both active vectors are horizontal; with three positive
+deficits the inequality is strict.
+
+\subsection{The complete quadratic box theorem}\label{the-complete-quadratic-box-theorem}
+
+Suppose first that all \(a_i:=K-T_i\) are positive. Let \(G\) be the
+Gram matrix of the planar vectors and put
+\[
+A=\sum_i a_i,\qquad \lambda=A/s,\qquad
+F(x)=x^TGx+\lambda\sum_i x_i(a_i-x_i),
+\qquad 0\le x_i\le a_i.
+\]
+The preceding four analytic estimates prove
+\[
+F(x)\le1.                                             \tag{B}
+\]
+Here is the exhaustion of the cases, including all boundary possibilities.
+A maximum exists on the compact box. If a coordinate is zero, the lower-face
+theorem applies. At the all-upper corner \(x=a\), the value is
+\(\|W\|^2\), where \(W=\sum_i a_i v_i\). It is strictly less than the
+largest pair-vertex value. Indeed, if it were at least every pair value,
+\(\|W\|^2\ge\|W-a_i v_i\|^2\) would give
+\(W\cdot v_i\ge a_i/2>0\) for each index, contradicting
+\(\sum_i\beta_i v_i=0\). Every pair value is at most 1 by the lower-face
+theorem.
+
+If \(\lambda\le1\), \(F\) is convex in each coordinate separately, so
+a box vertex attains its maximum. The preceding observations cover every
+vertex. The only sharp lower vertex has \(\lambda=3-\sqrt2>1\), so the
+case \(\lambda\le1\) is strict throughout the box. If \(\lambda>1\), a
+remaining maximum with no zero coordinate has
+zero, one, or two upper coordinates. These are exactly the interior critical,
+one-upper, and two-upper cases proved above, each with a strict bound below 1.
+
+Consequently equality in (B) occurs only on a lower face and its complete
+classification there is
+\[
+\beta=(s,1,1),\qquad x=(0,1/s,1/s),
+\tag{B-eq}
+\]
+up to scaling and permutation. This proves the full box theorem.
+
+\subsection{An exact ellipse bound}\label{an-exact-ellipse-bound}
+
+For an active deficit let \(a=K-T>0\) and put
+\(x=\delta s_i=Ks_i-T\), \(y=\delta\sqrt{1-s_i^2}\). Then
+\(0<x\le a\), and direct substitution gives
+\[
+y^2=\frac{x^2(a-x)(K+T+x)}{(T+x)^2}
+\le\frac{2a}{K}x(a-x).                                \tag{1}
+\]
+The inequality follows from the explicit factorization
+\[
+2a(T+x)^2-Kx(K+T+x)
+=(a-x)\{(K-2a)x+2T^2\}\ge0.
+\]
+Here \(T\ge2\), so \(a\le K-2<K/2\). For \(0<x<a\), (1) is
+strict. An inactive deficit has \(x=y=0\) and satisfies (1) directly.
+
+Writing \(a_i=(K-T_i)_+\), \(A_+=\sum_i a_i\), and using Cauchy\textquotesingle s
+inequality on the nonzero \(a_i\), we obtain
+\[
+\left(\sum_i y_i\right)^2
+\le\frac{A_+}{s}\sum_i x_i(a_i-x_i).                  \tag{2}
+\]
+Changing vertical signs can only reduce the norm. Thus
+\[
+\left\|\sum_i\delta_i u_i\right\|^2
+\le\left\|\sum_i x_i v_i\right\|^2
+   +\frac{A_+}{s}\sum_i x_i(a_i-x_i).                 \tag{3}
+\]
+When every untruncated \(K-T_i\) is positive, (B) applies to (3), even
+if some actual deficits \(\delta_i\) vanish.
+
+\subsection{When an untruncated coefficient is nonpositive}\label{when-an-untruncated-coefficient-is-nonpositive}
+
+This case has its own short strict bound and needs no two-vector lifting
+lemma. Scale and order the relation coefficients as
+\(\beta=(r,b,1)\), \(1\le b\le r\). The smallest untruncated
+coefficient is \(K-r-r^{-1}\), at index 2. If it is nonpositive,
+\(r\ge1+s\). Only indices 1 and 3 can have positive coefficients, and
+\[
+v_1\cdot v_3=(b^2-r^2-1)/(2r)<0.
+\]
+With no positive coefficient the vector is zero. With only one positive coefficient, (D) follows strictly from
+\(\delta_i\le K-2<1\). If both are positive, their sum satisfies
+\[
+\begin{aligned}
+A_+&=2K-(1+1/r)b-(1+r)/b\\
+&\le2K-2(\sqrt r+1/\sqrt r)\\
+&\le4s-2\sqrt{2+2s}<4/3<s.
+\end{aligned}                                                    \tag{4}
+\]
+
+The first comparison uses the arithmetic and geometric mean inequality. The second uses that
+\(\sqrt r+1/\sqrt r\) increases for \(r\ge1\). For the last strict
+comparison, squaring reduces it to \(42s>58\).
+
+Each positive coefficient is at most \(K-2<5/6\). For two nonnegative
+numbers at most \(5/6\) with sum at most \(4/3\), convexity gives
+\[
+a_1^2+a_3^2\le(5/6)^2+(1/2)^2=17/18<1.
+\]
+The quadratic in (3) is separately convex because \(A_+/s<1\).
+Its maximum is at a vertex of its two-dimensional box. Every such vertex
+has squared planar norm at most \(17/18\), since the pair inner product
+is negative. This proves (D) strictly in this case.
+
+\subsection{Equality and strictness}\label{equality-and-strictness}
+
+Equality in (D) is impossible in Section 3. In the positive-coefficient
+case it requires equality in the box theorem, hence (B-eq). For an active
+index, \(x_i=a_i\) means \(Ks_i-T_i=K-T_i\), so \(s_i=1\).
+The two active vectors therefore have zero vertical component; their
+planar directions are orthogonal in (B-eq), and their coefficients are
+\(1/s\). This proves exactly (E), including its converse.
+All steps are explicit algebra, convexity, or Cauchy\textquotesingle s inequality. \(\square\)

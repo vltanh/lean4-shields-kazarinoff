@@ -1,6 +1,6 @@
 # A constructive analytic proof of the supporting-plane inequality
 
-The [deficit norm bound](unrestricted_hand_proof.md) supplies the estimate for
+The [deficit norm bound](../paper/main.pdf) supplies the estimate for
 the dual-vector construction. Let $K=2\sqrt{2}$. If $H_i$ is the altitude
 from $V_i$ to its opposite supporting plane, the distance from a point $P$
 in the tetrahedron to that plane is $h_i(P)=\lambda_i(P) H_i$, with

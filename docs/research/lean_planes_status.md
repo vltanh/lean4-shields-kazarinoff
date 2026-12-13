@@ -37,4 +37,4 @@
 - `PlanesCoordinates.lean`: construction of
   the oriented plane model from affine-basis coordinates and Riesz duality.
 
-The entry points are [`supporting_plane_strict` and `supporting_plane_bound`](../ShieldsKazarinoff/Planes.lean).
+The entry points are [`supporting_plane_strict` and `supporting_plane_bound`](../../ShieldsKazarinoff/Planes.lean).

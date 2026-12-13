@@ -4,7 +4,7 @@ For every `0 < kappa ≤ 2sqrt(2)`, the universal supporting-plane and
 closed-face inequalities at coefficient `kappa` are equivalent.
 The equivalence also holds for the strict inequalities on the closed
 tetrahedron. The [facet stationary argument](facet_stationary_transfer.md)
-treats maxima in a triangular facet. The [unrestricted hand proof](unrestricted_hand_proof.md)
+treats maxima in a triangular facet. The [unrestricted hand proof](../paper/main.pdf)
 combines the transfer with a supporting-plane proof using a minimum enclosing
 ball and the deficit norm bound.
 
@@ -14,7 +14,7 @@ For three points A_i enclosing zero, let r_i=||A_i|| and d_ij=dist(0,[A_i,A_j]).
 
     sum_i x_i² r_i >= 2 sum_{i<j} x_i x_j d_ij.
 
-The weighted triangle argument includes boundary and degenerate cases. See [prior work](../docs/ShieldsKazarinoff/PRIOR_WORK.md) for the classical sources.
+The weighted triangle argument includes boundary and degenerate cases. See [prior work](../prior-work.md) for the classical sources.
 
 In particular when ABE encloses zero,
 
@@ -68,7 +68,7 @@ Set G=Gram(b,d), which is positive definite by nondegeneracy, and v=(s,t)>0. The
 
     Gz=(G+||a||² vv^T)y+tau 1,   tau=p·X-||X||²>=0.
 
-If G_12>=G_11, the first component contradicts (Gz)_1<G_11, since v>0 and tau>=0. Similarly G_12<G_22. Thus G^-1 1>0 (use the explicit 2x2 inverse). Multiplication by 1^T G^-1 now gives
+If G_12>=G_11, the first component contradicts (Gz)_1<G_11, since v>0 and tau>=0. Similarly G_12<G_22. Thus G^-1 1>0 (use the explicit 2x2 inverse). Multiplication by 1^T G^-1 gives
 
     z_1+z_2=1+||a||²(v^T y)1^T G^-1 v+tau 1^T G^-1 1>1,
 

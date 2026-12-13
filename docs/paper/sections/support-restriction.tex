@@ -1,0 +1,52 @@
+\section{Facet support in arbitrary dimension}\label{sec:support-restriction}
+
+The argument of Section~\ref{the-apex-equation-excludes-disjoint-support-gaps}
+gives a support restriction for every simplex of dimension \(n\ge 2\). Let \(V_1,\ldots,V_n\) span a facet plane \(E\) through zero and strictly enclose
+zero within \(E\), and let \(V_{n+1}\) lie outside \(E\). Write the positive base
+relation as \(\sum_{j=1}^n\lambda_j V_j=0\), with \(\sum_j\lambda_j=1\).
+For its \(n\) side facets use the same notation
+
+\[
+X_i=h_i n_i=\sum_{j=1}^{n+1}Q_{ij}V_j,
+\quad Q_{ii}=0,\quad Q_{ij}\geq0,\quad\sum_jQ_{ij}=1.
+\]
+
+Suppose \(H/R\), where \(H=\sum_{i=1}^n h_i\) and \(R=\sum_j r_j\), is
+stationary for changes of the apex and for changes of the base vertices
+within \(E\). Stationarity gives
+
+\[
+c\frac{V_{n+1}}{r_{n+1}}=\sum_iQ_{i,n+1}n_i,
+\qquad c r_j=\sum_iQ_{ij}h_i.
+\]
+
+The centroid comparison gives
+
+\[
+H\leq\frac{n-1}{n}\sum_{j=1}^n r_j+r_{n+1}<R,
+\]
+
+so singleton rows are impossible. In particular an apex-positive row has
+another positive entry at a base vertex. Define
+
+\[
+A_{j,n+1}=\sum_{i=1}^n\frac{Q_{ij}Q_{i,n+1}}{h_i}.
+\]
+
+Substitution into the apex equation and projection normal to \(E\) give
+
+\[
+A_{n+1,n+1}=c/r_{n+1},\qquad
+\sum_{j=1}^n A_{j,n+1}V_j=0.
+\]
+
+Since the base relation has a one-dimensional kernel and at least one
+mixed entry is positive,
+
+\[
+A_{j,n+1}=a\lambda_j>0\qquad(1\leq j\leq n)
+\]
+
+for some \(a>0\). Consequently \textbf{each base vertex and the apex occur
+together with positive coefficients in the nearest-point representation
+on at least one side facet}.

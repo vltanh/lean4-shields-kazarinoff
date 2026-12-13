@@ -1,0 +1,43 @@
+\section{Introduction}
+
+Let \(T=\conv\{V_1,V_2,V_3,V_4\}\) be a nondegenerate Euclidean
+tetrahedron. For each \(i\), let \(F_i\) be the closed triangular face
+opposite \(V_i\), and let \(R(P)=\sum_i\|P-V_i\|\).
+Write \(H_{\mathrm{cl}}(P)=\sum_i\dist(P,F_i)\) and
+\(H_{\mathrm{pl}}(P)=\sum_i\dist(P,\operatorname{aff}F_i)\).
+The two face sums agree when the orthogonal feet lie in the corresponding
+triangles. In general, \(H_{\mathrm{pl}}\le H_{\mathrm{cl}}\).
+
+\begin{theorem}\label{thm:closed}
+For every \(P\in T\),
+\[
+  R(P)>2\sqrt2\,H_{\mathrm{cl}}(P).
+  \tag{T}
+\]
+The coefficient \(2\sqrt2\) is optimal even when \(P\) is required to
+belong to the interior of \(T\).
+\end{theorem}
+
+Klee's problem K18 records this inequality and the two Shields comparisons
+between the sums of vertex, edge, and facet distances~\cite{klee}.
+N.~D. Kazarinoff proved the factor \(2\sqrt2\) when the circumcenter
+belongs to the tetrahedron and when a vertex is trirectangular. His
+sharpness example degenerates to a right isosceles triangle with a
+repeated vertex at the right angle~\cite{kazarinoff}. Clark proves the
+unrestricted supporting-plane bound using interval arithmetic and
+treats the edge and degenerate cases analytically~\cite{clark}.
+The weighted triangle argument used here is related to the weighted
+Erd\H{o}s--Mordell inequality of Dar and Gueron~\cite{dar-gueron}.
+The \href{https://github.com/vltanh/lean4-shields-kazarinoff/blob/main/docs/prior-work.md}{literature review}
+records source statements, their distance conventions, and related
+formalizations.
+
+The supporting-plane proof interpolates a dual-vector inequality from
+the vertices. A minimum enclosing ball determines the base, and a
+quadratic bound on a box gives a unit-ball vector for the apex. The
+closed-face proof maximizes \(H_{\mathrm{cl}}/R\) after translating \(P\)
+to zero and normalizing \(R=1\). For maxima in the tetrahedral interior
+and in the relative interior of a facet, the first-variation equations
+put the relevant closest points in their faces' relative interiors.
+A weighted triangle estimate handles the remaining strata, and an
+explicit collapsing family proves optimality.

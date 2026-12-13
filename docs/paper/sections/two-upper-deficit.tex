@@ -1,0 +1,94 @@
+\section{Maxima with two upper coordinates}\label{sec:two-upper-deficit}
+
+Use the deficit-box notation \(K=2s\), \(s=\sqrt2\),
+\(a_i=K-\beta_j/\beta_k-\beta_k/\beta_j>0\), \(A=\sum_i a_i\), and
+\(\lambda=A/s\). Then
+\[
+F(x)=x^TGx+\lambda\sum_i x_i(a_i-x_i),\qquad G\beta=0.
+\]
+Put \(a_0=K-2\) and \(L=3a_0/s=6-3s\). Thus \(a_i\le a_0\)
+and \(\lambda\le L\). The pair-vertex comparison in
+Section~\ref{a-self-contained-pair-vertex-inequality} gives
+\[
+\|a_2v_2+a_3v_3\|^2\le E_0(t):=[1-(t-s)^2]^2
+\tag{P}
+\]
+when \(\beta=(t,e^v,e^{-v})\), \(v\ge0\), and \(t\ge1\).
+
+Suppose \(x\) is a local maximum on the box with two upper coordinates
+and one coordinate strictly between its endpoints. If \(\lambda\le1\),
+separate convexity reduces the bound to the box vertices. Assume
+\(\lambda>1\). The gradient \(g=\nabla F(x)\) vanishes at the free
+coordinate and is nonnegative at the upper coordinates. The kernel
+identity gives \(0\le\beta\cdot g=\lambda(\beta\cdot a-2\beta\cdot x)\).
+For the free index \(k\), this implies
+\[
+\beta_ka_k>\sum_{i\ne k}\beta_i a_i.
+\tag{1}
+\]
+
+\subsection{The free coordinate}
+
+Sort \(\beta=(r,b,1)\), \(r\ge b\ge1\). The middle coefficient has
+dominance difference \(ba_2-ra_1-a_3=K(b-r-1)+2r/b\). For fixed \(b\)
+this decreases with \(r\), with derivative \(-K+2/b<0\), so it is at
+most \(2-K<0\).
+
+If the smallest coefficient satisfied (1), put \(p=r+b\ge2\) and
+\(q=rb\). Then \(2q>K(p-1)\) and \(q\le p^2/4\), so
+\(p^2-4s(p-1)>0\). This convex quadratic is negative at \(2\) and \(13/3\)
+(the second endpoint uses \(169<120s\)), so \(p>13/3\). Substitution gives
+\[
+A=3K+2-p-p(p+1)/q\le3K-2-p-4/p<6s-283/39<s,
+\]
+using that \(p+4/p\) increases for \(p\ge2\) and \(5s<283/39\).
+This contradicts \(\lambda>1\). The largest coefficient is therefore free.
+
+\subsection{A strict bound}
+
+Rescale to \(\beta=(t,e^v,e^{-v})\) with \(v\ge0\) and \(t\ge e^v\ge1\).
+Write \(q=\cosh v\), \(x_2=a_2\), \(x_3=a_3\), and \(0<x_1<a_1\).
+The kernel identity gives
+\[
+0<2tx_1\le D:=ta_1-e^va_2-e^{-v}a_3=K(t-2q)+2/t .
+\tag{2}
+\]
+As \(q\ge1\), this implies \(t^2-2t+1/s>0\). Since \(s>4/3\) and
+\(t\ge1\), its upper root gives \(t>3/2\).
+
+Put \(d_0(t)=K-t-1/t\). The bounds \(a_1\le a_0\) and
+\(a_2+a_3\le2d_0(t)\) give \(a_0+2d_0(t)>s\) because \(\lambda>1\). Hence
+\[
+t+1/t<(5s-2)/2<71/28<541/210=21/10+10/21,
+\]
+using \(s<99/70\). Monotonicity of \(t+1/t\) gives \(t<21/10\).
+By (2), \(0<x_1\le h(t):=s-2s/t+1/t^2\), which increases on this
+interval since \(h'(t)=2(st-1)/t^3>0\). The free-coordinate critical
+equation gives
+\[
+F(x)=\|a_2v_2+a_3v_3\|^2+(\lambda-1)x_1^2
+\le E_0(t)+(5-3s)h(t)^2 .
+\tag{3}
+\]
+Here \(E_0\) decreases because \(s<t<s+1\).
+
+For \(3/2<t\le8/5\), the right side of (3) is at most
+\[
+E_0(3/2)+(5-3s)h(8/5)^2
+\le (139/140)^2+(4/5)(13/320)^2
+=6191001/6272000<1.
+\]
+Indeed \(7/5<s<99/70\) gives \(E_0(3/2)=(3s-13/4)^2\le(139/140)^2\),
+\(5-3s\le4/5\), and \(h(8/5)=25/64-s/4\le13/320\).
+
+For \(8/5\le t<21/10\), the corresponding bound is
+\[
+E_0(8/5)+(5-3s)h(21/10)^2
+\le (169/175)^2+(25/33)(1297/4410)^2
+=16014717013/16044682500<1.
+\]
+Here \(140/99<s<99/70\) gives \(E_0(8/5)=(16s/5-89/25)^2\le(169/175)^2\),
+\(5-3s\le25/33\), and \(h(21/10)=s/21+100/441\le1297/4410\).
+The bounds on \(s\) follow from \(140^2<2\cdot99^2\) and
+\(99^2>2\cdot70^2\). Thus all two-upper maxima with a positive free
+coordinate satisfy \(F(x)<1\).

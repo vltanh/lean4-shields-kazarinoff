@@ -110,4 +110,4 @@ Every codimension-two face F_i intersect F_j lies in the two halfspaces. Summing
 
 The strict inequality uses distinct enclosing normals and a positive facet
 distance. See the [quantitative edge-to-facet estimates](edge_facet_refinements.md)
-and [prior work](../docs/ShieldsKazarinoff/PRIOR_WORK.md).
+and [prior work](../prior-work.md).

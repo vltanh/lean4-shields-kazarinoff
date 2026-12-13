@@ -29,9 +29,9 @@ $$
 \qquad a_i\in\mathbb R.
 $$
 
-Public sources: [ShieldsGeneral](../ShieldsKazarinoff/ShieldsGeneral.lean),
-[ShieldsVertexGeneral](../ShieldsKazarinoff/ShieldsVertexGeneral.lean), and
-[ShieldsFacetGeneral](../ShieldsKazarinoff/ShieldsFacetGeneral.lean).
+Public sources: [ShieldsGeneral](../../ShieldsKazarinoff/ShieldsGeneral.lean),
+[ShieldsVertexGeneral](../../ShieldsKazarinoff/ShieldsVertexGeneral.lean), and
+[ShieldsFacetGeneral](../../ShieldsKazarinoff/ShieldsFacetGeneral.lean).
 
 ## 2. Angular induction without a dimension embedding
 
@@ -84,7 +84,7 @@ the remaining distinct directions. No Perron-vector theorem or enumeration
 of partitions is needed.
 
 Sources: `AngularGeneralFinite`, `AngularGeneralBoundary`,
-`AngularGeneralVariation`, and [AngularGeneral](../ShieldsKazarinoff/AngularGeneral.lean).
+`AngularGeneralVariation`, and [AngularGeneral](../../ShieldsKazarinoff/AngularGeneral.lean).
 
 ## 3. Actual closed segments and sharpness
 
@@ -123,7 +123,7 @@ $$
 
 For any `c<(n-1)/2`, a sufficiently small explicitly bounded positive
 `ε` gives `cD₀<D₁`. This yields `vertex_edge_bound_general_iff`.
-Source: [ShieldsVertexGeneralSharpness](../ShieldsKazarinoff/ShieldsVertexGeneralSharpness.lean).
+Source: [ShieldsVertexGeneralSharpness](../../ShieldsKazarinoff/ShieldsVertexGeneralSharpness.lean).
 
 ## 4. Closed facets and boundary strengthening
 
@@ -163,7 +163,7 @@ of the new formalization.
 
 Sources: `SimplexGeneralCoordinates`, `SimplexGeneralProjection`,
 `SimplexGeneralGeometry`, and
-[ShieldsFacetGeneralBoundary](../ShieldsKazarinoff/ShieldsFacetGeneralBoundary.lean).
+[ShieldsFacetGeneralBoundary](../../ShieldsKazarinoff/ShieldsFacetGeneralBoundary.lean).
 
 ## 5. Converse classification at a geometric median
 
@@ -208,7 +208,7 @@ every balanced unit family at that size and would not classify equality.
 alternative `Vᵢ=P` for every index. `geometricMedian_equality_all_levels`
 shows that equality at one admissible size forces equality at all sizes.
 
-The additional [dimension module](../ShieldsKazarinoff/MedianEqualityDimension.lean)
+The additional [dimension module](../../ShieldsKazarinoff/MedianEqualityDimension.lean)
 derives affine independence directly from the positive regular Gram matrix:
 take inner products of a zero-sum affine relation with each centered vertex.
 Each coefficient is multiplied by the positive difference between a diagonal
@@ -218,4 +218,4 @@ impossible for positive total radius in smaller dimension. The source states
 the corresponding strict hierarchy theorem.
 
 Sources: `MedianEqualityFinite`, `MedianEqualitySaturation`,
-`MedianEqualityFaces`, and [MedianEquality](../ShieldsKazarinoff/MedianEquality.lean).
+`MedianEqualityFaces`, and [MedianEquality](../../ShieldsKazarinoff/MedianEquality.lean).

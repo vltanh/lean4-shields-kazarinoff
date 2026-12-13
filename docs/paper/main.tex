@@ -1,0 +1,52 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The sharp Kazarinoff inequality for closed tetrahedral faces},
+  pdfauthor={The-Anh Vu-Le}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\leanfile}[2]{\href{https://github.com/vltanh/lean4-shields-kazarinoff/blob/main/#1}{\lean{#2}}}
+\allowdisplaybreaks[1]
+
+\title{The sharp Kazarinoff inequality for closed tetrahedral faces}
+\author{The-Anh Vu-Le}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let \(P\) belong to a nondegenerate Euclidean tetrahedron. The sum of
+its vertex distances is strictly greater than \(2\sqrt2\) times the sum
+of its distances to the closed triangular faces. The constant is optimal
+even for strictly interior observation points. A quadratic deficit bound
+and a minimum enclosing ball give an analytic supporting-plane proof.
+A variational argument on a compact normalized space transfers the estimate
+to closed faces by determining the projection supports at a maximizer.
+The inequality and sharpness are formalized in Lean 4.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/interior-deficit}
+\input{sections/lower-deficit}
+\input{sections/one-upper-deficit}
+\input{sections/two-upper-deficit}
+\input{sections/deficit-norm}
+\input{sections/supporting-planes}
+\input{sections/weighted-triangle}
+\input{sections/interior-transfer}
+\input{sections/facet-transfer}
+\input{sections/sharpness}
+\input{sections/verification}
+\appendix
+\input{sections/support-restriction}
+\input{references}
+
+\end{document}

@@ -12,5 +12,4 @@ name = "ShieldsKazarinoff"
 
 [[lean_lib]]
 name = "Palomar"
-srcDir = "palomar"
-globs = ["ShieldsKazarinoff.Challenge", "ShieldsKazarinoff.Solution"]
+roots = ["Palomar.Challenge", "Palomar.Solution"]

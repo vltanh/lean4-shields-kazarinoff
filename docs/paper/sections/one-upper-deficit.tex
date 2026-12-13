@@ -1,0 +1,98 @@
+\section{Maxima with one upper coordinate}\label{sec:one-upper-deficit}
+
+Use the deficit-box notation from the preceding lemmas: \(s=\sqrt2\),
+\(K=2s\), \(a_i=K-\beta_j/\beta_k-\beta_k/\beta_j>0\),
+\(\lambda=(a_1+a_2+a_3)/s\), and
+\[
+F(x)=x^TGx+\lambda\sum_i x_i(a_i-x_i),\qquad G\beta=0.
+\]
+Suppose a box maximum has exactly one upper coordinate \(x_i=a_i\),
+and both other coordinates are strictly between zero and their upper bounds.
+We prove \(F<1\), without any ordering assumption on \(\beta_i\).
+
+If \(\lambda\le1\), separate convexity reduces the global maximum to box
+vertices, which are covered separately. Assume \(\lambda>1\) and put
+\(z=\lambda-1>0\). Write \(j,k\) for the two free indices and
+\(c=G_{jk}\). The free-coordinate Hessian at a local maximum makes
+\[
+B=\begin{pmatrix}z&-c\\-c&z\end{pmatrix}
+\]
+positive semidefinite. The free critical equations give the exact identity
+\[
+F(x)=a_i^2+(x_j,x_k)B(x_j,x_k)^T.                 \tag{1}
+\]
+This identity and the argument below also allow singular \(B\).
+
+At a box maximum, the gradient is zero in the free coordinates and
+nonnegative at the upper coordinate. Taking its scalar product with
+\(\beta>0\), and using \(G\beta=0\), gives
+\[
+\beta_jx_j+\beta_kx_k\le D/2,
+\qquad D=\beta_ja_j+\beta_ka_k-\beta_i a_i>0.       \tag{2}
+\]
+The quadratic form in (1) is convex. Its maximum on the positive triangle
+defined by (2) is at a vertex. Consequently
+\[
+F(x)\le a_i^2+
+       \frac{zD^2}{4\min(\beta_j,\beta_k)^2}.      \tag{3}
+\]
+
+Normalize \(\beta_j=b\ge1\), \(\beta_k=1\), and \(\beta_i=r>0\).
+Then \(1\le b<1+s\), and
+\[
+\begin{aligned}
+a_i&=a(b):=2s-b-b^{-1},\\
+D&=2s(b+1-r)-2b/r
+   \le d(b):=2s(b+1)-4\sqrt{sb},\\
+z&\le Z(b):=5-
+   \frac{b+b^{-1}+2\sqrt b+2/\sqrt b}{s}.
+\end{aligned}                                                    \tag{4}
+\]
+
+The second line is the arithmetic and geometric mean inequality applied to \(2sr+2b/r\). The last line is
+the arithmetic and geometric mean inequality applied to
+\((1+1/b)r+(b+1)/r\) in the expression for \(\lambda\).
+For \(b\ge1\), \(a\) and \(Z\) decrease, while \(d\) increases and
+is positive. If the right side \(Z\) is nonpositive, a maximum under
+consideration is impossible because \(z>0\).
+
+Three elementary ranges finish (3):
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Range of \(b\) & Bounds for \(a(b)^2,Z(b),d(b)\) & Bound for \(F\) \\
+\midrule
+\([1,3/2]\) & \(7/10,\ 19/25,\ 5/4\) & \(319/320<1\) \\
+\([3/2,2]\) & \(4/9,\ 3/5,\ 9/5\) & \(4187/4500<1\) \\
+\([2,1+s)\) & \(1/9,\ 1/4,\ 5/2\) & \(289/576<1\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here are exact checks for the caps, to keep the proof independent of decimal
+evaluation. The elementary bounds \(140/99<s<99/70\) follow by squaring.
+They imply
+\[
+(2s-2)^2<7/10,\quad 5-3s<19/25,\quad
+a(3/2)<2/3,\quad a(2)<1/3,\quad Z(2)<1/4.
+\]
+For the first height cap,
+\(d(3/2)=5s-4\sqrt{3s/2}<5/4\): squaring the positive quantities
+reduces it to \(584s>825\), and
+\(2\cdot584^2-825^2=1487>0\).
+For the second,
+\(d(2)=6s-4\sqrt{2s}<9/5\) reduces in the same way to
+\(1340s>1881\), which follows from \(s>140/99\).
+Also
+\[
+Z(3/2)=5-13s/12-5\sqrt3/3<175/297<3/5,
+\]
+using \(s>140/99\) and \(\sqrt3>19/11\).
+Finally,
+\[
+d(1+s)=4(1+s-\sqrt{2+s})<86/35<5/2,
+\]
+because \(s<99/70\) and \(\sqrt{2+s}>9/5\).
+Every displayed cap is thus an elementary rational or squared comparison.
+This proves the strict one-upper bound. \(\square\)

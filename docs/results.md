@@ -3,11 +3,11 @@
 ## Scope and entry point
 
 Import `ShieldsKazarinoff`. The combined tetrahedral declarations are in
-[`ShieldsKazarinoff/Shields.lean`](ShieldsKazarinoff/Shields.lean), and the
+[`ShieldsKazarinoff/Shields.lean`](../ShieldsKazarinoff/Shields.lean), and the
 higher-dimensional declarations are in
-[`ShieldsKazarinoff/ShieldsGeneral.lean`](ShieldsKazarinoff/ShieldsGeneral.lean). The sharp
+[`ShieldsKazarinoff/ShieldsGeneral.lean`](../ShieldsKazarinoff/ShieldsGeneral.lean). The sharp
 vertex-to-face declarations are in
-[`ShieldsKazarinoff/Main.lean`](ShieldsKazarinoff/Main.lean).
+[`ShieldsKazarinoff/Main.lean`](../ShieldsKazarinoff/Main.lean).
 
 With `D0` the sum of four vertex distances, `D1` the sum of six closed-edge
 distances, and `D2` the sum of four closed-triangular-face distances, the
@@ -149,7 +149,7 @@ endpoint face size `m=N-1`. See the
 ## Toolchain
 
 - Lean and Mathlib use the `v4.37.0-rc2` release.
-- The [Lake manifest](lake-manifest.json) pins the exact dependency commits.
+- The [Lake manifest](../lake-manifest.json) pins the exact dependency commits.
 
 ## Research claims outside the Lean development
 
@@ -161,5 +161,5 @@ coefficient is open in the research program. The explicit regular median
 model uses `ℝ^N` and has affine dimension `N-1`. The vertex-to-edge
 sharpness construction for an `n`-simplex uses `ℝ^n`.
 
-See [prior work](docs/ShieldsKazarinoff/PRIOR_WORK.md) for attribution and
+See [prior work](prior-work.md) for attribution and
 comparisons with the literature.
