@@ -1,4 +1,5 @@
 import ShieldsKazarinoff.ShieldsFacetRefinement
+import ShieldsKazarinoff.ShieldsFacetNineQuarters
 import ShieldsKazarinoff.OptimalEdgeFaceSharpnessBoundary
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
@@ -8,7 +9,7 @@ import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 
 This module defines the best universal coefficient from actual geometric
 inequalities, proves that it is itself admissible, and supplies the bracket
-`203/100 ≤ κ ≤ 5/2`. The upper bound holds even for strictly interior points.
+`9/4 ≤ κ ≤ 5/2`. The upper bound holds even for strictly interior points.
 The weak universal inequality has the same admissible constants on the
 closed and strictly interior domains.
 
@@ -85,16 +86,20 @@ lemma coefficient_203_admissible : (203 / 100 : ℝ) ∈ admissibleCoefficients 
   intro V hV P hP
   exact (shields_edge_face_203 V hV P hP).le
 
+lemma coefficient_nine_quarters_admissible : (9 / 4 : ℝ) ∈ admissibleCoefficients := by
+  intro V hV P hP
+  exact shields_edge_face_nine_quarters V hV P hP
+
 lemma admissible_nonempty : admissibleCoefficients.Nonempty :=
-  ⟨203 / 100, coefficient_203_admissible⟩
+  ⟨9 / 4, coefficient_nine_quarters_admissible⟩
 
 lemma admissible_bddAbove : BddAbove admissibleCoefficients := by
   refine ⟨5 / 2, ?_⟩
   intro c hc
   exact edge_face_universal_coefficient_le_five_halves c hc
 
-theorem optimalCoefficient_lower : (203 / 100 : ℝ) ≤ optimalCoefficient :=
-  le_csSup admissible_bddAbove coefficient_203_admissible
+theorem optimalCoefficient_lower : (9 / 4 : ℝ) ≤ optimalCoefficient :=
+  le_csSup admissible_bddAbove coefficient_nine_quarters_admissible
 
 theorem optimalCoefficient_upper : optimalCoefficient ≤ (5 / 2 : ℝ) :=
   csSup_le admissible_nonempty (fun c hc =>
@@ -122,7 +127,7 @@ theorem interiorBound_iff_le_optimal (c : ℝ) : InteriorBound c ↔ c ≤ optim
 
 /-- The current global bracket, with an exact upper obstruction. -/
 theorem optimalCoefficient_interval :
-    (203 / 100 : ℝ) ≤ optimalCoefficient ∧ optimalCoefficient ≤ (5 / 2 : ℝ) :=
+    (9 / 4 : ℝ) ≤ optimalCoefficient ∧ optimalCoefficient ≤ (5 / 2 : ℝ) :=
   ⟨optimalCoefficient_lower, optimalCoefficient_upper⟩
 
 /-- OPEN: the proposed unrestricted optimal lower inequality. -/

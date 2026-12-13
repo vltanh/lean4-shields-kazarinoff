@@ -1,8 +1,8 @@
 # PR #3: determine the optimal edge–face coefficient
 
-Research and uncompiled Lean draft, 2026-12-12. This work is based on
-PR #2's unrestricted `2.03` inequality. The unrestricted optimum is **not
-yet determined**.
+Research and uncompiled Lean draft, 2026-12-12. This work improves
+PR #2's unrestricted `2.03` inequality to **`9/4 = 2.25`**. The
+unrestricted optimum is **not yet determined**.
 
 ## 1. Exact question
 
@@ -20,10 +20,10 @@ $$
 \kappa=\inf_{T,P}\frac{E(T,P)}{F(T,P)}.
 $$
 
-The existing lower theorem and the new explicit upper obstruction give
+The new unrestricted lower theorem and explicit upper obstruction give
 
 $$
-\boxed{\frac{203}{100}\leq\kappa\leq\frac52.}
+\boxed{\frac94\leq\kappa\leq\frac52.}
 $$
 
 The proposed optimal value is `5/2`. To establish it, the remaining task is
@@ -104,7 +104,29 @@ boundary. The regular tetrahedron has an interior local minimum at its
 center. A proof that simply moves an arbitrary observation point to the
 boundary would require an additional argument that is presently missing.
 
-## 5. Current lower-bound attack and barriers
+## 5. New unrestricted lower bound: 9/4
+
+The [complete analytic proof](edge_face_nine_quarters.md) establishes
+`E ≥ (9/4) F` on the entire closed tetrahedron. It has three main steps.
+
+1. Normalize a balancing relation of the four unit nearest-facet normals:
+   `sum alpha_i = 1` and `sum alpha_i u_i = 0`. Opposite pairs have equal
+   norm denominators `d_1,d_2,d_3`. An explicit algebraic form of Hlawka's
+   inequality gives `d_1+d_2+d_3 ≤ 1`.
+2. For each pair, both the original and swapped balancing coefficients
+   give genuine unit dual vectors. Their larger evaluation bounds the
+   corresponding edge distance below. Four elementary scalar inequalities
+   prove the required lower bound on every nonempty indicator-height set.
+3. Order the four arbitrary nonnegative heights. Their exact decomposition
+   into four nested indicator sets transfers the cut bounds to all heights.
+
+The argument uses exact norm identities, Cauchy–Schwarz, and elementary
+square-root estimates. No interval search or external verification program
+is a premise. The public Lean draft theorem
+`shields_edge_face_nine_quarters` derives the bound from the actual geometric
+hypotheses; it does not assume the scalar cuts or a final inequality certificate.
+
+## 6. The remaining 5/2 target and its boundaries
 
 Actual nearest points of closed facets supply enclosing unit normals
 `u_i` and facet heights `h_i≥0`. For each complementary edge, the closed-edge
@@ -132,7 +154,21 @@ not the proposed inequality.
 
 No numerical search is used as a proof of the unrestricted target.
 
-The geometric attack note proves the strict `5/2` inequality for a complete
+The [new geometric closure note](global_geometric_closure.md) proves `5/2`
+whenever the four normals admit an enclosing pair or enclosing triple.
+This includes every coplanar enclosing configuration and an enclosing
+triple with an arbitrary, possibly oblique, fourth normal. For the oblique
+case, an explicit matrix positivity argument reduces to printed polynomial
+identities with nonnegative coefficients on two cones. Their polynomial
+component is also included as an uncompiled Lean draft.
+
+Thus the abstract target is still open only for four normals spanning
+three dimensions and strictly enclosing zero, with three or four positive
+heights. This is a boundary in **normal-configuration space**. It must not
+be confused with the observation point lying on a tetrahedron face;
+the latter can still produce a full-dimensional positive normal basis.
+
+The earlier geometric attack note proves the strict `5/2` inequality for a complete
 two-parameter family with three equivalent side normals and an axial
 fourth normal. Its hand proof uses Cauchy–Schwarz and an explicit cubic
 polynomial identity. It also gives an exhaustive Gram-matrix and
@@ -140,23 +176,41 @@ projection-support reduction with `3^6 7^4 = 1,750,329` raw support
 assignments. Those polynomial cases remain undispatched; the reduction is
 not a certified enumeration or an unrestricted proof.
 
-## 6. Source map and status
+The [full-dimensional attack note](global_halfspace_closure.md) records
+the critical-point equations and their remaining compatibility gap. It
+also gives an exact nondegenerate configuration showing that the fifteen
+cut certificates used for `9/4` cannot all be upgraded to `5/2`, even after
+imposing the exact squared-norm identity. This is an obstruction to that
+proof route, not a counterexample to the proposed geometric inequality.
+The [dual-certificate note](global_challenge.md) records a different
+sufficient scalar target, which remains unproved.
+
+## 7. Source map and status
 
 | File | Scope |
 |---|---|
 | [OptimalEdgeFaceSharpness](../ShieldsKazarinoff/OptimalEdgeFaceSharpness.lean) | Explicit strictly interior obstruction to every `c>5/2` |
 | [OptimalEdgeFaceSharpnessBoundary](../ShieldsKazarinoff/OptimalEdgeFaceSharpnessBoundary.lean) | Exact edge/vertex-domain optimum |
 | [OptimalEdgeFace](../ShieldsKazarinoff/OptimalEdgeFace.lean) | Genuine optimal coefficient, bracket, interior/closed equivalence, and explicitly open target definitions |
+| [ShieldsFacetNineQuarters](../ShieldsKazarinoff/ShieldsFacetNineQuarters.lean) | Unrestricted `9/4` theorem for the actual closed tetrahedron |
+| [NineQuartersCuts](../ShieldsKazarinoff/NineQuartersCuts.lean) | All four scalar cut classes and their exact ordered-height assembly |
+| [NineQuartersGeometry](../ShieldsKazarinoff/NineQuartersGeometry.lean) | Actual dual pair vectors, positive denominators, and permutation identities |
+| [Hlawka](../ShieldsKazarinoff/Hlawka.lean) | Classical algebraic norm inequality and balanced-normal form |
+| [EnclosingTrianglePolynomial](../ShieldsKazarinoff/EnclosingTrianglePolynomial.lean) | Explicit polynomial component of the normal-boundary `5/2` hand proof |
+| [Unrestricted 9/4 hand proof](edge_face_nine_quarters.md) | Complete new global lower-bound argument |
+| [Normal-boundary 5/2 proof](global_geometric_closure.md) | Coplanar normals and an enclosing triple with arbitrary fourth normal |
 | [Sharpness proof](optimal_edge_face_sharpness.md) | Full elementary construction and estimates |
 | [Halfspace attack](optimal_halfspace_attack.md) | Exact pair formulas and analytical barriers |
 | [Geometric attack](optimal_geometry_attack.md) | Hand proof for an axial family, exact failed-shortcut example, and exhaustive projection-support reduction with unresolved cases |
 
 All Lean files remain uncompiled. No Lean, Lake, elaboration, build, tests,
-or CI were run. The lower endpoint `2.03` inherits PR #2's draft proof and
-its verification status. Neither the new source nor the attack notes claim
+or CI were run. The lower endpoint `9/4` has a complete hand proof and
+source draft, without kernel verification. The `5/2` normal-boundary
+geometric assembly remains a hand proof, with its polynomial component
+drafted separately. Neither the new source nor the attack notes claim
 an independently checked resolution of the unrestricted sharp problem.
 
-## 7. Literature scope
+## 8. Literature scope
 
 [Klee's K18](https://sites.math.washington.edu/~reu/papers/2010/mark/Unsolved_Problems_In_Intuitive_Geometry.pdf#page=54)
 explicitly lists the edge–face question `D1>2D2` separately from the
@@ -169,3 +223,9 @@ did not locate a primary-source proof of the proposed unrestricted sharp
 coefficient. That search result is not a claim that none exists. Historical
 priority remains provisional. The earlier repository's literature audit
 and attribution remain in force; no new priority claim is made here.
+
+The Hlawka inequality is classical. The elementary algebraic proof used
+in the new source is reproduced in Marinescu and Niculescu,
+[A New Look at the Hornich–Hlawka Inequality](https://doi.org/10.1007/s00025-025-02464-9)
+(2025), §1. Its use here does not imply a novelty claim for the resulting
+constant without a separate historical comparison.

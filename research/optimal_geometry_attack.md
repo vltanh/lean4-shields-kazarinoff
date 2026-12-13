@@ -4,6 +4,10 @@ Research note, 2026-12-12. The unrestricted lower bound `D1 ≥ (5/2) D2`
 is **not proved here**. This note gives exact reductions and a concrete
 obstruction that should guide that proof. No Lean compiler or build was run.
 
+Subsequent work proves the unrestricted coefficient [`9/4`](edge_face_nine_quarters.md)
+and closes [`5/2` on the normal-enclosure boundary](global_geometric_closure.md).
+The [current target note](optimal_edge_face_target.md) gives the resulting scope.
+
 ## 1. The observation point cannot simply be pushed to the boundary
 
 For a regular tetrahedron the sum of distances to its supporting face

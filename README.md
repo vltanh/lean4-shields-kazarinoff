@@ -5,17 +5,19 @@ Research drafts for the distance inequalities in Klee's problem K18 and their ge
 ## Status (2026-12-12)
 
 **PR #3 work: the optimal edge–face coefficient.** The target is `5/2`,
-with current draft bracket `2.03 ≤ κ ≤ 2.5`. New explicit strictly interior
-examples rule out every coefficient above `5/2`, and the coefficient is
-proved optimal on the edge/vertex observation domain. A separate hand
-proof establishes the `5/2` lower inequality for a full axial family. The unrestricted
-`5/2` lower inequality remains open. See the
+with current draft bracket **`9/4 ≤ κ ≤ 5/2`**. A new unrestricted analytic
+proof raises the lower bound from `2.03` to `2.25`; its complete Lean source
+draft is included. Explicit strictly interior examples rule out every
+coefficient above `5/2`, which is proved optimal on the edge/vertex observation
+domain. A separate hand proof establishes `5/2` for every boundary
+configuration of the enclosing normals. The unrestricted `5/2` lower
+inequality remains open for full-dimensional positive normal bases. See the
 [exact target, new results, and remaining gap](research/optimal_edge_face_target.md).
 
 | Problem | Current status |
 |---|---|
 | K18(ii), Shields: vertex–edge | Complete analytic and uncompiled Lean drafts of `D1 < D0`, including boundary points, arbitrary real vertex weights, and optimality of the coefficient `1`. |
-| K18(iii), Shields–Kazarinoff: edge–face | Complete analytic and uncompiled Lean drafts of `2 D2 < D1`, strengthened to `2.03 D2 < D1`, including boundary points. Optimality of `2.03` is not claimed. |
+| K18(iii), Shields–Kazarinoff: edge–face | Complete analytic and uncompiled Lean drafts of `(9/4) D2 ≤ D1`, including boundary points, improving the earlier strict `2.03` bound. The optimal coefficient lies in `[9/4,5/2]`; its exact value remains open. |
 | K18(i), Kazarinoff: vertex–face | Complete analytic proof draft of the sharp inequality `D0 > 2sqrt(2) D2`, for every point of every nondegenerate tetrahedron, including boundary points and distances to actual closed triangular faces. No computational proof dependency. |
 
 **Start with the [complete unrestricted hand proof](research/unrestricted_hand_proof.md).** It contains all proof obligations in one document: the deficit norm theorem, explicit quadratic and polynomial estimates, the minimum-enclosing-ball construction, the classical circumcenter case, the closed-face transfer, strictness, and sharpness.
@@ -33,7 +35,8 @@ hierarchy with its converse equality classification, and centroid refinements.
 - [Sharp vertex–face statements](ShieldsKazarinoff/Main.lean).
 - [Shields vertex–edge theorem](ShieldsKazarinoff/ShieldsVertexEdge.lean) and [sharpness](ShieldsKazarinoff/ShieldsVertexSharpness.lean).
 - [Shields edge–face theorem](ShieldsKazarinoff/ShieldsFacetBounds.lean).
-- [Uniform 2.03 refinement](ShieldsKazarinoff/ShieldsFacetRefinement.lean) and its [elementary height lemma](ShieldsKazarinoff/ShieldsFacetHeight.lean).
+- [Unrestricted 9/4 refinement](ShieldsKazarinoff/ShieldsFacetNineQuarters.lean), its [four cut inequalities](ShieldsKazarinoff/NineQuartersCuts.lean), [geometric certificates](ShieldsKazarinoff/NineQuartersGeometry.lean), and [Hlawka norm inequality](ShieldsKazarinoff/Hlawka.lean).
+- [Earlier strict 2.03 refinement](ShieldsKazarinoff/ShieldsFacetRefinement.lean) and its [elementary height lemma](ShieldsKazarinoff/ShieldsFacetHeight.lean).
 - [Geometric-median hierarchy](ShieldsKazarinoff/MedianHierarchy.lean), [regular equality](ShieldsKazarinoff/MedianRegular.lean), and [explicit sharpness](ShieldsKazarinoff/MedianSharpness.lean).
 - [Centroid variance refinement](ShieldsKazarinoff/CentroidEdges.lean).
 - [Higher-dimensional public statements](ShieldsKazarinoff/ShieldsGeneral.lean).
@@ -41,6 +44,7 @@ hierarchy with its converse equality classification, and centroid refinements.
 - [Closed codimension-two versus facet inequality](ShieldsKazarinoff/ShieldsFacetGeneral.lean) and [boundary strengthening](ShieldsKazarinoff/ShieldsFacetGeneralBoundary.lean).
 - [Converse median equality classification](ShieldsKazarinoff/MedianEquality.lean).
 - [Optimal edge–face coefficient and open target](ShieldsKazarinoff/OptimalEdgeFace.lean), [interior upper obstruction](ShieldsKazarinoff/OptimalEdgeFaceSharpness.lean), and [exact edge-domain optimum](ShieldsKazarinoff/OptimalEdgeFaceSharpnessBoundary.lean).
+- [Explicit enclosing-triangle polynomial certificate](ShieldsKazarinoff/EnclosingTrianglePolynomial.lean): the polynomial component of the normal-boundary `5/2` hand proof; the matrix and geometric transfer are not yet drafted in Lean.
 - [Formalization scope, module map, and verification status](FORMALIZATION_STATUS.md).
 - [Complete source directory](ShieldsKazarinoff).
 - [Project entry point](ShieldsKazarinoff.lean), [dependency pin](lakefile.toml), and [Lean toolchain](lean-toolchain).
@@ -117,6 +121,9 @@ explains the source statements and the equality argument at `m=N-1`.
 - [Analytic core](research/analytic_core.md): spectral and exact weighted angular inequalities, sharp all-dimensional vertex–edge inequality, codimension-two versus facet inequality.
 - [Geometric median hierarchy](research/geometric_median_hierarchy.md): sharp bounds for every face dimension at a geometric median, equality characterization, centroid and near-median refinements.
 - [Edge–facet refinements](research/edge_facet_refinements.md): analytic 2.03 coefficient, height-dependent remainder, sharp boundary hierarchy, and reciprocal halfspace formulation.
+- [Unrestricted 9/4 proof](research/edge_face_nine_quarters.md): Hlawka's inequality, explicit square-root estimates for four cut classes, and transfer to actual closed edges.
+- [Normal-boundary 5/2 proof](research/global_geometric_closure.md): coplanar enclosure and an enclosing triple with an arbitrary fourth normal. This normal-space boundary is different from the observation point lying on a tetrahedron face.
+- [Remaining full-dimensional target](research/global_halfspace_closure.md) and [dual-certificate barriers](research/global_challenge.md): precise unresolved steps, without claiming an unrestricted sharp proof.
 - [Vertex–facet edge theorem](research/edge_vertex_facet.md): sharp higher-dimensional edge inequality for closed facets, extending Clark's supporting-plane result with endpoint checks.
 - [Closed-face transfer](research/closed_face_transfer.md): interior stationary elimination, analytic facet theorem, compactness, and the superseded verification ledger.
 - [Historical attack note](research/archive/closed_face_unrestricted_attack.md): earlier partial reductions; retained as an archive, with current status superseding its progress descriptions.

@@ -8,7 +8,7 @@ establish that Lean accepts these scripts.
 
 ## Source inventory
 
-The delivered draft contains **95 Lean files and 19,620 source lines**.
+The delivered draft contains **100 Lean files and 21,633 source lines**.
 The delivered draft contains explicit proof scripts for all three original
 tetrahedral inequalities, their boundary cases, and the additional results
 listed below. Every formerly isolated proof obligation in those statements
@@ -74,6 +74,7 @@ Additional public results:
 | `vertex_edge_bound_iff` | A universal upper coefficient for `D1 / D0` works exactly when it is at least one |
 | `shields_edge_face_strict` | `2 D2 < D1` for the actual closed edges and faces |
 | `shields_edge_face_203`, `all_three_strengthened` | Uniform strict improvement to `2.03 D2 < D1`, with all three inequalities in one statement |
+| `shields_edge_face_nine_quarters` | New unrestricted bound `(9/4) D2 ≤ D1` for actual closed edges and facets, including boundary observation points |
 | `shields_both`, `all_three_closed_inequalities` | Combined statements of the original problems |
 | `Angular.tetra_energy_le`, `Angular.tetra_energy_lt` | Actual enclosing half-angle kernel inequality, including zero weights |
 | `Median.geometricMedian_faceDistanceSum_le` | All indexed face sizes at an actual geometric median, in any finite-dimensional real inner-product space |
@@ -97,8 +98,11 @@ Additional public results:
 | `edge_face_interior_upper_obstruction`, `edge_face_universal_coefficient_le_five_halves` | Explicit interior tetrahedra rule out every universal edge–face coefficient above `5/2` |
 | `edge_supported_bound_iff` | On the edge/vertex observation domain, a coefficient works exactly when it is at most `5/2` |
 | `OptimalEdgeFace.universalBound_iff_interiorBound` | The weak universal coefficient is unchanged by excluding boundary points |
-| `OptimalEdgeFace.optimalCoefficient_interval` | The actual optimal universal coefficient lies in `[203/100,5/2]` |
+| `OptimalEdgeFace.optimalCoefficient_interval` | The actual optimal universal coefficient lies in `[9/4,5/2]` |
 | `OptimalEdgeFace.optimalCoefficient_admissible` | The supremum of all valid coefficients is itself valid; this does not assert geometric equality attainment |
+| `Hlawka.hlawka`, `Hlawka.balanced_unit_pair_norm_sum_le_one` | Classical algebraic norm inequality and its normalized balanced-four-vector instance |
+| `NineQuarters.ordered_weighted_bound` | Four scalar cut classes imply the lower bound for arbitrary ordered nonnegative heights |
+| `EnclosingTrianglePolynomial.ordered_triangle_certificate` | Explicit polynomial part of the normal-enclosure-boundary `5/2` proof; no geometric `5/2` theorem is asserted by this declaration |
 
 These are draft declarations, not claims of kernel verification.
 
@@ -128,6 +132,9 @@ These are draft declarations, not claims of kernel verification.
 | `ShieldsVertexEdge`, `ShieldsVertexSharpness` | Both arbitrary-weight and strict unweighted vertex–edge inequalities; explicit interior sharpness |
 | `ShieldsFacetIndexing`, `HalfspaceBounds`, `ShieldsFacetGeometry`, `ShieldsFacetBounds` | Complementary faces; actual closest-point normals; zero-height normals; ray-exit enclosure; two-halfspace bounds; the edge–face theorem |
 | `ShieldsFacetHeight`, `ShieldsFacetRefinement` | Two elementary square-root chord bounds, normalized height spread, an obtuse-normal estimate, and the uniform `2.03` improvement |
+| `Hlawka`, `NineQuartersCuts` | Algebraic Hlawka identity, four explicit scalar cut inequalities, and nested height decomposition |
+| `NineQuartersGeometry`, `ShieldsFacetNineQuarters` | Genuine pair dual vectors, positive denominators, sorting, and the unrestricted actual closed-edge bound with coefficient `9/4` |
+| `EnclosingTrianglePolynomial` | Printed positive polynomial expansions for the enclosing-triangle determinant certificate; the matrix and geometric assembly remain a hand proof |
 | `MedianBalance`, `MedianFaces`, `MedianSampling`, `MedianHierarchy` | Genuine minimizers and unit-ball subgradients, reciprocal-radius face witnesses, exact finite sampling identities, and the hierarchy |
 | `MedianRegular`, `MedianSharpness` | Exact closed-face distances for a regular Gram configuration, explicit standard simplex, and a regular tetrahedron in three dimensions |
 | `CentroidFacets`, `CentroidEdges`, `Shields` | Barycentric certificates, centroid variance, and the final common entry point |
@@ -172,6 +179,23 @@ finish the contradiction. This avoids both the exact weighted angular
 maximum and a finite enumeration of the height polytope. Every endpoint
 comparison is an exact rational square comparison printed in the source.
 
+The new `9/4` proof uses two Cauchy–Schwarz certificates for each pair of
+normals. Hlawka's identity bounds the sum of the three opposite-pair norm
+denominators by one. Four elementary cut inequalities then control all
+fifteen nonempty subsets of the four heights. Sorting the heights gives an
+exact positive combination of four nested cuts. The geometric module
+derives every scalar hypothesis from actual nearest-facet normals and
+transfers the pair certificates to the actual closed-edge distances.
+The public theorem assumes only a nondegenerate tetrahedron and an
+observation point in its closed convex hull.
+
+The separate normal-enclosure-boundary `5/2` hand proof is in
+[`research/global_geometric_closure.md`](research/global_geometric_closure.md).
+Its explicit degree-eighteen determinant certificate is drafted in Lean;
+the matrix positivity, star inequalities, and geometric transfer are not
+yet assembled there. This boundary concerns the enclosing normal
+configuration, not the location of the observation point on the tetrahedron.
+
 The all-cardinality angular proof deletes just one index at a boundary
 maximum, so its induction uses a single column estimate and one scalar
 square. The Hessian trace is taken in the actual linear span; no extra
@@ -209,9 +233,10 @@ sharpness constructions, and higher-dimensional edge-observation
 vertex–facet theorem remain research notes. The tetrahedral edge-domain
 sharpness now has explicit uncompiled source. The optimal unrestricted
 edge–face coefficient is still unresolved: the new source proves the
-bracket `[2.03,2.5]` and the upper obstruction even for interior points.
+bracket `[2.25,2.5]` and the upper obstruction even for interior points.
 `FiveHalvesTarget` and `StrictFiveHalvesTarget` are definitions of open
-propositions, not asserted proofs. The explicit general median attainment model remains in
+propositions, not asserted proofs. The full-dimensional positive-normal-basis
+case at `5/2` remains unresolved. The explicit general median attainment model remains in
 `ℝ^N`; a separate isometric realization in `ℝ^(N-1)` is not supplied.
 
 Compilation may reveal syntax, elaboration, API, or tactic failures, and

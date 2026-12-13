@@ -4,6 +4,11 @@ Research note for PR #3. All arguments in this note are analytic. No Lean
 compiler, build, tests, or CI were run. The unrestricted lower bound `5/2`
 is **not proved here**.
 
+For subsequent progress, see the [unrestricted `9/4` proof](edge_face_nine_quarters.md),
+the [normal-boundary `5/2` proof](global_geometric_closure.md), and the
+[remaining full-dimensional gap](global_halfspace_closure.md). The reductions
+and failed certificates below are retained as earlier parts of the attack.
+
 ## 1. The precise sufficient target
 
 Let `u₁,…,u₄` be unit vectors in a real Euclidean space, with zero in their

@@ -1,3 +1,4 @@
 import ShieldsKazarinoff.Shields
 import ShieldsKazarinoff.ShieldsGeneral
 import ShieldsKazarinoff.OptimalEdgeFace
+import ShieldsKazarinoff.EnclosingTrianglePolynomial
