@@ -12,6 +12,15 @@ not assume that a general minimum has this symmetry. The fixed-core
 smallest-pivot proposal has been refuted by an exact example. The global
 bracket remains `[9/4,5/2]`.
 
+**Further global reduction.** A complete analytic argument now shows that
+the optimal coefficient is the same for closed-facet distances and for
+supporting-plane distances, keeping the actual closed-edge numerator.
+The [new transfer proof](generic_geometry.md) handles both interior and
+facet-boundary observation points. A small vertex-distance penalty supplies
+compactness, so the argument does not assume the unpenalized infimum is
+attained. The unrestricted supporting-plane `5/2` inequality is still
+unproved; this reduction does not change the bracket.
+
 ## 1. Exact question
 
 For a nondegenerate tetrahedron `T` and `P` in its closed convex hull, set
@@ -206,6 +215,26 @@ point, equal heights also force regularity, whose ratio is larger than
 `5/2`. No argument yet reduces a generic unequal-height, unequal-weight
 minimum to either of these proved cases.
 
+There is now a separate exact geometric reduction. For each `0<C<=5/2`,
+a universal inequality `E>=C H_pl` with actual closed edges and supporting
+face planes is equivalent to `E>=C H_cl` with actual closed facets.
+Its proof minimizes `(E+epsilon R)/H_cl`, where `R` is the vertex-distance
+sum. The positive penalty bounds every vertex after `H_cl=1` normalization.
+Off-diagonal stress identities and an endpoint-valid Gram obstruction
+force every positive facet foot to be interior at a minimizing configuration.
+This includes a point in the relative interior of a facet, using its inward
+one-sided derivative. Degenerate configurations and edge/vertex observation
+points have at most two positive facet distances and already satisfy `5/2`.
+See [the complete proof](generic_geometry.md), Sections 8–11.
+
+The two-halfspace target above remains a sufficient, stronger relaxation.
+The new equivalence does not identify distances to closed edges with
+distances to their supporting lines or with the two-halfspace distances.
+The proof also transfers a mixed numerator `aE+bR`, with nonnegative
+`a,b` not both zero, for every `0<C<=(5/2)a+2sqrt(2)b`.
+This is an established transfer range, not the claimed optimal value
+for a mixed numerator; see Section 13 of the same note.
+
 ## 7. Source map and status
 
 | File | Scope |
@@ -218,10 +247,12 @@ minimum to either of these proved cases.
 | [NineQuartersGeometry](../ShieldsKazarinoff/NineQuartersGeometry.lean) | Actual dual pair vectors, positive denominators, and permutation identities |
 | [Hlawka](../ShieldsKazarinoff/Hlawka.lean) | Classical algebraic norm inequality and balanced-normal form |
 | [EnclosingTrianglePolynomial](../ShieldsKazarinoff/EnclosingTrianglePolynomial.lean) | Explicit polynomial component of the normal-boundary `5/2` hand proof |
+| [EdgeFaceTransferAlgebra](../ShieldsKazarinoff/EdgeFaceTransferAlgebra.lean) | Endpoint displacement and exact two-by-two Gram obstruction; scalar component only |
 | [Unrestricted 9/4 hand proof](edge_face_nine_quarters.md) | Complete new global lower-bound argument |
 | [Normal-boundary 5/2 proof](global_geometric_closure.md) | Coplanar normals and an enclosing triple with arbitrary fourth normal |
 | [Two-pair theorem](two_pair_five_halves.md) | Complete sharp `5/2` proof for independent pair tilts and paired heights, with actual tetrahedral realization |
 | [Paired-weight symmetrization](paired_weight_five_halves.md) | Arbitrary heights and pair-plane angles under paired balancing coefficients; polar reformulation and exact edge-relaxation audit |
+| [Edge-numerator closed-face transfer](generic_geometry.md) | Complete analytic transfer to supporting face planes, with actual closed edges, compactness, and facet-boundary observation points |
 | [Exact certificate counterexamples](certificate_counterexamples.md) | Refutation of the fixed-core proposal and of the five-witness union; explicit repair of the first configuration |
 | [Sharpness proof](optimal_edge_face_sharpness.md) | Full elementary construction and estimates |
 | [Halfspace attack](optimal_halfspace_attack.md) | Exact pair formulas and analytical barriers |
@@ -233,7 +264,9 @@ source draft, without kernel verification. The `5/2` normal-boundary
 geometric assembly remains a hand proof, with its polynomial component
 drafted separately. The new two-pair theorem and paired-weight
 symmetrization are analytic research proofs, not additional Lean
-declarations. Neither the new source nor the attack notes claim
+declarations. The new edge-numerator transfer is also a hand proof;
+`EdgeFaceTransferAlgebra.lean` drafts only its endpoint Gram component.
+Neither the new source nor the attack notes claim
 an independently checked resolution of the unrestricted sharp problem.
 
 ## 8. Literature scope

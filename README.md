@@ -14,7 +14,20 @@ configuration of the enclosing normals. The unrestricted `5/2` lower
 inequality remains open for full-dimensional positive normal bases. See the
 [exact target, new results, and remaining gap](research/optimal_edge_face_target.md).
 
-**Latest attack:** the `5/2` bound is now proved analytically whenever the
+**Latest result:** the optimal edge–face coefficient is unchanged when
+closed triangular facets are replaced by their supporting planes, while
+the six edge distances remain distances to actual closed segments. The
+[complete analytic transfer](research/generic_geometry.md) uses a small
+vertex-distance penalty to obtain a compact minimum and eliminate every
+partial facet projection, including when the observation point is on a
+facet. It does not prove the remaining supporting-plane inequality at
+`5/2`; the global bracket is unchanged. The endpoint Gram algebra has an
+uncompiled Lean draft; the full new transfer remains a hand proof.
+The same argument transfers a numerator `a D1 + b D0`, for `a,b>=0`,
+through every coefficient `C <= (5/2)a + 2sqrt(2)b`; this is a transfer
+range, not a determination of the mixed numerator's optimal coefficient.
+
+The `5/2` bound is also proved analytically whenever the
 positive balancing coefficients of the four normals occur in two equal
 pairs, for arbitrary heights and arbitrary pair-plane angle. The proof
 uses a valid symmetrization. The proposed fixed-core smallest-pivot
@@ -53,6 +66,7 @@ hierarchy with its converse equality classification, and centroid refinements.
 - [Converse median equality classification](ShieldsKazarinoff/MedianEquality.lean).
 - [Optimal edge–face coefficient and open target](ShieldsKazarinoff/OptimalEdgeFace.lean), [interior upper obstruction](ShieldsKazarinoff/OptimalEdgeFaceSharpness.lean), and [exact edge-domain optimum](ShieldsKazarinoff/OptimalEdgeFaceSharpnessBoundary.lean).
 - [Explicit enclosing-triangle polynomial certificate](ShieldsKazarinoff/EnclosingTrianglePolynomial.lean): the polynomial component of the normal-boundary `5/2` hand proof; the matrix and geometric transfer are not yet drafted in Lean.
+- [Endpoint Gram algebra](ShieldsKazarinoff/EdgeFaceTransferAlgebra.lean): the scalar obstruction used by the new edge-numerator transfer; the full transfer is not yet drafted in Lean.
 - [Formalization scope, module map, and verification status](FORMALIZATION_STATUS.md).
 - [Complete source directory](ShieldsKazarinoff).
 - [Project entry point](ShieldsKazarinoff.lean), [dependency pin](lakefile.toml), and [Lean toolchain](lean-toolchain).
@@ -62,8 +76,10 @@ the four vertices, convex hulls for the actual closed edges and triangular
 faces, and `Metric.infDist`. All three strict inequalities include every
 boundary point. Both the vertex–edge and vertex–face constants have explicit
 interior sharpness families and characterizations of admissible constants.
-The supporting-plane/closed-face transfer equivalence holds for
-`0 < c ≤ 2sqrt(2)`.
+The vertex-numerator supporting-plane/closed-face transfer equivalence
+holds for `0 < c ≤ 2sqrt(2)`. The new edge-numerator transfer holds for
+`0 < c ≤ 5/2` as an analytic proof, with only its endpoint Gram component
+included in the Lean source.
 
 **This is an uncompiled draft. No Lean compiler, Lake build, tests, or CI were
 run.** Reading the scripts and auditing their structure does not establish
@@ -134,6 +150,7 @@ explains the source statements and the equality argument at `m=N-1`.
 - [Remaining full-dimensional target](research/global_halfspace_closure.md) and [dual-certificate barriers](research/global_challenge.md): precise unresolved steps, without claiming an unrestricted sharp proof.
 - [Sharp two-pair theorem](research/two_pair_five_halves.md) and [paired-weight symmetrization](research/paired_weight_five_halves.md): a complete analytic `5/2` proof under paired balancing coefficients, including arbitrary heights.
 - [Exact certificate obstructions](research/certificate_counterexamples.md): the fixed-core proposal and the union of five simple witnesses can fail, with no counterexample to the geometric inequality asserted.
+- [Edge-numerator closed-face transfer](research/generic_geometry.md): negative stress, endpoint Gram obstruction, penalized interior and facet stationary theorems, compactness, and equality of the closed-facet and supporting-plane optimal coefficients.
 - [Vertex–facet edge theorem](research/edge_vertex_facet.md): sharp higher-dimensional edge inequality for closed facets, extending Clark's supporting-plane result with endpoint checks.
 - [Closed-face transfer](research/closed_face_transfer.md): interior stationary elimination, analytic facet theorem, compactness, and the superseded verification ledger.
 - [Historical attack note](research/archive/closed_face_unrestricted_attack.md): earlier partial reductions; retained as an archive, with current status superseding its progress descriptions.

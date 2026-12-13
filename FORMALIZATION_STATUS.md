@@ -8,7 +8,7 @@ establish that Lean accepts these scripts.
 
 ## Source inventory
 
-The delivered draft contains **100 Lean files and 21,633 source lines**.
+The delivered draft contains **101 Lean files and 21,746 source lines**.
 The delivered draft contains explicit proof scripts for all three original
 tetrahedral inequalities, their boundary cases, and the additional results
 listed below. Every formerly isolated proof obligation in those statements
@@ -103,6 +103,7 @@ Additional public results:
 | `Hlawka.hlawka`, `Hlawka.balanced_unit_pair_norm_sum_le_one` | Classical algebraic norm inequality and its normalized balanced-four-vector instance |
 | `NineQuarters.ordered_weighted_bound` | Four scalar cut classes imply the lower bound for arbitrary ordered nonnegative heights |
 | `EnclosingTrianglePolynomial.ordered_triangle_certificate` | Explicit polynomial part of the normal-enclosure-boundary `5/2` proof; no geometric `5/2` theorem is asserted by this declaration |
+| `edge_face_barycentric_bounds`, `gram_obstruction_scalar_endpoint` | Endpoint displacement bounds and the scalar Gram obstruction used in the new edge-numerator transfer; the full transfer is not asserted in Lean |
 
 These are draft declarations, not claims of kernel verification.
 
@@ -135,6 +136,7 @@ These are draft declarations, not claims of kernel verification.
 | `Hlawka`, `NineQuartersCuts` | Algebraic Hlawka identity, four explicit scalar cut inequalities, and nested height decomposition |
 | `NineQuartersGeometry`, `ShieldsFacetNineQuarters` | Genuine pair dual vectors, positive denominators, sorting, and the unrestricted actual closed-edge bound with coefficient `9/4` |
 | `EnclosingTrianglePolynomial` | Printed positive polynomial expansions for the enclosing-triangle determinant certificate; the matrix and geometric assembly remain a hand proof |
+| `EdgeFaceTransferAlgebra` | Two exact scalar components of the endpoint-valid Gram obstruction; no compactness or geometric transfer assembly is claimed |
 | `MedianBalance`, `MedianFaces`, `MedianSampling`, `MedianHierarchy` | Genuine minimizers and unit-ball subgradients, reciprocal-radius face witnesses, exact finite sampling identities, and the hierarchy |
 | `MedianRegular`, `MedianSharpness` | Exact closed-face distances for a regular Gram configuration, explicit standard simplex, and a regular tetrahedron in three dimensions |
 | `CentroidFacets`, `CentroidEdges`, `Shields` | Barycentric certificates, centroid variance, and the final common entry point |
@@ -241,6 +243,12 @@ paired-weight symmetrization are hand proofs in `research/two_pair_five_halves.m
 and `research/paired_weight_five_halves.md`; no additional Lean formalization is
 claimed for them. The fixed-core proposal in `research/global_challenge.md`
 is now refuted by the exact examples in `research/certificate_counterexamples.md`.
+The subsequent global transfer in `research/generic_geometry.md` proves
+that the actual-edge/closed-facet and actual-edge/supporting-plane optimal
+coefficients agree. Its penalized compactness and stationary geometry are
+complete analytic arguments; only the endpoint Gram algebra has been
+drafted in `EdgeFaceTransferAlgebra.lean`. The supporting-plane `5/2`
+inequality remains open, so this transfer does not close the sharp target.
 The explicit general median attainment model remains in
 `ℝ^N`; a separate isometric realization in `ℝ^(N-1)` is not supplied.
 
