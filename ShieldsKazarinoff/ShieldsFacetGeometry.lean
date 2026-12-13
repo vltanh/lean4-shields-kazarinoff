@@ -37,7 +37,7 @@ lemma coord_barycentric (V : Config) (hV : Nondegenerate V)
     tetraCoord V hV i (∑ j, w j • V j) = w i := by
   have h := (tetraBasis V hV).coord_apply_combination_of_mem
     (s := Finset.univ) (i := i) (Finset.mem_univ i) hs
-  rw [Finset.affineCombination_eq_linear_combination _ _ hs] at h
+  rw [Finset.affineCombination_eq_linear_combination _ _ _ hs] at h
   exact h
 
 lemma coord_nonneg (V : Config) (hV : Nondegenerate V) (hP : (0 : E3) ∈ carrier V)

@@ -7,8 +7,11 @@ proof in [the Shields formalization overview](shields_formalization.md),
 section 4, and in `ShieldsFacetHeight.lean` / `ShieldsFacetRefinement.lean`.
 That proof uses the basic angular spectral bound and two square-root chords;
 it does not need the exact weighted angular maximum or the height-remainder
-optimization below. The additional remainder and boundary results in this
-note remain research arguments. All Lean sources are uncompiled.
+optimization below. The boundary lower hierarchy now also has uncompiled
+source proofs in `ShieldsFacetGeneralBoundary.lean`, including vertex
+strictness and identification of positive barycentric support. Its sharpness
+constructions and the additional quantitative remainder remain research
+arguments. All Lean sources are uncompiled.
 
 ## 1. Stronger halfspace lower bound
 

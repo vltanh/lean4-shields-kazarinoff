@@ -4,6 +4,14 @@ Research draft, 2026-12-12. No external computation is a premise of the proofs i
 
 ## 1. Spectral inequality
 
+**Lean source update:** the unrestricted spectral and vertex–edge statements,
+vertex–edge sharpness in the actual simplex dimension, and closed
+codimension-two versus facet inequality now have uncompiled proof scripts.
+The formalization simplifies the argument below by deleting one enclosing
+index and taking the trace in the actual linear span. See the
+[higher-dimensional proof map](higher_dimensional_formalization.md).
+The exact weighted maximum in section 2 remains a research argument.
+
 Let N >= 2 and let unit vectors u_i in a real Euclidean space enclose zero. Set C_ii=0 and C_ij=sqrt((1+u_i·u_j)/2) for i≠j. Then
 
     lambda_max(C) <= N-2.

@@ -18,7 +18,8 @@ The proof no longer depends on Clark's interval verifier or the earlier 961-cell
 
 The source draft now covers **all three original tetrahedral inequalities**,
 with explicit scripts and no `sorry` or `admit` placeholders. It also contains
-the all-face geometric-median hierarchy and centroid refinements.
+both higher-dimensional Shields inequalities, the all-face geometric-median
+hierarchy with its converse equality classification, and centroid refinements.
 
 - [All three inequalities together](ShieldsKazarinoff/Shields.lean).
 - [Sharp vertex–face statements](ShieldsKazarinoff/Main.lean).
@@ -27,6 +28,10 @@ the all-face geometric-median hierarchy and centroid refinements.
 - [Uniform 2.03 refinement](ShieldsKazarinoff/ShieldsFacetRefinement.lean) and its [elementary height lemma](ShieldsKazarinoff/ShieldsFacetHeight.lean).
 - [Geometric-median hierarchy](ShieldsKazarinoff/MedianHierarchy.lean), [regular equality](ShieldsKazarinoff/MedianRegular.lean), and [explicit sharpness](ShieldsKazarinoff/MedianSharpness.lean).
 - [Centroid variance refinement](ShieldsKazarinoff/CentroidEdges.lean).
+- [Higher-dimensional public statements](ShieldsKazarinoff/ShieldsGeneral.lean).
+- [All-cardinality angular theorem](ShieldsKazarinoff/AngularGeneral.lean), [vertex–edge inequality](ShieldsKazarinoff/ShieldsVertexGeneral.lean), and [sharpness in the actual dimension](ShieldsKazarinoff/ShieldsVertexGeneralSharpness.lean).
+- [Closed codimension-two versus facet inequality](ShieldsKazarinoff/ShieldsFacetGeneral.lean) and [boundary strengthening](ShieldsKazarinoff/ShieldsFacetGeneralBoundary.lean).
+- [Converse median equality classification](ShieldsKazarinoff/MedianEquality.lean).
 - [Formalization scope, module map, and verification status](FORMALIZATION_STATUS.md).
 - [Complete source directory](ShieldsKazarinoff).
 - [Project entry point](ShieldsKazarinoff.lean), [dependency pin](lakefile.toml), and [Lean toolchain](lean-toolchain).
@@ -41,12 +46,50 @@ The supporting-plane/closed-face transfer equivalence holds for
 
 **This is an uncompiled draft. No Lean compiler, Lake build, tests, or CI were
 run.** Reading the scripts and auditing their structure does not establish
-kernel acceptance. The unrestricted higher-dimensional angular, vertex–edge,
-and edge–facet results remain research notes. The median and centroid Lean
-theorems do apply to arbitrary finite indexed families in finite-dimensional
-real inner-product spaces. Regular simplices attain the median coefficient;
-the converse classification of all equality configurations remains a research
-argument, outside this Lean draft.
+kernel acceptance. The higher-dimensional and converse statements below have
+explicit source proofs, with geometric hypotheses rather than assumed
+spectral or equality certificates.
+
+## Higher-dimensional results now drafted
+
+For an `n`-simplex, `n ≥ 3`, write `D_k` for the sum of distances to all its
+closed `k`-dimensional faces. Every point in its closed convex hull satisfies
+
+$$
+D_1<\frac{n-1}{2}D_0,
+\qquad
+D_{n-2}>\frac{n+1}{2}D_{n-1}.
+$$
+
+The vertex–edge coefficient `(n-1)/2` is optimal, even for strictly interior
+points; the explicit family lives in `ℝ^n`. The vertex–edge theorem also
+holds for `N ≥ 4` distinct enclosing points without affine independence,
+with coefficient `(N-2)/2`, and has a weak form for arbitrary real weights.
+Optimality of the codimension-two coefficient `(n+1)/2` is not asserted.
+
+If exactly `s` facet distances are positive, the additional bound is
+`D_(n-2) > (n + 1 - (s+1)/2) D_(n-1)`. Positive distances are identified with
+positive barycentric coordinates. In particular, this gives coefficients
+`5/2` on tetrahedron edge interiors and `3` at its vertices.
+
+For an arbitrary indexed `N`-point family at an actual geometric median,
+put `R = Σᵢ |Vᵢ-P|` and let `E_m` sum distances to all closed faces with
+`m` vertices. For every `N ≥ 3` and `2 ≤ m < N`, the converse now states
+
+$$
+E_m=\frac{\binom Nm}{N}\sqrt{\frac{N-m}{m(N-1)}}R
+\quad\Longleftrightarrow\quad
+\text{a regular simplex centered at }P,
+\qquad R>0.
+$$
+
+The zero-radius alternative is exactly `Vᵢ=P` for every index. Equality at
+one admissible face size forces equality at all admissible face sizes.
+The [dimension corollaries](ShieldsKazarinoff/MedianEqualityDimension.lean)
+derive affine independence and affine dimension `N-1`; the hierarchy is
+strict for positive total radius when the ambient dimension is smaller.
+The [higher-dimensional proof map](research/higher_dimensional_formalization.md)
+explains the source statements and the equality argument at `m=N-1`.
 
 ## What changed in the unrestricted proof
 
@@ -57,6 +100,7 @@ argument, outside this Lean draft.
 
 ## Proof notes
 
+- [Higher-dimensional formalization](research/higher_dimensional_formalization.md): arbitrary-cardinality angular induction, both Shields inequalities, interior sharpness, boundary strengthening, and converse median equality.
 - [Shields formalization overview](research/shields_formalization.md): the common angular theorem, both Shields inequalities, explicit sharpness, and the precise generalization scope.
 - [Complete unrestricted hand proof](research/unrestricted_hand_proof.md): self-contained proof of the sharp closed-face theorem, with all cases and equality arguments.
 - [Supporting-plane construction](research/supporting_plane_hand_proof.md): minimum enclosing ball, explicit dual vectors, and strictness; uses the deficit lemma proved in the complete manuscript.
@@ -77,7 +121,7 @@ argument, outside this Lean draft.
 
 ## Attribution and limitations
 
-The classical triangle ingredients, Kazarinoff's 1957 special cases and sharp limiting configuration, and Clark's 2026 sharp edge coefficient are not claimed as new. The analytic replacement for the unrestricted supporting-plane computation, the closed-face transfer, and the explicit dual construction are new to this investigation; historical priority remains provisional. No Lean build, kernel verification, or external peer review has been performed.
+The classical triangle ingredients, Kazarinoff's 1957 special cases and sharp limiting configuration, and Clark's 2026 sharp edge coefficient are not claimed as new. The analytic replacement for the unrestricted supporting-plane computation, the closed-face transfer, and the explicit dual construction are new to this investigation; historical priority remains provisional. Extending the Lean draft does not establish literature novelty. No Lean build, kernel verification, or external peer review has been performed.
 
 - [Klee, Unsolved Problems in Intuitive Geometry, K18](https://sites.math.washington.edu/~reu/papers/2010/mark/Unsolved_Problems_In_Intuitive_Geometry.pdf#page=54)
 - [N. D. Kazarinoff (1957), pp. 99–104](https://doi.org/10.1307/mmj/1028988999)

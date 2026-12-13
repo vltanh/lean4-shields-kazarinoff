@@ -8,7 +8,7 @@ establish that Lean accepts these scripts.
 
 ## Source inventory
 
-The delivered draft contains **74 Lean files and 15,729 source lines**.
+The delivered draft contains **92 Lean files and 19,062 source lines**.
 The delivered draft contains explicit proof scripts for all three original
 tetrahedral inequalities, their boundary cases, and the additional results
 listed below. Every formerly isolated proof obligation in those statements
@@ -23,8 +23,10 @@ kernel was executed, so this inventory does not certify successful checking.
 
 ## Scope and entry point
 
-Import `ShieldsKazarinoff`. The combined public declarations are in
-[`ShieldsKazarinoff/Shields.lean`](ShieldsKazarinoff/Shields.lean); the sharp
+Import `ShieldsKazarinoff`. The combined tetrahedral declarations are in
+[`ShieldsKazarinoff/Shields.lean`](ShieldsKazarinoff/Shields.lean), and the
+higher-dimensional declarations are in
+[`ShieldsKazarinoff/ShieldsGeneral.lean`](ShieldsKazarinoff/ShieldsGeneral.lean); the sharp
 vertex–face declarations remain in
 [`ShieldsKazarinoff/Main.lean`](ShieldsKazarinoff/Main.lean).
 
@@ -80,6 +82,18 @@ Additional public results:
 | `Centroid.centroid_edges_variance` | Exact radius-variance strengthening of the centroid edge bound |
 | `Centroid.centroid_facetDistanceSum_le` | The facet bound at a centroid, for arbitrary indexed families |
 | `Centroid.barycentric_facetDistanceSum_le` | A quantitative facet certificate from actual barycentric coordinates |
+| `Angular.general_energy_le`, `Angular.general_energy_lt` | Enclosing angular inequality for every `N ≥ 2`; strict for `N ≥ 4`, distinct directions, and nonnegative nonzero weights |
+| `Angular.general_energy_le_real`, `Angular.general_energy_lt_real` | The corresponding quadratic-form bounds for arbitrary real weights |
+| `shields_vertex_edge_general`, `shields_weighted_vertex_edge_general` | Strict unweighted and weak signed-weight vertex–edge bounds for arbitrary enclosing `N ≥ 4` indexed points |
+| `shields_simplex_vertex_edge`, `shields_vertex_edge_sharpness_general`, `vertex_edge_bound_general_iff` | Optimal coefficient `(n-1)/2` for `n`-simplices, with explicit sharpness in `ℝ^n` at strictly interior points |
+| `shields_codimension_two_strict`, `shields_codimension_two_euclidean` | Strict coefficient `(n+1)/2` between closed codimension-two faces and closed facets, for every `n ≥ 3` |
+| `shields_codimension_two_boundary_strict`, `shields_codimension_two_stratified` | Stronger bound from the number of positive barycentric coordinates, combined with the universal coefficient |
+| `shields_simplex_both` | Both higher-dimensional Shields inequalities together |
+| `Median.geometricMedian_equality_iff_regular` | For positive total radius, equality at any admissible median level iff the centered Gram matrix is regular |
+| `Median.geometricMedian_equality_iff_coincident_or_regular` | Full classification including the all-coincident zero-radius case |
+| `Median.geometricMedian_equality_all_levels` | Equality at one admissible face size forces equality at every admissible size |
+| `Median.geometricMedian_equality_affineIndependent`, `Median.geometricMedian_equality_affineDimension` | Equality with positive total radius forces affine independence and affine dimension `N-1` |
+| `Median.geometricMedian_equality_dimension_bound`, `Median.geometricMedian_faceDistanceSum_lt_of_dimension` | Equality requires ambient dimension at least `N-1`; below that dimension every positive-radius case is strict |
 
 These are draft declarations, not claims of kernel verification.
 
@@ -112,6 +126,14 @@ These are draft declarations, not claims of kernel verification.
 | `MedianBalance`, `MedianFaces`, `MedianSampling`, `MedianHierarchy` | Genuine minimizers and unit-ball subgradients, reciprocal-radius face witnesses, exact finite sampling identities, and the hierarchy |
 | `MedianRegular`, `MedianSharpness` | Exact closed-face distances for a regular Gram configuration, explicit standard simplex, and a regular tetrahedron in three dimensions |
 | `CentroidFacets`, `CentroidEdges`, `Shields` | Barycentric certificates, centroid variance, and the final common entry point |
+| `FinitePairsGeneral` | Pair-sum algebra, restriction to finite subsets, and deletion of a zero row |
+| `AngularGeneralFinite`, `AngularGeneralBoundary`, `AngularGeneralVariation`, `AngularGeneral` | Compactness, deletion of one barycentric index, variation in the actual span, cardinality induction, and strictness |
+| `ShieldsVertexGeneral`, `ShieldsVertexGeneralSharpness` | Arbitrary-cardinality closed-edge bounds, zero-radius cases, and an interior sharpness family in `ℝ^n` |
+| `SimplexGeneralCoordinates`, `SimplexGeneralProjection`, `SimplexGeneralGeometry` | Actual affine bases, compact-facet projections, zero-height normals, enclosure, and distinctness in every finite dimension |
+| `ShieldsFacetGeneral`, `ShieldsFacetGeneralBoundary` | Closed ridges, strict facet comparison, positive barycentric support, and vertex strictness |
+| `MedianEqualityFinite`, `MedianEqualitySaturation`, `MedianEqualityFaces`, `MedianEquality` | Finite equality cases, exclusion of zero radii, equal radii, closest centroids, and converse Gram classification |
+| `MedianEqualityDimension` | Affine independence, exact affine dimension, ambient dimension obstruction, and strictness below dimension `N-1` |
+| `ShieldsGeneral` | Combined higher-dimensional statements and simplex median equality wrapper |
 
 The geometric structures store incidences, lengths, barycentric data, or
 first-variation equations. The deficit inequality, good apex margin, full
@@ -143,6 +165,14 @@ finish the contradiction. This avoids both the exact weighted angular
 maximum and a finite enumeration of the height polytope. Every endpoint
 comparison is an exact rational square comparison printed in the source.
 
+The all-cardinality angular proof deletes just one index at a boundary
+maximum, so its induction uses a single column estimate and one scalar
+square. The Hessian trace is taken in the actual linear span; no extra
+isometric embedding is assumed. The median converse uses actual nearest
+centroids as well as constant subset-sum norms, which is necessary at the
+endpoint face size `m=N-1`. See the
+[higher-dimensional proof map](research/higher_dimensional_formalization.md).
+
 ## Pinned source versions
 
 - Lean: `leanprover/lean4:v4.37.0-rc2`.
@@ -162,11 +192,16 @@ certificate is derived in the source, including when the median coincides
 with a vertex. The closed-facet normal enclosure is likewise derived from
 the actual nearest points and affine coordinates.
 
-The all-dimensional unrestricted angular/vertex–edge/codimension-two
-inequalities, the exact weighted angular maximum, the converse equality
-classification for the median hierarchy, the sharp boundary hierarchy, and
-the higher-dimensional edge-observation vertex–facet theorem remain research
-notes. They are not asserted as completed Lean drafts by this delivery.
+The unrestricted all-dimensional angular and vertex–edge inequalities,
+the closed codimension-two versus facet inequality, the boundary lower
+hierarchy, and the converse median equality classification now have source
+proofs. The vertex–edge sharpness family lives in the actual dimension `n`.
+
+The exact weighted angular maximum, boundary sharpness constructions, and
+higher-dimensional edge-observation vertex–facet theorem remain research
+notes. The optimal unrestricted codimension-two coefficient is not settled
+by this draft. The explicit general median attainment model remains in
+`ℝ^N`; a separate isometric realization in `ℝ^(N-1)` is not supplied.
 
 Compilation may reveal syntax, elaboration, API, or tactic failures, and
 independent mathematical review may identify substantive errors. A future

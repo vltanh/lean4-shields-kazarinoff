@@ -4,6 +4,14 @@ Research draft, 2026-12-12. This extension is independent of Clark's supporting-
 
 ## Theorem
 
+**Lean source update:** the hierarchy, regular attainment, and full converse
+equality classification now have uncompiled source proofs. The converse
+includes the all-coincident case, affine independence, exact affine
+dimension, and strictness below dimension `N-1`. The nearest-centroid
+equations handle the endpoint `m=N-1`; constant subset norms alone would
+not suffice. See the [formalization proof map](higher_dimensional_formalization.md),
+section 5, and `MedianEqualityDimension.lean`. No compiler or build was run.
+
 Let V_1,...,V_N be a finite indexed family in a real Euclidean space, N>=3, and let P be a geometric median (a minimizer of sum_i ||P-V_i||). For 2<=m<=N-1, define R=sum_i ||V_i-P|| and
 
     E_m = sum_{|S|=m} dist(P,conv{V_i:i in S}).
