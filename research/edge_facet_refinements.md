@@ -2,6 +2,11 @@
 
 Analytic research draft, 2026-12-12. These are independent of the unrestricted supporting-plane Kazarinoff claim.
 
+**Later improvement:** the unrestricted lower coefficient is now
+[`9/4 = 2.25`](edge_face_nine_quarters.md), with a complete uncompiled
+source draft in `ShieldsFacetNineQuarters.lean`. The `2.03` proof and
+quantitative refinements below are retained as earlier results.
+
 **Lean draft update:** the unrestricted `2.03` theorem now has a simpler
 proof in [the Shields formalization overview](shields_formalization.md),
 section 4, and in `ShieldsFacetHeight.lean` / `ShieldsFacetRefinement.lean`.
