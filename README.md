@@ -10,10 +10,10 @@ How do the sums of distances from a point in a simplex to its vertices, edges, a
 
 ## Definitions
 
-Let $V_0,\ldots,V_n$ be affinely independent and $P\in\operatorname{conv}\{V_0,\ldots,V_n\}$. Write $D_k(P)$ for the sum over the closed $k$-faces.
+Let $V_0,\ldots,V_n$ be affinely independent, and let $P$ belong to their closed convex hull. For a set $S$ of vertex indices, let $F_S$ be the convex hull of the vertices indexed by $S$. Write $d(P,F_S)$ for the distance from $P$ to $F_S$. The sum of distances to the closed $k$-faces is
 
 $$
-D_k(P)=\sum_{|S|=k+1}\operatorname{dist}\bigl(P,\operatorname{conv}\{V_i:i\in S\}\bigr).
+D_k(P)=\sum_{|S|=k+1}d(P,F_S).
 $$
 
 For a finite indexed family of $N$ points, a geometric median minimizes $D_0$. The same face sum uses hulls of indexed subsets, including when the points are affinely dependent or repeated. [Tetrahedral definitions](ShieldsKazarinoff/Common.lean) · [Indexed face sums](ShieldsKazarinoff/FiniteGeometry.lean) · [Geometric medians](ShieldsKazarinoff/MedianBalance.lean)
