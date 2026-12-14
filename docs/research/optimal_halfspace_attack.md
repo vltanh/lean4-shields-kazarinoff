@@ -268,8 +268,6 @@ formulation. The full-dimensional obstruction above shows why a proof
 cannot simply sum the α/swapped-α certificates, and section 5 excludes
 another tempting pairwise relaxation.
 
-The original `2.03` lower bound remains the general bound established by
-the Lean proof of the unrestricted nine-quarters bound.
-The upper obstruction `5/2`, the sharp support-two case, and the two method
-obstructions are exact. They use no numerical certificate and make no
-claim of literature novelty.
+The [comparisons for actual closed edges and facets](optimal_edge_face_target.md)
+give the strict explicit bound `9/4`, a uniform positive gap above it, and
+the interior obstruction above `5/2`.

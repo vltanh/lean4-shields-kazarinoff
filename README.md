@@ -24,7 +24,7 @@ The Challenge uses convex hulls and metric infimum distance. The Solution proves
 
 | Declaration | Statement |
 | --- | --- |
-| `tetrahedron_inequalities` | In a closed tetrahedron, $D_0>2\sqrt{2}\,D_2$, $D_0>D_1$, and $D_1>(203/100)D_2$. |
+| `tetrahedron_inequalities` | In a closed tetrahedron, $D_0>2\sqrt{2}\,D_2$, $D_0>D_1$, and $D_1>(9/4)D_2$. |
 | `tetrahedron_vertex_facet_sharpness` | The coefficient $2\sqrt{2}$ is optimal even with $P$ strictly interior. |
 | `tetrahedron_edge_facet_uniform_gap` | A single coefficient $9/4+\varepsilon$ with $0<\varepsilon<1/4$ gives $D_1>(9/4+\varepsilon)D_2$ throughout every closed tetrahedron. |
 | `tetrahedron_edge_facet_interior_obstruction` | Every coefficient above $5/2$ fails at a strictly interior point. |

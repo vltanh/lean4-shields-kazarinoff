@@ -175,7 +175,7 @@ fidelity:
     Klee K18 compares distances to the simplex faces. The Challenge
     specifies each face as the closed convex hull of its indexed vertices
     and uses metric infimum distance. Its strict tetrahedral edge-to-facet
-    factor 203/100 implies K18's factor 2. The uniform improvement over
+    factor 9/4 implies K18's factor 2. The uniform improvement over
     9/4 and the strictly interior obstruction express the strict interval
     without a project-specific supremum definition. The edge-supported
     statement uses at most two positive opposite-facet distances to
@@ -197,11 +197,11 @@ review:
 alignment:
   namespace: "ShieldsKazarinoffChallenge"
   statements:
-    - source: "Klee K18(i–iii), closed-face manuscript Theorem 1.1, and The Shields extension §§3–4"
+    - source: "Klee K18(i–iii), closed-face manuscript Theorem 1.1, The Shields extension §3, and A uniform analytic gap above nine quarters §§6–7"
       lean: "ShieldsKazarinoffChallenge.tetrahedron_inequalities"
       module: "Palomar.Challenge"
       status: "proved"
-      note: "Includes all points of the closed tetrahedron. The edge-to-facet factor is 203/100."
+      note: "The strict edge-to-facet coefficient 9/4 holds throughout the closed tetrahedron."
     - source: "The sharp Kazarinoff inequality for closed tetrahedral faces, Section 3"
       lean: "ShieldsKazarinoffChallenge.tetrahedron_vertex_facet_sharpness"
       module: "Palomar.Challenge"

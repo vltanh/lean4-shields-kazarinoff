@@ -67,12 +67,12 @@ with their containing closed facets.
 The project studies the half-angle quadratic form of an enclosing finite
 family, including prescribed weights and signed coefficients, and
 compares distances to all edges or all intersections of facet pairs.
-The located polygon and weighted-triangle results do not give the stated
-fixed-weight extremum or the tetrahedral closed edge-to-face factor
-$203/100$. The unrestricted optimal edge-to-face factor is unresolved
-in these notes. The proposed $5/2$ has a sharp boundary example.
-[Angular argument](research/analytic_core.md),
-[edge-to-facet estimates](research/edge_facet_refinements.md).
+For a tetrahedron, the cut estimate gives the explicit edge-to-facet
+coefficient $9/4$. Compactness and a collapsing tetrahedral family bound
+the optimal unrestricted coefficient by $9/4<\kappa\le5/2$. The same
+family proves sharpness at $5/2$ on the edge and vertex domain.
+[Angular argument](research/analytic_core.md) ·
+[Edge-to-facet proof map](research/optimal_edge_face_target.md)
 
 ## Distinguished points and equality
 

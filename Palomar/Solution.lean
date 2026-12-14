@@ -11,7 +11,7 @@ open scoped BigOperators RealInnerProductSpace
 
 namespace ShieldsKazarinoffChallenge
 
-/-- Klee K18 for closed tetrahedra, with the coefficient 203/100 for edge to facet. -/
+/-- Klee K18 for closed tetrahedra, with edge-to-facet coefficient 9/4. -/
 theorem tetrahedron_inequalities
     (V : Fin 4 → EuclideanSpace ℝ (Fin 3)) (hV : AffineIndependent ℝ V)
     (P : EuclideanSpace ℝ (Fin 3)) (hP : P ∈ convexHull ℝ (Set.range V)) :
@@ -19,8 +19,12 @@ theorem tetrahedron_inequalities
     let D₁ := ∑ S ∈ (Finset.univ : Finset (Fin 4)).powersetCard 2,
       Metric.infDist P (convexHull ℝ (V '' (S : Set (Fin 4))))
     let D₂ := ∑ i, Metric.infDist P (convexHull ℝ (V '' {j | j ≠ i}))
-    (2 * Real.sqrt 2) * D₂ < D₀ ∧ D₁ < D₀ ∧ (203 / 100 : ℝ) * D₂ < D₁ := by
-  exact ShieldsKazarinoff.all_three_strengthened V hV P hP
+    (2 * Real.sqrt 2) * D₂ < D₀ ∧ D₁ < D₀ ∧ (9 / 4 : ℝ) * D₂ < D₁ := by
+  refine ⟨ShieldsKazarinoff.kazarinoff_closed_faces V hV P hP,
+    ShieldsKazarinoff.shields_vertex_edge V hV P hP, ?_⟩
+  have h := ShieldsKazarinoff.shields_edge_face_strict_nine_quarters V hV P hP
+  rw [ShieldsKazarinoff.FiniteGeometry.edgeDistanceSum_eq_faceDistanceSum] at h
+  exact h
 
 /-- Every greater vertex-to-facet coefficient fails at a strictly interior point. -/
 theorem tetrahedron_vertex_facet_sharpness (c : ℝ) (hc : 2 * Real.sqrt 2 < c) :
